@@ -1,0 +1,24 @@
+---
+# Shared by every integration target: where NetBox is, and that it answers.
+- name: Read the NetBox connection from the environment where the config did not give it
+  ansible.builtin.set_fact:
+    netbox_url: "{{ netbox_url | default(lookup('ansible.builtin.env', 'NETBOX_URL')) }}"
+    netbox_token: "{{ netbox_token | default(lookup('ansible.builtin.env', 'NETBOX_TOKEN')) }}"
+    # Seconds per request; a loaded test machine may need more than the modules' default.
+    netbox_timeout: "{{ netbox_timeout | default(lookup('ansible.builtin.env', 'NETBOX_TIMEOUT') | default(60, true)) | int }}"
+  no_log: true
+
+- name: Check NetBox answers
+  ansible.builtin.uri:
+    url: "{{ netbox_url }}/api/status/"
+    headers:
+      Authorization: "Token {{ netbox_token }}"
+    return_content: true
+    timeout: "{{ netbox_timeout }}"
+  register: netbox_status
+  run_once: true
+
+- name: Record the NetBox version
+  ansible.builtin.set_fact:
+    # Without a build suffix (4.7.5-Docker-3.5.0), so version tests compare numbers only.
+    netbox_version: "{{ netbox_status.json['netbox-version'] | regex_search('^[0-9.]+') }}"

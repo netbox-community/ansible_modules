@@ -1,0 +1,44 @@
+# Recorded by tooling/fixtures.py from the fixture factory; do not edit.
+model: NetBoxRackReservation
+module: netbox_rack_reservation
+netbox_version: 4.7.5
+steps:
+  - name: Ensure the site it needs exists
+    module: netbox_site
+    data:
+      name: zzconformance11720
+      slug: zzconformance11721
+    identity:
+      name: zzconformance11720
+  - name: Ensure the rack it needs exists
+    module: netbox_rack
+    data:
+      name: zzconformance11718
+      site: zzconformance11720
+    identity:
+      name: zzconformance11718
+  - name: Ensure the user it needs exists
+    module: netbox_user
+    data:
+      username: zzconformance11724
+      password: Zzconformance11725
+    identity:
+      username: zzconformance11724
+  - name: Ensure the rack reservation exists
+    module: netbox_rack_reservation
+    data:
+      rack: zzconformance11718
+      units:
+        - 1
+      user: zzconformance11724
+      description: zzconformance11726
+    identity:
+      rack: zzconformance11718
+      units:
+        - 1
+update:
+  rack: zzconformance11718
+  units:
+    - 1
+  status: pending
+  comments: zzconformance11800

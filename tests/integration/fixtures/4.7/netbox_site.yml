@@ -1,0 +1,23 @@
+# Recorded by tooling/fixtures.py from the fixture factory; do not edit.
+model: NetBoxSite
+module: netbox_site
+netbox_version: 4.7.5
+steps:
+  - name: Ensure the site exists
+    module: netbox_site
+    data:
+      name: zzconformance12561
+      slug: zzconformance12562
+    identity:
+      name: zzconformance12561
+update:
+  name: zzconformance12561
+  status: planned
+  facility: zzconformance12642
+  time_zone: Africa/Abidjan
+  description: zzconformance12644
+  physical_address: zzconformance12645
+  shipping_address: zzconformance12646
+  latitude: 1.0
+  longitude: 1.0
+  comments: zzconformance12653

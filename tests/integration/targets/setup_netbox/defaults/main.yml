@@ -1,0 +1,3 @@
+---
+netbox_url: "{{ lookup('ansible.builtin.env', 'NETBOX_URL') }}"
+netbox_token: "{{ lookup('ansible.builtin.env', 'NETBOX_TOKEN') }}"

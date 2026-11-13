@@ -1,0 +1,31 @@
+# Recorded by tooling/fixtures.py from the fixture factory; do not edit.
+model: NetBoxModuleType
+module: netbox_module_type
+netbox_version: 4.7.5
+steps:
+  - name: Ensure the manufacturer it needs exists
+    module: netbox_manufacturer
+    data:
+      name: zzconformance9901
+      slug: zzconformance9902
+    identity:
+      name: zzconformance9901
+  - name: Ensure the module type exists
+    module: netbox_module_type
+    data:
+      manufacturer: zzconformance9901
+      model: zzconformance9903
+    identity:
+      model: zzconformance9903
+      manufacturer: zzconformance9901
+update:
+  model: zzconformance9903
+  manufacturer: zzconformance9901
+  part_number: zzconformance9965
+  airflow: front-to-rear
+  cooling_method: air
+  weight: 1.0
+  weight_unit: kg
+  end_of_life: '2020-01-01'
+  description: zzconformance9971
+  comments: zzconformance9980

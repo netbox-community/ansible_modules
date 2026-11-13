@@ -1,0 +1,39 @@
+# Recorded by tooling/fixtures.py from the fixture factory; do not edit.
+model: NetBoxVLANGroup
+module: netbox_vlan_group
+netbox_version: 4.7.5
+steps:
+  - name: Ensure the cluster type it needs exists
+    module: netbox_cluster_type
+    data:
+      name: zzconformance13252
+      slug: zzconformance13253
+    identity:
+      name: zzconformance13252
+  - name: Ensure the cluster it needs exists
+    module: netbox_cluster
+    data:
+      name: zzconformance13250
+      type: zzconformance13252
+    identity:
+      name: zzconformance13250
+  - name: Ensure the vlan group exists
+    module: netbox_vlan_group
+    data:
+      name: zzconformance13246
+      slug: zzconformance13247
+      scope:
+        type: virtualization.cluster
+        name: zzconformance13250
+    identity:
+      scope:
+        type: virtualization.cluster
+        name: zzconformance13250
+      name: zzconformance13246
+update:
+  scope:
+    type: virtualization.cluster
+    name: zzconformance13250
+  name: zzconformance13246
+  description: zzconformance13305
+  comments: zzconformance13310

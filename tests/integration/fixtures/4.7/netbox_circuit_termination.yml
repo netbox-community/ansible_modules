@@ -1,0 +1,70 @@
+# Recorded by tooling/fixtures.py from the fixture factory; do not edit.
+model: NetBoxCircuitTermination
+module: netbox_circuit_termination
+netbox_version: 4.7.5
+steps:
+  - name: Ensure the provider it needs exists
+    module: netbox_provider
+    data:
+      name: zzconformance0683
+      slug: zzconformance0684
+    identity:
+      name: zzconformance0683
+  - name: Ensure the circuit type it needs exists
+    module: netbox_circuit_type
+    data:
+      name: zzconformance0686
+      slug: zzconformance0687
+    identity:
+      name: zzconformance0686
+  - name: Ensure the circuit it needs exists
+    module: netbox_circuit
+    data:
+      cid: zzconformance0681
+      provider: zzconformance0683
+      type: zzconformance0686
+    identity:
+      cid: zzconformance0681
+      provider: zzconformance0683
+  - name: Ensure the site it needs exists
+    module: netbox_site
+    data:
+      name: zzconformance0694
+      slug: zzconformance0695
+    identity:
+      name: zzconformance0694
+  - name: Ensure the location it needs exists
+    module: netbox_location
+    data:
+      name: zzconformance0691
+      slug: zzconformance0692
+      site: zzconformance0694
+    identity:
+      name: zzconformance0691
+      site: zzconformance0694
+  - name: Ensure the circuit termination exists
+    module: netbox_circuit_termination
+    data:
+      circuit:
+        cid: zzconformance0681
+        provider: zzconformance0683
+      term_side: A
+      termination:
+        type: dcim.location
+        name: zzconformance0691
+        site: zzconformance0694
+    identity:
+      term_side: A
+      circuit:
+        cid: zzconformance0681
+        provider: zzconformance0683
+update:
+  term_side: A
+  circuit:
+    cid: zzconformance0681
+    provider: zzconformance0683
+  port_speed: 774
+  upstream_speed: 775
+  xconnect_id: zzconformance0776
+  pp_info: zzconformance0777
+  description: zzconformance0778

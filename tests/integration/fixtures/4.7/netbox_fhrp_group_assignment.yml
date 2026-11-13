@@ -1,0 +1,37 @@
+# Recorded by tooling/fixtures.py from the fixture factory; do not edit.
+model: NetBoxFHRPGroupAssignment
+module: netbox_fhrp_group_assignment
+netbox_version: 4.7.5
+steps:
+  - name: Ensure the fhrp group it needs exists
+    module: netbox_fhrp_group
+    data:
+      protocol: vrrp2
+      group_id: 4556
+    identity:
+      protocol: vrrp2
+      group_id: 4556
+  - name: Ensure the site it needs exists
+    module: netbox_site
+    data:
+      name: zzconformance4560
+      slug: zzconformance4561
+    identity:
+      name: zzconformance4560
+  - name: Ensure the fhrp group assignment exists
+    module: netbox_fhrp_group_assignment
+    data:
+      group:
+        protocol: vrrp2
+        group_id: 4556
+      interface:
+        type: dcim.site
+        name: zzconformance4560
+      priority: 0
+    identity:
+      interface:
+        type: dcim.site
+        name: zzconformance4560
+      group:
+        protocol: vrrp2
+        group_id: 4556

@@ -1,0 +1,21 @@
+# Recorded by tooling/fixtures.py from the fixture factory; do not edit.
+model: NetBoxFHRPGroup
+module: netbox_fhrp_group
+netbox_version: 4.7.5
+steps:
+  - name: Ensure the fhrp group exists
+    module: netbox_fhrp_group
+    data:
+      protocol: vrrp2
+      group_id: 4508
+    identity:
+      protocol: vrrp2
+      group_id: 4508
+update:
+  protocol: vrrp2
+  group_id: 4508
+  name: zzconformance4540
+  auth_type: plaintext
+  auth_key: zzconformance4544
+  description: zzconformance4545
+  comments: zzconformance4550

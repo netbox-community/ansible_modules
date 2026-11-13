@@ -1,0 +1,28 @@
+# Recorded by tooling/fixtures.py from the fixture factory; do not edit.
+model: NetBoxRack
+module: netbox_rack
+netbox_version: 4.7.5
+steps:
+  - name: Ensure the site it needs exists
+    module: netbox_site
+    data:
+      name: zzconformance11466
+      slug: zzconformance11467
+    identity:
+      name: zzconformance11466
+  - name: Ensure the rack exists
+    module: netbox_rack
+    data:
+      name: zzconformance11464
+      site: zzconformance11466
+    identity:
+      name: zzconformance11464
+update:
+  name: zzconformance11464
+  facility_id: zzconformance11632
+  status: reserved
+  serial: zzconformance11652
+  asset_tag: zzconformance11653
+  airflow: front-to-rear
+  description: zzconformance11670
+  comments: zzconformance11675

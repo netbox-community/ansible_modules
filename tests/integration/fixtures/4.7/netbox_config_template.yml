@@ -1,0 +1,19 @@
+# Recorded by tooling/fixtures.py from the fixture factory; do not edit.
+model: NetBoxConfigTemplate
+module: netbox_config_template
+netbox_version: 4.7.5
+steps:
+  - name: Ensure the config template exists
+    module: netbox_config_template
+    data:
+      name: zzconformance1271
+      template_code: zzconformance1272
+    identity:
+      name: zzconformance1271
+update:
+  name: zzconformance1271
+  description: zzconformance1334
+  mime_type: zzconformance1336
+  file_name: zzconformance1337
+  file_extension: zzconformance13
+  as_attachment: false

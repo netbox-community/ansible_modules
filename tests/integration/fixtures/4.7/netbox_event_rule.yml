@@ -1,0 +1,28 @@
+# Recorded by tooling/fixtures.py from the fixture factory; do not edit.
+model: NetBoxEventRule
+module: netbox_event_rule
+netbox_version: 4.7.5
+steps:
+  - name: Ensure the notification group it needs exists
+    module: netbox_notification_group
+    data:
+      name: zzconformance4374
+    identity:
+      name: zzconformance4374
+  - name: Ensure the event rule exists
+    module: netbox_event_rule
+    data:
+      object_types: []
+      name: zzconformance4371
+      event_types:
+        - object_created
+      action_type: notification
+      action_object:
+        type: extras.notificationgroup
+        name: zzconformance4374
+    identity:
+      name: zzconformance4371
+update:
+  name: zzconformance4371
+  enabled: false
+  description: zzconformance4430

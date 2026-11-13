@@ -1,0 +1,687 @@
+objects:
+  role: {}
+plugins:
+  become: {}
+  cache: {}
+  callback: {}
+  cliconf: {}
+  connection: {}
+  filter: {}
+  httpapi: {}
+  inventory:
+    nb_inventory:
+      description: NetBox inventory source
+      name: nb_inventory
+      version_added: 0.1.0
+  lookup:
+    nb_lookup:
+      description: Queries and returns objects from NetBox
+      name: nb_lookup
+      version_added: 0.1.0
+  module:
+    netbox_aggregate:
+      description: Create, update or delete an aggregate in NetBox
+      name: netbox_aggregate
+      namespace: ''
+      version_added: 4.0.0
+    netbox_asn:
+      description: Create, update or delete an asn in NetBox
+      name: netbox_asn
+      namespace: ''
+      version_added: 4.0.0
+    netbox_asn_range:
+      description: Create, update or delete an asn range in NetBox
+      name: netbox_asn_range
+      namespace: ''
+      version_added: 4.0.0
+    netbox_bookmark:
+      description: Create, update or delete a bookmark in NetBox
+      name: netbox_bookmark
+      namespace: ''
+      version_added: 4.0.0
+    netbox_cable:
+      description: Create, update or delete a cable in NetBox
+      name: netbox_cable
+      namespace: ''
+      version_added: 4.0.0
+    netbox_cable_bundle:
+      description: Create, update or delete a cable bundle in NetBox
+      name: netbox_cable_bundle
+      namespace: ''
+      version_added: 4.0.0
+    netbox_circuit:
+      description: Create, update or delete a circuit in NetBox
+      name: netbox_circuit
+      namespace: ''
+      version_added: 4.0.0
+    netbox_circuit_group:
+      description: Create, update or delete a circuit group in NetBox
+      name: netbox_circuit_group
+      namespace: ''
+      version_added: 4.0.0
+    netbox_circuit_group_assignment:
+      description: Create, update or delete a circuit group assignment in NetBox
+      name: netbox_circuit_group_assignment
+      namespace: ''
+      version_added: 4.0.0
+    netbox_circuit_termination:
+      description: Create, update or delete a circuit termination in NetBox
+      name: netbox_circuit_termination
+      namespace: ''
+      version_added: 4.0.0
+    netbox_circuit_type:
+      description: Create, update or delete a circuit type in NetBox
+      name: netbox_circuit_type
+      namespace: ''
+      version_added: 4.0.0
+    netbox_cluster:
+      description: Create, update or delete a cluster in NetBox
+      name: netbox_cluster
+      namespace: ''
+      version_added: 4.0.0
+    netbox_cluster_group:
+      description: Create, update or delete a cluster group in NetBox
+      name: netbox_cluster_group
+      namespace: ''
+      version_added: 4.0.0
+    netbox_cluster_type:
+      description: Create, update or delete a cluster type in NetBox
+      name: netbox_cluster_type
+      namespace: ''
+      version_added: 4.0.0
+    netbox_config_context:
+      description: Create, update or delete a config context in NetBox
+      name: netbox_config_context
+      namespace: ''
+      version_added: 4.0.0
+    netbox_config_context_profile:
+      description: Create, update or delete a config context profile in NetBox
+      name: netbox_config_context_profile
+      namespace: ''
+      version_added: 4.0.0
+    netbox_config_template:
+      description: Create, update or delete a config template in NetBox
+      name: netbox_config_template
+      namespace: ''
+      version_added: 4.0.0
+    netbox_console_port:
+      description: Create, update or delete a console port in NetBox
+      name: netbox_console_port
+      namespace: ''
+      version_added: 4.0.0
+    netbox_console_port_template:
+      description: Create, update or delete a console port template in NetBox
+      name: netbox_console_port_template
+      namespace: ''
+      version_added: 4.0.0
+    netbox_console_server_port:
+      description: Create, update or delete a console server port in NetBox
+      name: netbox_console_server_port
+      namespace: ''
+      version_added: 4.0.0
+    netbox_console_server_port_template:
+      description: Create, update or delete a console server port template in NetBox
+      name: netbox_console_server_port_template
+      namespace: ''
+      version_added: 4.0.0
+    netbox_contact:
+      description: Create, update or delete a contact in NetBox
+      name: netbox_contact
+      namespace: ''
+      version_added: 4.0.0
+    netbox_contact_assignment:
+      description: Create, update or delete a contact assignment in NetBox
+      name: netbox_contact_assignment
+      namespace: ''
+      version_added: 4.0.0
+    netbox_contact_group:
+      description: Create, update or delete a contact group in NetBox
+      name: netbox_contact_group
+      namespace: ''
+      version_added: 4.0.0
+    netbox_contact_role:
+      description: Create, update or delete a contact role in NetBox
+      name: netbox_contact_role
+      namespace: ''
+      version_added: 4.0.0
+    netbox_cooling_feed:
+      description: Create, update or delete a cooling feed in NetBox
+      name: netbox_cooling_feed
+      namespace: ''
+      version_added: 4.0.0
+    netbox_cooling_intake:
+      description: Create, update or delete a cooling intake in NetBox
+      name: netbox_cooling_intake
+      namespace: ''
+      version_added: 4.0.0
+    netbox_cooling_intake_template:
+      description: Create, update or delete a cooling intake template in NetBox
+      name: netbox_cooling_intake_template
+      namespace: ''
+      version_added: 4.0.0
+    netbox_cooling_outflow:
+      description: Create, update or delete a cooling outflow in NetBox
+      name: netbox_cooling_outflow
+      namespace: ''
+      version_added: 4.0.0
+    netbox_cooling_outflow_template:
+      description: Create, update or delete a cooling outflow template in NetBox
+      name: netbox_cooling_outflow_template
+      namespace: ''
+      version_added: 4.0.0
+    netbox_cooling_source:
+      description: Create, update or delete a cooling source in NetBox
+      name: netbox_cooling_source
+      namespace: ''
+      version_added: 4.0.0
+    netbox_custom_field:
+      description: Create, update or delete a custom field in NetBox
+      name: netbox_custom_field
+      namespace: ''
+      version_added: 4.0.0
+    netbox_custom_field_choice_set:
+      description: Create, update or delete a custom field choice set in NetBox
+      name: netbox_custom_field_choice_set
+      namespace: ''
+      version_added: 4.0.0
+    netbox_custom_link:
+      description: Create, update or delete a custom link in NetBox
+      name: netbox_custom_link
+      namespace: ''
+      version_added: 4.0.0
+    netbox_data_source:
+      description: Create, update or delete a data source in NetBox
+      name: netbox_data_source
+      namespace: ''
+      version_added: 4.0.0
+    netbox_device:
+      description: Create, update or delete a device in NetBox
+      name: netbox_device
+      namespace: ''
+      version_added: 4.0.0
+    netbox_device_bay:
+      description: Create, update or delete a device bay in NetBox
+      name: netbox_device_bay
+      namespace: ''
+      version_added: 4.0.0
+    netbox_device_bay_template:
+      description: Create, update or delete a device bay template in NetBox
+      name: netbox_device_bay_template
+      namespace: ''
+      version_added: 4.0.0
+    netbox_device_role:
+      description: Create, update or delete a device role in NetBox
+      name: netbox_device_role
+      namespace: ''
+      version_added: 4.0.0
+    netbox_device_type:
+      description: Create, update or delete a device type in NetBox
+      name: netbox_device_type
+      namespace: ''
+      version_added: 4.0.0
+    netbox_event_rule:
+      description: Create, update or delete an event rule in NetBox
+      name: netbox_event_rule
+      namespace: ''
+      version_added: 4.0.0
+    netbox_export_template:
+      description: Create, update or delete an export template in NetBox
+      name: netbox_export_template
+      namespace: ''
+      version_added: 4.0.0
+    netbox_fhrp_group:
+      description: Create, update or delete a fhrp group in NetBox
+      name: netbox_fhrp_group
+      namespace: ''
+      version_added: 4.0.0
+    netbox_fhrp_group_assignment:
+      description: Create, update or delete a fhrp group assignment in NetBox
+      name: netbox_fhrp_group_assignment
+      namespace: ''
+      version_added: 4.0.0
+    netbox_front_port:
+      description: Create, update or delete a front port in NetBox
+      name: netbox_front_port
+      namespace: ''
+      version_added: 4.0.0
+    netbox_front_port_template:
+      description: Create, update or delete a front port template in NetBox
+      name: netbox_front_port_template
+      namespace: ''
+      version_added: 4.0.0
+    netbox_group:
+      description: Create, update or delete a group in NetBox
+      name: netbox_group
+      namespace: ''
+      version_added: 4.0.0
+    netbox_ike_policy:
+      description: Create, update or delete an ike policy in NetBox
+      name: netbox_ike_policy
+      namespace: ''
+      version_added: 4.0.0
+    netbox_ike_proposal:
+      description: Create, update or delete an ike proposal in NetBox
+      name: netbox_ike_proposal
+      namespace: ''
+      version_added: 4.0.0
+    netbox_image_attachment:
+      description: Create, update or delete an image attachment in NetBox
+      name: netbox_image_attachment
+      namespace: ''
+      version_added: 4.0.0
+    netbox_interface:
+      description: Create, update or delete an interface in NetBox
+      name: netbox_interface
+      namespace: ''
+      version_added: 4.0.0
+    netbox_interface_template:
+      description: Create, update or delete an interface template in NetBox
+      name: netbox_interface_template
+      namespace: ''
+      version_added: 4.0.0
+    netbox_inventory_item:
+      description: Create, update or delete an inventory item in NetBox
+      name: netbox_inventory_item
+      namespace: ''
+      version_added: 4.0.0
+    netbox_inventory_item_role:
+      description: Create, update or delete an inventory item role in NetBox
+      name: netbox_inventory_item_role
+      namespace: ''
+      version_added: 4.0.0
+    netbox_inventory_item_template:
+      description: Create, update or delete an inventory item template in NetBox
+      name: netbox_inventory_item_template
+      namespace: ''
+      version_added: 4.0.0
+    netbox_ip_address:
+      description: Create, update or delete an ip address in NetBox
+      name: netbox_ip_address
+      namespace: ''
+      version_added: 4.0.0
+    netbox_ip_range:
+      description: Create, update or delete an ip range in NetBox
+      name: netbox_ip_range
+      namespace: ''
+      version_added: 4.0.0
+    netbox_ipsec_policy:
+      description: Create, update or delete an ipsec policy in NetBox
+      name: netbox_ipsec_policy
+      namespace: ''
+      version_added: 4.0.0
+    netbox_ipsec_profile:
+      description: Create, update or delete an ipsec profile in NetBox
+      name: netbox_ipsec_profile
+      namespace: ''
+      version_added: 4.0.0
+    netbox_ipsec_proposal:
+      description: Create, update or delete an ipsec proposal in NetBox
+      name: netbox_ipsec_proposal
+      namespace: ''
+      version_added: 4.0.0
+    netbox_journal_entry:
+      description: Create, update or delete a journal entry in NetBox
+      name: netbox_journal_entry
+      namespace: ''
+      version_added: 4.0.0
+    netbox_l2vpn:
+      description: Create, update or delete a l2vpn in NetBox
+      name: netbox_l2vpn
+      namespace: ''
+      version_added: 4.0.0
+    netbox_l2vpn_termination:
+      description: Create, update or delete a l2vpn termination in NetBox
+      name: netbox_l2vpn_termination
+      namespace: ''
+      version_added: 4.0.0
+    netbox_location:
+      description: Create, update or delete a location in NetBox
+      name: netbox_location
+      namespace: ''
+      version_added: 4.0.0
+    netbox_mac_address:
+      description: Create, update or delete a mac address in NetBox
+      name: netbox_mac_address
+      namespace: ''
+      version_added: 4.0.0
+    netbox_manufacturer:
+      description: Create, update or delete a manufacturer in NetBox
+      name: netbox_manufacturer
+      namespace: ''
+      version_added: 4.0.0
+    netbox_module:
+      description: Create, update or delete a module in NetBox
+      name: netbox_module
+      namespace: ''
+      version_added: 4.0.0
+    netbox_module_bay:
+      description: Create, update or delete a module bay in NetBox
+      name: netbox_module_bay
+      namespace: ''
+      version_added: 4.0.0
+    netbox_module_bay_template:
+      description: Create, update or delete a module bay template in NetBox
+      name: netbox_module_bay_template
+      namespace: ''
+      version_added: 4.0.0
+    netbox_module_bay_type:
+      description: Create, update or delete a module bay type in NetBox
+      name: netbox_module_bay_type
+      namespace: ''
+      version_added: 4.0.0
+    netbox_module_type:
+      description: Create, update or delete a module type in NetBox
+      name: netbox_module_type
+      namespace: ''
+      version_added: 4.0.0
+    netbox_module_type_profile:
+      description: Create, update or delete a module type profile in NetBox
+      name: netbox_module_type_profile
+      namespace: ''
+      version_added: 4.0.0
+    netbox_notification:
+      description: Create, update or delete a notification in NetBox
+      name: netbox_notification
+      namespace: ''
+      version_added: 4.0.0
+    netbox_notification_group:
+      description: Create, update or delete a notification group in NetBox
+      name: netbox_notification_group
+      namespace: ''
+      version_added: 4.0.0
+    netbox_owner:
+      description: Create, update or delete an owner in NetBox
+      name: netbox_owner
+      namespace: ''
+      version_added: 4.0.0
+    netbox_owner_group:
+      description: Create, update or delete an owner group in NetBox
+      name: netbox_owner_group
+      namespace: ''
+      version_added: 4.0.0
+    netbox_permission:
+      description: Create, update or delete a permission in NetBox
+      name: netbox_permission
+      namespace: ''
+      version_added: 4.0.0
+    netbox_platform:
+      description: Create, update or delete a platform in NetBox
+      name: netbox_platform
+      namespace: ''
+      version_added: 4.0.0
+    netbox_power_feed:
+      description: Create, update or delete a power feed in NetBox
+      name: netbox_power_feed
+      namespace: ''
+      version_added: 4.0.0
+    netbox_power_outlet:
+      description: Create, update or delete a power outlet in NetBox
+      name: netbox_power_outlet
+      namespace: ''
+      version_added: 4.0.0
+    netbox_power_outlet_template:
+      description: Create, update or delete a power outlet template in NetBox
+      name: netbox_power_outlet_template
+      namespace: ''
+      version_added: 4.0.0
+    netbox_power_panel:
+      description: Create, update or delete a power panel in NetBox
+      name: netbox_power_panel
+      namespace: ''
+      version_added: 4.0.0
+    netbox_power_port:
+      description: Create, update or delete a power port in NetBox
+      name: netbox_power_port
+      namespace: ''
+      version_added: 4.0.0
+    netbox_power_port_template:
+      description: Create, update or delete a power port template in NetBox
+      name: netbox_power_port_template
+      namespace: ''
+      version_added: 4.0.0
+    netbox_prefix:
+      description: Create, update or delete a prefix in NetBox
+      name: netbox_prefix
+      namespace: ''
+      version_added: 4.0.0
+    netbox_provider:
+      description: Create, update or delete a provider in NetBox
+      name: netbox_provider
+      namespace: ''
+      version_added: 4.0.0
+    netbox_provider_account:
+      description: Create, update or delete a provider account in NetBox
+      name: netbox_provider_account
+      namespace: ''
+      version_added: 4.0.0
+    netbox_provider_network:
+      description: Create, update or delete a provider network in NetBox
+      name: netbox_provider_network
+      namespace: ''
+      version_added: 4.0.0
+    netbox_rack:
+      description: Create, update or delete a rack in NetBox
+      name: netbox_rack
+      namespace: ''
+      version_added: 4.0.0
+    netbox_rack_group:
+      description: Create, update or delete a rack group in NetBox
+      name: netbox_rack_group
+      namespace: ''
+      version_added: 4.0.0
+    netbox_rack_reservation:
+      description: Create, update or delete a rack reservation in NetBox
+      name: netbox_rack_reservation
+      namespace: ''
+      version_added: 4.0.0
+    netbox_rack_role:
+      description: Create, update or delete a rack role in NetBox
+      name: netbox_rack_role
+      namespace: ''
+      version_added: 4.0.0
+    netbox_rack_type:
+      description: Create, update or delete a rack type in NetBox
+      name: netbox_rack_type
+      namespace: ''
+      version_added: 4.0.0
+    netbox_rear_port:
+      description: Create, update or delete a rear port in NetBox
+      name: netbox_rear_port
+      namespace: ''
+      version_added: 4.0.0
+    netbox_rear_port_template:
+      description: Create, update or delete a rear port template in NetBox
+      name: netbox_rear_port_template
+      namespace: ''
+      version_added: 4.0.0
+    netbox_region:
+      description: Create, update or delete a region in NetBox
+      name: netbox_region
+      namespace: ''
+      version_added: 4.0.0
+    netbox_rir:
+      description: Create, update or delete a rir in NetBox
+      name: netbox_rir
+      namespace: ''
+      version_added: 4.0.0
+    netbox_role:
+      description: Create, update or delete a role in NetBox
+      name: netbox_role
+      namespace: ''
+      version_added: 4.0.0
+    netbox_route_target:
+      description: Create, update or delete a route target in NetBox
+      name: netbox_route_target
+      namespace: ''
+      version_added: 4.0.0
+    netbox_saved_filter:
+      description: Create, update or delete a saved filter in NetBox
+      name: netbox_saved_filter
+      namespace: ''
+      version_added: 4.0.0
+    netbox_service:
+      description: Create, update or delete a service in NetBox
+      name: netbox_service
+      namespace: ''
+      version_added: 4.0.0
+    netbox_service_template:
+      description: Create, update or delete a service template in NetBox
+      name: netbox_service_template
+      namespace: ''
+      version_added: 4.0.0
+    netbox_site:
+      description: Create, update or delete a site in NetBox
+      name: netbox_site
+      namespace: ''
+      version_added: 4.0.0
+    netbox_site_group:
+      description: Create, update or delete a site group in NetBox
+      name: netbox_site_group
+      namespace: ''
+      version_added: 4.0.0
+    netbox_subscription:
+      description: Create, update or delete a subscription in NetBox
+      name: netbox_subscription
+      namespace: ''
+      version_added: 4.0.0
+    netbox_table_config:
+      description: Create, update or delete a table config in NetBox
+      name: netbox_table_config
+      namespace: ''
+      version_added: 4.0.0
+    netbox_tag:
+      description: Create, update or delete a tag in NetBox
+      name: netbox_tag
+      namespace: ''
+      version_added: 4.0.0
+    netbox_tenant:
+      description: Create, update or delete a tenant in NetBox
+      name: netbox_tenant
+      namespace: ''
+      version_added: 4.0.0
+    netbox_tenant_group:
+      description: Create, update or delete a tenant group in NetBox
+      name: netbox_tenant_group
+      namespace: ''
+      version_added: 4.0.0
+    netbox_token:
+      description: Create, update or delete a token in NetBox
+      name: netbox_token
+      namespace: ''
+      version_added: 4.0.0
+    netbox_tunnel:
+      description: Create, update or delete a tunnel in NetBox
+      name: netbox_tunnel
+      namespace: ''
+      version_added: 4.0.0
+    netbox_tunnel_group:
+      description: Create, update or delete a tunnel group in NetBox
+      name: netbox_tunnel_group
+      namespace: ''
+      version_added: 4.0.0
+    netbox_tunnel_termination:
+      description: Create, update or delete a tunnel termination in NetBox
+      name: netbox_tunnel_termination
+      namespace: ''
+      version_added: 4.0.0
+    netbox_user:
+      description: Create, update or delete an user in NetBox
+      name: netbox_user
+      namespace: ''
+      version_added: 4.0.0
+    netbox_virtual_chassis:
+      description: Create, update or delete a virtual chassis in NetBox
+      name: netbox_virtual_chassis
+      namespace: ''
+      version_added: 4.0.0
+    netbox_virtual_circuit:
+      description: Create, update or delete a virtual circuit in NetBox
+      name: netbox_virtual_circuit
+      namespace: ''
+      version_added: 4.0.0
+    netbox_virtual_circuit_termination:
+      description: Create, update or delete a virtual circuit termination in NetBox
+      name: netbox_virtual_circuit_termination
+      namespace: ''
+      version_added: 4.0.0
+    netbox_virtual_circuit_type:
+      description: Create, update or delete a virtual circuit type in NetBox
+      name: netbox_virtual_circuit_type
+      namespace: ''
+      version_added: 4.0.0
+    netbox_virtual_device_context:
+      description: Create, update or delete a virtual device context in NetBox
+      name: netbox_virtual_device_context
+      namespace: ''
+      version_added: 4.0.0
+    netbox_virtual_disk:
+      description: Create, update or delete a virtual disk in NetBox
+      name: netbox_virtual_disk
+      namespace: ''
+      version_added: 4.0.0
+    netbox_virtual_machine:
+      description: Create, update or delete a virtual machine in NetBox
+      name: netbox_virtual_machine
+      namespace: ''
+      version_added: 4.0.0
+    netbox_virtual_machine_type:
+      description: Create, update or delete a virtual machine type in NetBox
+      name: netbox_virtual_machine_type
+      namespace: ''
+      version_added: 4.0.0
+    netbox_vlan:
+      description: Create, update or delete a vlan in NetBox
+      name: netbox_vlan
+      namespace: ''
+      version_added: 4.0.0
+    netbox_vlan_group:
+      description: Create, update or delete a vlan group in NetBox
+      name: netbox_vlan_group
+      namespace: ''
+      version_added: 4.0.0
+    netbox_vlan_translation_policy:
+      description: Create, update or delete a vlan translation policy in NetBox
+      name: netbox_vlan_translation_policy
+      namespace: ''
+      version_added: 4.0.0
+    netbox_vlan_translation_rule:
+      description: Create, update or delete a vlan translation rule in NetBox
+      name: netbox_vlan_translation_rule
+      namespace: ''
+      version_added: 4.0.0
+    netbox_vm_interface:
+      description: Create, update or delete a vm interface in NetBox
+      name: netbox_vm_interface
+      namespace: ''
+      version_added: 4.0.0
+    netbox_vrf:
+      description: Create, update or delete a vrf in NetBox
+      name: netbox_vrf
+      namespace: ''
+      version_added: 4.0.0
+    netbox_webhook:
+      description: Create, update or delete a webhook in NetBox
+      name: netbox_webhook
+      namespace: ''
+      version_added: 4.0.0
+    netbox_wireless_lan:
+      description: Create, update or delete a wireless lan in NetBox
+      name: netbox_wireless_lan
+      namespace: ''
+      version_added: 4.0.0
+    netbox_wireless_lan_group:
+      description: Create, update or delete a wireless lan group in NetBox
+      name: netbox_wireless_lan_group
+      namespace: ''
+      version_added: 4.0.0
+    netbox_wireless_link:
+      description: Create, update or delete a wireless link in NetBox
+      name: netbox_wireless_link
+      namespace: ''
+      version_added: 4.0.0
+  netconf: {}
+  shell: {}
+  strategy: {}
+  test: {}
+  vars: {}
+version: 4.0.0

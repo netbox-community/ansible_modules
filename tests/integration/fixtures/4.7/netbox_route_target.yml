@@ -1,0 +1,15 @@
+# Recorded by tooling/fixtures.py from the fixture factory; do not edit.
+model: NetBoxRouteTarget
+module: netbox_route_target
+netbox_version: 4.7.5
+steps:
+  - name: Ensure the route target exists
+    module: netbox_route_target
+    data:
+      name: zzconformance12339
+    identity:
+      name: zzconformance12339
+update:
+  name: zzconformance12339
+  description: zzconformance12372
+  comments: zzconformance12377

@@ -1,0 +1,63 @@
+# Recorded by tooling/fixtures.py from the fixture factory; do not edit.
+model: NetBoxRearPort
+module: netbox_rear_port
+netbox_version: 4.7.5
+steps:
+  - name: Ensure the manufacturer it needs exists
+    module: netbox_manufacturer
+    data:
+      name: zzconformance11948
+      slug: zzconformance11949
+    identity:
+      name: zzconformance11948
+  - name: Ensure the device type it needs exists
+    module: netbox_device_type
+    data:
+      manufacturer: zzconformance11948
+      model: zzconformance11950
+      slug: zzconformance11951
+    identity:
+      model: zzconformance11950
+      manufacturer: zzconformance11948
+  - name: Ensure the device role it needs exists
+    module: netbox_device_role
+    data:
+      name: zzconformance11953
+      slug: zzconformance11954
+    identity:
+      name: zzconformance11953
+  - name: Ensure the site it needs exists
+    module: netbox_site
+    data:
+      name: zzconformance11956
+      slug: zzconformance11957
+    identity:
+      name: zzconformance11956
+  - name: Ensure the device it needs exists
+    module: netbox_device
+    data:
+      device_type:
+        model: zzconformance11950
+        manufacturer: zzconformance11948
+      role: zzconformance11953
+      site: zzconformance11956
+    identity:
+      site: zzconformance11956
+  - name: Ensure the rear port exists
+    module: netbox_rear_port
+    data:
+      device:
+        site: zzconformance11956
+      name: zzconformance11958
+      type: 8p8c
+    identity:
+      name: zzconformance11958
+      device:
+        site: zzconformance11956
+update:
+  name: zzconformance11958
+  device:
+    site: zzconformance11956
+  label: zzconformance12146
+  color: 002f74
+  description: zzconformance12150

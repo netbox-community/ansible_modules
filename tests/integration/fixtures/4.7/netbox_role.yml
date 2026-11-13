@@ -1,0 +1,17 @@
+# Recorded by tooling/fixtures.py from the fixture factory; do not edit.
+model: NetBoxRole
+module: netbox_role
+netbox_version: 4.7.5
+steps:
+  - name: Ensure the role exists
+    module: netbox_role
+    data:
+      name: zzconformance12298
+      slug: zzconformance12299
+    identity:
+      name: zzconformance12298
+update:
+  name: zzconformance12298
+  weight: 12329
+  description: zzconformance12330
+  comments: zzconformance12335

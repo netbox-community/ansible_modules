@@ -1,0 +1,19 @@
+# Recorded by tooling/fixtures.py from the fixture factory; do not edit.
+model: NetBoxContact
+module: netbox_contact
+netbox_version: 4.7.5
+steps:
+  - name: Ensure the contact exists
+    module: netbox_contact
+    data:
+      name: zzconformance1929
+    identity:
+      name: zzconformance1929
+update:
+  name: zzconformance1929
+  title: zzconformance1971
+  phone: zzconformance1972
+  email: zzconformance1973@example.com
+  address: zzconformance1974
+  description: zzconformance1975
+  comments: zzconformance1980

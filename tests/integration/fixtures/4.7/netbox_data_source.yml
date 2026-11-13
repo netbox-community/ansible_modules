@@ -1,0 +1,20 @@
+# Recorded by tooling/fixtures.py from the fixture factory; do not edit.
+model: NetBoxDataSource
+module: netbox_data_source
+netbox_version: 4.7.5
+steps:
+  - name: Ensure the data source exists
+    module: netbox_data_source
+    data:
+      name: zzconformance3409
+      type: local
+      source_url: zzconformance3411
+    identity:
+      name: zzconformance3409
+update:
+  name: zzconformance3409
+  enabled: false
+  description: zzconformance3452
+  sync_interval: 1
+  ignore_rules: zzconformance3455
+  comments: zzconformance3460

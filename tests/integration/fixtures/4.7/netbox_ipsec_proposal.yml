@@ -1,0 +1,19 @@
+# Recorded by tooling/fixtures.py from the fixture factory; do not edit.
+model: NetBoxIPSecProposal
+module: netbox_ipsec_proposal
+netbox_version: 4.7.5
+steps:
+  - name: Ensure the ipsec proposal exists
+    module: netbox_ipsec_proposal
+    data:
+      name: zzconformance5294
+      encryption_algorithm: aes-128-cbc
+    identity:
+      name: zzconformance5294
+update:
+  name: zzconformance5294
+  description: zzconformance5328
+  authentication_algorithm: hmac-sha1
+  sa_lifetime_seconds: 5331
+  sa_lifetime_data: 5332
+  comments: zzconformance5337

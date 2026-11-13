@@ -1,15 +1,23 @@
 ---
+# Follows the Red Hat Ansible Collection Certification .ansible-lint
+# (ansible-collections/partner-certification-requirements), with the
+# generated and tooling directories excluded.
 profile: production
 
 exclude_paths:
-  - .cache/ # implicit unless exclude_paths is defined in config
-  - .venv/
-  - .github/
+  - .ansible
+  - .github
+  - .venv
+  - build
+  - changelogs
+  - design
+  - docs
+  - ir
+  - schema
+  - testing
+  - tooling
+  - tests/integration
+  - tests/unit
 
-skip_list:
-  - args[module]
-  - no-handler
-  - yaml[key-duplicates]
-  - yaml[line-length]
-
-offline: false
+warn_list:
+  - no-log-password

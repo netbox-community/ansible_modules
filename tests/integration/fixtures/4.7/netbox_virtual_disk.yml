@@ -1,0 +1,32 @@
+# Recorded by tooling/fixtures.py from the fixture factory; do not edit.
+model: NetBoxVirtualDisk
+module: netbox_virtual_disk
+netbox_version: 4.7.5
+steps:
+  - name: Ensure the site it needs exists
+    module: netbox_site
+    data:
+      name: zzconformance14228
+      slug: zzconformance14229
+    identity:
+      name: zzconformance14228
+  - name: Ensure the virtual machine it needs exists
+    module: netbox_virtual_machine
+    data:
+      name: zzconformance14226
+      site: zzconformance14228
+    identity:
+      name: zzconformance14226
+  - name: Ensure the virtual disk exists
+    module: netbox_virtual_disk
+    data:
+      virtual_machine: zzconformance14226
+      name: zzconformance14230
+      size: 14231
+    identity:
+      name: zzconformance14230
+      virtual_machine: zzconformance14226
+update:
+  name: zzconformance14230
+  virtual_machine: zzconformance14226
+  description: zzconformance14276

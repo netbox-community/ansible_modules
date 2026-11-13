@@ -1,0 +1,85 @@
+# -*- coding: utf-8 -*-
+# GNU General Public License v3.0+ (see COPYING or https://www.gnu.org/licenses/gpl-3.0.txt)
+
+from __future__ import absolute_import, division, print_function
+
+__metaclass__ = type
+
+import functools
+import os
+import importlib
+import json
+
+import pytest
+
+from ansible.module_utils import basic
+from ansible.module_utils.common.text.converters import to_bytes
+from ansible.plugins.loader import init_plugin_loader
+
+# The plugin loaders need the collection tree this file lives in, as
+# ansible-playbook would get it from ANSIBLE_COLLECTIONS_PATH.
+init_plugin_loader([os.environ[p] for p in ("ANSIBLE_COLLECTIONS_PATH",) if os.environ.get(p)])
+
+from ansible_collections.netbox.netbox.plugins.module_utils import netbox_client, netbox_runtime
+from ansible_collections.netbox.netbox.tests.unit.fake_netbox import FakeNetBox
+
+
+class ModuleExit(Exception):
+    def __init__(self, result):
+        super(ModuleExit, self).__init__(result.get("msg"))
+        self.result = result
+
+
+class ModuleFailed(ModuleExit):
+    pass
+
+
+@pytest.fixture
+def netbox():
+    return FakeNetBox()
+
+
+@pytest.fixture
+def run_module(monkeypatch, netbox):
+    """
+    Run a generated module the way Ansible would: its main() with the
+    task's arguments, against the fake NetBox. Returns the result dict;
+    raises ModuleFailed when the module failed.
+    """
+    monkeypatch.setattr(
+        netbox_runtime, "NetBoxClient",
+        functools.partial(netbox_client.NetBoxClient, transport=netbox.transport),
+    )
+
+    def exit_json(self, **kwargs):
+        kwargs.setdefault("changed", False)
+        raise ModuleExit(kwargs)
+
+    def fail_json(self, **kwargs):
+        kwargs["failed"] = True
+        raise ModuleFailed(kwargs)
+
+    monkeypatch.setattr(basic.AnsibleModule, "exit_json", exit_json)
+    monkeypatch.setattr(basic.AnsibleModule, "fail_json", fail_json)
+
+    def run(name, check_mode=False, diff=False, **args):
+        args.setdefault("netbox_url", netbox.base_url + netbox.prefix)
+        args.setdefault("netbox_token", "secret")
+        params = {"ANSIBLE_MODULE_ARGS": dict(args, _ansible_check_mode=check_mode, _ansible_diff=diff)}
+        monkeypatch.setattr(basic, "_ANSIBLE_ARGS", to_bytes(json.dumps(params)))
+        module = importlib.import_module("ansible_collections.netbox.netbox.plugins.modules." + name)
+        try:
+            module.main()
+        except ModuleFailed as exc:
+            raise
+        except ModuleExit as exc:
+            return exc.result
+        raise AssertionError("module returned without exiting")
+
+    run.failed = ModuleFailed
+    return run
+
+
+@pytest.fixture
+def client(netbox):
+    return netbox_client.NetBoxClient(netbox.base_url, "secret", transport=netbox.transport)

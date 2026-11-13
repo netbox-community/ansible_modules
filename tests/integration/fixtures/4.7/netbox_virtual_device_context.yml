@@ -1,0 +1,63 @@
+# Recorded by tooling/fixtures.py from the fixture factory; do not edit.
+model: NetBoxVirtualDeviceContext
+module: netbox_virtual_device_context
+netbox_version: 4.7.5
+steps:
+  - name: Ensure the manufacturer it needs exists
+    module: netbox_manufacturer
+    data:
+      name: zzconformance14047
+      slug: zzconformance14048
+    identity:
+      name: zzconformance14047
+  - name: Ensure the device type it needs exists
+    module: netbox_device_type
+    data:
+      manufacturer: zzconformance14047
+      model: zzconformance14049
+      slug: zzconformance14050
+    identity:
+      model: zzconformance14049
+      manufacturer: zzconformance14047
+  - name: Ensure the device role it needs exists
+    module: netbox_device_role
+    data:
+      name: zzconformance14052
+      slug: zzconformance14053
+    identity:
+      name: zzconformance14052
+  - name: Ensure the site it needs exists
+    module: netbox_site
+    data:
+      name: zzconformance14055
+      slug: zzconformance14056
+    identity:
+      name: zzconformance14055
+  - name: Ensure the device it needs exists
+    module: netbox_device
+    data:
+      device_type:
+        model: zzconformance14049
+        manufacturer: zzconformance14047
+      role: zzconformance14052
+      site: zzconformance14055
+    identity:
+      site: zzconformance14055
+  - name: Ensure the virtual device context exists
+    module: netbox_virtual_device_context
+    data:
+      name: zzconformance14043
+      device:
+        site: zzconformance14055
+      identifier: 14057
+      status: active
+    identity:
+      identifier: 14057
+      device:
+        site: zzconformance14055
+update:
+  identifier: 14057
+  device:
+    site: zzconformance14055
+  description: zzconformance14216
+  comments: zzconformance14221

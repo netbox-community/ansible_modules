@@ -1,0 +1,42 @@
+# Recorded by tooling/fixtures.py from the fixture factory; do not edit.
+model: NetBoxModuleBayTemplate
+module: netbox_module_bay_template
+netbox_version: 4.7.5
+steps:
+  - name: Ensure the manufacturer it needs exists
+    module: netbox_manufacturer
+    data:
+      name: zzconformance9759
+      slug: zzconformance9760
+    identity:
+      name: zzconformance9759
+  - name: Ensure the device type it needs exists
+    module: netbox_device_type
+    data:
+      manufacturer: zzconformance9759
+      model: zzconformance9761
+      slug: zzconformance9762
+    identity:
+      model: zzconformance9761
+      manufacturer: zzconformance9759
+  - name: Ensure the module bay template exists
+    module: netbox_module_bay_template
+    data:
+      name: zzconformance9756
+      device_type:
+        model: zzconformance9761
+        manufacturer: zzconformance9759
+    identity:
+      name: zzconformance9756
+      device_type:
+        model: zzconformance9761
+        manufacturer: zzconformance9759
+update:
+  name: zzconformance9756
+  device_type:
+    model: zzconformance9761
+    manufacturer: zzconformance9759
+  label: zzconformance9843
+  position: zzconformance9844
+  enabled: false
+  description: zzconformance9846

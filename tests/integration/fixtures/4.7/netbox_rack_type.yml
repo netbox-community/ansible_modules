@@ -1,0 +1,38 @@
+# Recorded by tooling/fixtures.py from the fixture factory; do not edit.
+model: NetBoxRackType
+module: netbox_rack_type
+netbox_version: 4.7.5
+steps:
+  - name: Ensure the manufacturer it needs exists
+    module: netbox_manufacturer
+    data:
+      name: zzconformance11846
+      slug: zzconformance11847
+    identity:
+      name: zzconformance11846
+  - name: Ensure the rack type exists
+    module: netbox_rack_type
+    data:
+      manufacturer: zzconformance11846
+      model: zzconformance11848
+      slug: zzconformance11849
+      form_factor: 2-post-frame
+    identity:
+      slug: zzconformance11849
+update:
+  slug: zzconformance11849
+  description: zzconformance11921
+  width: 10
+  u_height: 1
+  starting_unit: 11925
+  outer_width: 11927
+  outer_height: 11928
+  outer_depth: 11929
+  outer_unit: mm
+  weight: 1.0
+  max_weight: 11932
+  weight_unit: kg
+  mounting_depth: 11934
+  cooling_capability: air-only
+  cooling_capacity: 1.0
+  comments: zzconformance11941

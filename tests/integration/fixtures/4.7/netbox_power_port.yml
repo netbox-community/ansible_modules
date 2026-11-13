@@ -1,0 +1,63 @@
+# Recorded by tooling/fixtures.py from the fixture factory; do not edit.
+model: NetBoxPowerPort
+module: netbox_power_port
+netbox_version: 4.7.5
+steps:
+  - name: Ensure the manufacturer it needs exists
+    module: netbox_manufacturer
+    data:
+      name: zzconformance10806
+      slug: zzconformance10807
+    identity:
+      name: zzconformance10806
+  - name: Ensure the device type it needs exists
+    module: netbox_device_type
+    data:
+      manufacturer: zzconformance10806
+      model: zzconformance10808
+      slug: zzconformance10809
+    identity:
+      model: zzconformance10808
+      manufacturer: zzconformance10806
+  - name: Ensure the device role it needs exists
+    module: netbox_device_role
+    data:
+      name: zzconformance10811
+      slug: zzconformance10812
+    identity:
+      name: zzconformance10811
+  - name: Ensure the site it needs exists
+    module: netbox_site
+    data:
+      name: zzconformance10814
+      slug: zzconformance10815
+    identity:
+      name: zzconformance10814
+  - name: Ensure the device it needs exists
+    module: netbox_device
+    data:
+      device_type:
+        model: zzconformance10808
+        manufacturer: zzconformance10806
+      role: zzconformance10811
+      site: zzconformance10814
+    identity:
+      site: zzconformance10814
+  - name: Ensure the power port exists
+    module: netbox_power_port
+    data:
+      device:
+        site: zzconformance10814
+      name: zzconformance10816
+    identity:
+      name: zzconformance10816
+      device:
+        site: zzconformance10814
+update:
+  name: zzconformance10816
+  device:
+    site: zzconformance10814
+  label: zzconformance11062
+  type: iec-60320-c6
+  maximum_draw: 11064
+  description: zzconformance11065

@@ -1,0 +1,17 @@
+# Recorded by tooling/fixtures.py from the fixture factory; do not edit.
+model: NetBoxVRF
+module: netbox_vrf
+netbox_version: 4.7.5
+steps:
+  - name: Ensure the vrf exists
+    module: netbox_vrf
+    data:
+      name: zzconformance13604
+    identity:
+      name: zzconformance13604
+update:
+  name: zzconformance13604
+  rd: zzconformance13646
+  enforce_unique: false
+  description: zzconformance13651
+  comments: zzconformance13656

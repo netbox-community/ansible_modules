@@ -1,0 +1,16 @@
+# Recorded by tooling/fixtures.py from the fixture factory; do not edit.
+model: NetBoxTenant
+module: netbox_tenant
+netbox_version: 4.7.5
+steps:
+  - name: Ensure the tenant exists
+    module: netbox_tenant
+    data:
+      name: zzconformance12794
+      slug: zzconformance12795
+    identity:
+      name: zzconformance12794
+update:
+  name: zzconformance12794
+  description: zzconformance12832
+  comments: zzconformance12837

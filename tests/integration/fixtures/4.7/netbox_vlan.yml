@@ -1,0 +1,17 @@
+# Recorded by tooling/fixtures.py from the fixture factory; do not edit.
+model: NetBoxVLAN
+module: netbox_vlan
+netbox_version: 4.7.5
+steps:
+  - name: Ensure the vlan exists
+    module: netbox_vlan
+    data:
+      vid: 1
+      name: zzconformance13136
+    identity:
+      vid: 1
+update:
+  vid: 1
+  description: zzconformance13236
+  qinq_role: svlan
+  comments: zzconformance13242

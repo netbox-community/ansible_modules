@@ -1,0 +1,26 @@
+# Recorded by tooling/fixtures.py from the fixture factory; do not edit.
+model: NetBoxVirtualMachine
+module: netbox_virtual_machine
+netbox_version: 4.7.5
+steps:
+  - name: Ensure the site it needs exists
+    module: netbox_site
+    data:
+      name: zzconformance14287
+      slug: zzconformance14288
+    identity:
+      name: zzconformance14287
+  - name: Ensure the virtual machine exists
+    module: netbox_virtual_machine
+    data:
+      name: zzconformance14285
+      site: zzconformance14287
+    identity:
+      name: zzconformance14285
+update:
+  name: zzconformance14285
+  status: offline
+  start_on_boot: 'on'
+  description: zzconformance14557
+  serial: zzconformance14558
+  comments: zzconformance14566

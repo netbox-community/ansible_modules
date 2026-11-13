@@ -1,0 +1,16 @@
+# Recorded by tooling/fixtures.py from the fixture factory; do not edit.
+model: NetBoxRegion
+module: netbox_region
+netbox_version: 4.7.5
+steps:
+  - name: Ensure the region exists
+    module: netbox_region
+    data:
+      name: zzconformance12251
+      slug: zzconformance12252
+    identity:
+      name: zzconformance12251
+update:
+  name: zzconformance12251
+  description: zzconformance12289
+  comments: zzconformance12297

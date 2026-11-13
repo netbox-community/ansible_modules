@@ -1,0 +1,28 @@
+# Recorded by tooling/fixtures.py from the fixture factory; do not edit.
+model: NetBoxLocation
+module: netbox_location
+netbox_version: 4.7.5
+steps:
+  - name: Ensure the site it needs exists
+    module: netbox_site
+    data:
+      name: zzconformance9117
+      slug: zzconformance9118
+    identity:
+      name: zzconformance9117
+  - name: Ensure the location exists
+    module: netbox_location
+    data:
+      name: zzconformance9114
+      slug: zzconformance9115
+      site: zzconformance9117
+    identity:
+      name: zzconformance9114
+      site: zzconformance9117
+update:
+  name: zzconformance9114
+  site: zzconformance9117
+  status: planned
+  facility: zzconformance9190
+  description: zzconformance9191
+  comments: zzconformance9199

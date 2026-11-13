@@ -1,0 +1,41 @@
+# Recorded by tooling/fixtures.py from the fixture factory; do not edit.
+model: NetBoxInventoryItemTemplate
+module: netbox_inventory_item_template
+netbox_version: 4.7.5
+steps:
+  - name: Ensure the manufacturer it needs exists
+    module: netbox_manufacturer
+    data:
+      name: zzconformance8869
+      slug: zzconformance8870
+    identity:
+      name: zzconformance8869
+  - name: Ensure the device type it needs exists
+    module: netbox_device_type
+    data:
+      manufacturer: zzconformance8869
+      model: zzconformance8871
+      slug: zzconformance8872
+    identity:
+      model: zzconformance8871
+      manufacturer: zzconformance8869
+  - name: Ensure the inventory item template exists
+    module: netbox_inventory_item_template
+    data:
+      device_type:
+        model: zzconformance8871
+        manufacturer: zzconformance8869
+      name: zzconformance8873
+    identity:
+      name: zzconformance8873
+      device_type:
+        model: zzconformance8871
+        manufacturer: zzconformance8869
+update:
+  name: zzconformance8873
+  device_type:
+    model: zzconformance8871
+    manufacturer: zzconformance8869
+  label: zzconformance8929
+  part_id: zzconformance8936
+  description: zzconformance8937

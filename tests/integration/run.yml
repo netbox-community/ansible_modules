@@ -1,0 +1,29 @@
+---
+# Runs every integration target as a role against the NetBox in the
+# environment (NETBOX_URL, NETBOX_TOKEN), without ansible-test's containers.
+#
+#   make integration                       # everything
+#   make integration ARGS="-e targets=netbox_site,netbox_device"
+- hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    selected: "{{ (targets | default('')) | split(',') | reject('equalto', '') | list }}"
+  tasks:
+    - name: Set up
+      ansible.builtin.include_role:
+        name: setup_netbox
+
+    - name: Find the targets
+      ansible.builtin.find:
+        paths: "{{ playbook_dir }}/targets"
+        patterns: "netbox_*"
+        file_type: directory
+      register: target_dirs
+
+    - name: Run each target
+      ansible.builtin.include_role:
+        name: "{{ item }}"
+      loop: "{{ selected if selected else (target_dirs.files | map(attribute='path') | map('basename') | sort) }}"
+      loop_control:
+        label: "{{ item }}"

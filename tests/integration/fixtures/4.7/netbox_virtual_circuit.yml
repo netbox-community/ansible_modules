@@ -1,0 +1,48 @@
+# Recorded by tooling/fixtures.py from the fixture factory; do not edit.
+model: NetBoxVirtualCircuit
+module: netbox_virtual_circuit
+netbox_version: 4.7.5
+steps:
+  - name: Ensure the provider it needs exists
+    module: netbox_provider
+    data:
+      name: zzconformance13742
+      slug: zzconformance13743
+    identity:
+      name: zzconformance13742
+  - name: Ensure the provider network it needs exists
+    module: netbox_provider_network
+    data:
+      provider: zzconformance13742
+      name: zzconformance13744
+    identity:
+      name: zzconformance13744
+      provider: zzconformance13742
+  - name: Ensure the virtual circuit type it needs exists
+    module: netbox_virtual_circuit_type
+    data:
+      name: zzconformance13746
+      slug: zzconformance13747
+    identity:
+      name: zzconformance13746
+  - name: Ensure the virtual circuit exists
+    module: netbox_virtual_circuit
+    data:
+      cid: zzconformance13739
+      provider_network:
+        name: zzconformance13744
+        provider: zzconformance13742
+      type: zzconformance13746
+    identity:
+      cid: zzconformance13739
+      provider_network:
+        name: zzconformance13744
+        provider: zzconformance13742
+update:
+  cid: zzconformance13739
+  provider_network:
+    name: zzconformance13744
+    provider: zzconformance13742
+  status: planned
+  description: zzconformance13847
+  comments: zzconformance13852

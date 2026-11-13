@@ -1,162 +1,208 @@
-# Ansible Modules for NetBox
+# NetBox Ansible Collection (`netbox.netbox`)
+
+Manage [NetBox](https://netboxlabs.com/products/netbox/) from Ansible: one module for every object type NetBox's REST API exposes, an inventory plugin that builds host groups from what NetBox knows, and a lookup plugin for querying anything in it.
 
 ## Description
-The NetBox Ansible project provides an Ansible collection for interacting with NetBox, the leading solution for modeling and documenting modern networks. By combining the traditional disciplines of IP address management (IPAM) and datacenter infrastructure management (DCIM) with powerful APIs and extensions, NetBox provides the ideal "source of truth" to power network automation.
 
-This Ansible collection consists of a set of modules to define the intended network state in NetBox, along with plugins to drive automation of the network using data from NetBox.
+NetBox is the source of truth for networks and infrastructure. This collection lets playbooks read from it and write to it:
+
+- **Modules** (`netbox.netbox.netbox_*`): declare the state of a site, device, interface, prefix, IP address, virtual machine, and 125 other object types. Each module finds the object by its natural identity (a site by slug, an IP address by address and VRF, an interface by device and name), creates or updates it, and reports a diff. References are made by name, slug or filters rather than IDs; choices by value or label; an IP address or prefix can be allocated from a parent instead of chosen.
+- **Inventory plugin** (`netbox.netbox.nb_inventory`): devices and virtual machines as hosts, grouped by any field, including fields of related objects (`site.region`, `device_type.manufacturer`) and following NetBox's hierarchies (regions, site groups, locations, device roles). Pages are fetched concurrently.
+- **Lookup plugin** (`netbox.netbox.nb_lookup`): the objects of any type, with filters checked against NetBox's data model so a misspelt filter is an error rather than a query that returns everything.
+
+The modules are generated from NetBox's own data model, so they match the fields, choices, filters and constraints of the NetBox versions they are built for (currently 4.6 and 4.7), and tell you when a field does not exist on the version you are connected to.
+
+Version 4.0.0 of the collection is a rewrite. Playbooks written for 3.x keep working in most cases; see [the migration guide](https://github.com/netbox-community/ansible_modules/blob/main/docs/migrating-from-3.x.md) for what changed.
 
 ## Requirements
 
-- You must be running one of the two most recent releases of NetBox
-- A NetBox write-enabled API token when using modules or a read-only token for the `nb_lookup` and `nb_inventory` plugins.
-- Python 3.11+
-- Python modules:
-  - pytz
-  - pynetbox
-- Ansible 2.18+
+- NetBox 4.6 or later. Earlier versions are not tested; the collection warns when it connects to one.
+- Python 3.9 or later on the Ansible control node.
+- No Python packages beyond `ansible-core`. The collection talks to NetBox through Ansible's own HTTP client, so no `pynetbox` or `requests` is needed in the execution environment.
 
 ## Installation
 
-### Python Modules
-```
-pip install pytz
-pip install pynetbox
-```
+Red Hat customers install certified collections from [Red Hat Ansible Automation Hub](https://console.redhat.com/ansible/automation-hub/repo/published/netbox/netbox/). Configure Automation Hub as a Galaxy server as described in [the Automation Hub documentation](https://docs.redhat.com/en/documentation/red_hat_ansible_automation_platform/latest/html/getting_started_with_automation_hub/index), then install with the Ansible Galaxy command-line tool:
 
-### NetBox Ansible Collection
-Before using this collection, you need to install it with the Ansible Galaxy command-line tool:
-
-```
+```bash
 ansible-galaxy collection install netbox.netbox
 ```
 
-You can also include it in a `requirements.yml` file and install it with `ansible-galaxy collection install -r requirements.yml`, using the format:
-```
+The same command installs the community release from [Ansible Galaxy](https://galaxy.ansible.com/ui/repo/published/netbox/netbox/).
+
+### Installing from a requirements file
+
+Include the collection in a `requirements.yml` file and install it with `ansible-galaxy collection install -r requirements.yml`:
+
+```yaml
 collections:
   - name: netbox.netbox
 ```
 
-To upgrade the collection to the latest available version, run the following command:
+### Installing a specific version
+
+```bash
+ansible-galaxy collection install netbox.netbox:==4.0.0
 ```
+
+### Upgrading
+
+```bash
 ansible-galaxy collection install netbox.netbox --upgrade
 ```
-You can also install a specific version of the collection, for example, if you need to downgrade when something is broken in the latest version (please report an issue in this repository). Use the following syntax to install version 3.19.1:
 
-```
-ansible-galaxy collection install netbox.netbox:==3.19.1
-```
-See using [Ansible collections](https://docs.ansible.com/ansible/latest/user_guide/collections_using.html#installing-collections) for more details.
+See [using Ansible collections](https://docs.ansible.com/ansible/devel/user_guide/collections_using.html) for more details.
 
-### Other Installation Options
+## Use cases
 
-#### Build From Source
+### Populate NetBox from a playbook
 
-Follow these steps to install from source:
-
-1. ``git clone git@github.com:netbox-community/ansible_modules.git``
-2. ``cd ansible_modules``
-3. ``ansible-galaxy collection build .``
-4. ``ansible-galaxy collection install netbox-netbox*.tar.gz``
-
-#### Build From Source (Pull Request)
-
-This is useful to test code within PRs.
-
-1. ``git clone git@github.com:netbox-community/ansible_modules.git``
-2. ``cd ansible_modules``
-3. ``git fetch origin pull/<pr #>/head:<whatever-name-you-want>``
-4. ``git checkout <whatever-name-you-want>``
-5. ``ansible-galaxy collection build .``
-6. ``ansible-galaxy collection install netbox-netbox*.tar.gz``
-
-**_Note:_** This [GitHub link](https://docs.github.com/en/free-pro-team@latest/github/collaborating-with-issues-and-pull-requests/checking-out-pull-requests-locally) provides detailed information on checking out pull requests locally.
-
-## Use Cases
-
-### Use Case 1 - Define Intended Network State in NetBox
-Define the intended state of your network in NetBox, by interacting with the NetBox database to define objects and their associated state in the following ways:
-
-- Make sure objects exit
-- Update objects if they do exist
-- Remove objects if they do not not exist
-
-For example, to make sure a new aggregate network prefix exists:
-```
-tasks:
-    - name: Create aggregate within NetBox with only required information
-      netbox.netbox.netbox_aggregate:
-        netbox_url: http://netbox.local
-        netbox_token: thisIsMyToken
+```yaml
+- hosts: localhost
+  connection: local
+  gather_facts: false
+  module_defaults:
+    group/netbox.netbox.netbox:
+      netbox_url: https://netbox.example.com
+      netbox_token: "{{ lookup('ansible.builtin.env', 'NETBOX_TOKEN') }}"
+  tasks:
+    - name: The site exists
+      netbox.netbox.netbox_site:
         data:
-          prefix: 192.168.0.0/16
-          rir: Test RIR
-        state: present
+          name: Frankfurt 1
+          slug: fra1
+          status: active
+          region: europe
+          tenant: Acme Corp
+
+    - name: The core switch exists in it
+      netbox.netbox.netbox_device:
+        data:
+          name: fra1-core-01
+          site: fra1
+          device_type: C9300-48P
+          role: core-switch
+          status: planned
+          tags: [production]
+
+    - name: Its uplink is a routed interface with an address from the P2P pool
+      netbox.netbox.netbox_interface:
+        data:
+          device: fra1-core-01
+          name: Ethernet1/1
+          type: 10gbase-x-sfpp
+          description: uplink to fra1-edge-01
+
+    - name: Allocate the address rather than choosing one
+      netbox.netbox.netbox_ip_address:
+        data:
+          dns_name: fra1-core-01-e1-1.example.com
+          assigned_object:
+            type: dcim.interface
+            device: fra1-core-01
+            name: Ethernet1/1
+        allocate_from:
+          prefix: 10.255.0.0/24
 ```
 
-### Use Case 2 - NetBox as a Dynamic Inventory Source for Ansible
-Use the Inventory Plugin to dynamically generate Ansible inventory from device data in NetBox. Use query filters, groups and mappings to tailor the generated inventory to your specific needs.
+Every module takes `state: present` (the default) or `state: absent`, works in check mode, and reports a diff with `--diff`. Setting a field to `null` clears it; a field not mentioned is left as it is.
 
-The following example builds an Ansible inventory that groups devices by `role`, and filters for only devices that have the `network-edge-router` role, have a primary IP address and belong to the `internal` tenant:
-```
-# netbox_inventory.yml file in YAML format
-# Example command line: ansible-inventory -v --list -i netbox_inventory.yml
+### Build an inventory from NetBox
 
+```yaml
+# netbox_inventory.yml
 plugin: netbox.netbox.nb_inventory
-api_endpoint: http://localhost:8000
-validate_certs: True
-config_context: False
-group_by:
-  - device_roles
+api_endpoint: https://netbox.example.com
+token: "{{ lookup('ansible.builtin.env', 'NETBOX_TOKEN') }}"
 query_filters:
-  - role: network-edge-router
-device_query_filters:
-  - has_primary_ip: 'true'
-  - tenant__n: internal
+  - status: active
+group_by:
+  - site
+  - site.region
+  - role
+  - tags
+parent_groups:
+  - site.region
+  - role          # devices in child roles roll up into their parents' groups
+compose:
+  ansible_network_os: platform
 ```
 
-### Use Case 3 - Query and Return Elements from NetBox
-Use the Lookup plugin to query NetBox and return data to drive network automation, such as lists of devices, device configurations, prefixes and IP addresses etc.
-
-The following example returns a list of devices and their manufacturers, using an API filter to only return devices with the `management` role and the NetBox tag of `Dell`:
+```bash
+ansible-inventory -i netbox_inventory.yml --graph
 ```
-tasks:
-  # query a list of devices
-  - name: Obtain list of devices from NetBox
-    debug:
-      msg: >
-        "Device {{ item.value.display }} (ID: {{ item.key }}) was
-         manufactured by {{ item.value.device_type.manufacturer.name }}"
-    loop: "{{ query('netbox.netbox.nb_lookup', 'devices',
-                    api_endpoint='http://localhost/',
-                    api_filter='role=management tag=Dell'),
-                    token='<redacted>') }}"
 
+### Query NetBox in a template or task
+
+```yaml
+- name: Every active prefix in the lab VRF
+  ansible.builtin.set_fact:
+    lab_prefixes: >-
+      {{ query('netbox.netbox.nb_lookup', 'prefixes',
+               api_filter={'vrf': 'lab', 'status': 'active'},
+               raw_data=true) }}
 ```
+
+### Clear a field, or remove an object
+
+A field set to `null` is cleared, where NetBox allows it; a field left out is untouched. So an interface's untagged VLAN is removed without touching anything else:
+
+```yaml
+- name: The interface is no longer an access port
+  netbox.netbox.netbox_interface:
+    data:
+      device: fra1-core-01
+      name: Ethernet1/1
+      mode: null
+      untagged_vlan: null
+
+- name: The old device is gone
+  netbox.netbox.netbox_device:
+    data:
+      name: fra1-old-01
+      site: fra1
+    state: absent
+```
+
 ## Testing
-Tested with Ansible Core v2.16+ Ansible Core versions prior to 2.16 are not supported.
+
+The collection is tested against NetBox 4.6.0 and 4.7.5 on every change, with ansible-core 2.16, 2.18 and 2.20 for sanity and unit tests:
+
+- Unit tests run every module and both plugins against an in-memory NetBox that answers as the real API does.
+- Integration tests create, re-run (expecting no change), update, and delete an object of every module against a real NetBox started with `testing/netbox.sh`. Each test is recorded from NetBox's own fixture factory, so it covers every object a model depends on.
+- `ansible-test sanity` and `ansible-lint --profile production` run as Red Hat's certification process runs them.
+
+Known limitations:
+
+- Object types that NetBox's API does not expose (such as cached values or script results) have no module.
+- Allocation (`allocate_from`) is available for IP addresses, prefixes, VLANs and ASNs, the types NetBox has `available-*` endpoints for.
 
 ## Contributing
-If you would to contribute to the project then you can find out how to get started [here](https://github.com/netbox-community/ansible_modules/blob/devel/CONTRIBUTING.md).
+
+Issues and pull requests are welcome at [netbox-community/ansible_modules](https://github.com/netbox-community/ansible_modules). The modules are generated: change the data model, `schema/operations.yaml` or the generator rather than a module file. [AGENTS.md](https://github.com/netbox-community/ansible_modules/blob/main/AGENTS.md) describes the layout and the workflow.
+
+Discussion happens on the [NetBox community Slack](https://netdev.chat/) in `#ansible`, and on the [Ansible Forum](https://forum.ansible.com/tag/netbox) under the `netbox` tag.
 
 ## Support
-There are various options to get support for the collection:
--  Search through previous [GitHub Discussions](https://github.com/netbox-community/ansible_modules/discussions) or start a new one.
-- Raise a [GitHub Issue](https://github.com/netbox-community/ansible_modules/issues)
-- Read the module [documentation](https://netbox-ansible-collection.readthedocs.io/en/latest/)
-- Join the discussion on the dedicated `#ansible` Slack Channel on [netdev-community.slack.com](https://netdev-community.slack.com/join/shared_invite/zt-mtts8g0n-Sm6Wutn62q_M4OdsaIycrQ#/shared-invite/email)
 
-Customers of NetBox Labs and Ansible using the officially certified version of the collection can get support via the usual Ansible channels. Escalation to the NetBox Labs support team will be provided as needed.
+This collection is maintained by [NetBox Labs](https://netboxlabs.com/).
 
-## Release Notes
-The collection release notes and changelog can be found [here](https://github.com/netbox-community/ansible_modules/releases).
+As Red Hat Ansible Certified Content, this collection is entitled to support through the Ansible Automation Platform (AAP) using the **Create issue** button on the top right corner of its page on Automation Hub. Red Hat customers may open support cases that way. If the collection was obtained from Ansible Galaxy or GitHub, open an issue at [netbox-community/ansible_modules](https://github.com/netbox-community/ansible_modules/issues), or ask on the [Ansible Forum](https://forum.ansible.com/tag/netbox).
 
-## Related Information
-Some extra resources you might find useful for both the Ansible collection and for NetBox itself:
-- [NetBox Zero to Hero](https://netboxlabs.com/zero-to-hero/) - free 12 part course that takes you from an empty NetBox through to a fully deployed branch site, using the Ansible collection extensively along the way.
-- [Network Configuration Assurance with NetBox and Ansible](https://netboxlabs.com/blog/network-configuration-assurance-with-netbox-and-ansible/) - blog post featuring the Inventory plugin being used in a simple network automation use case to compare actual network state Vs intended state as defined in NetBox.
-- Official NetBox [documentation](https://docs.netbox.dev/en/stable/).
+NetBox Labs supports the current release of the collection against the NetBox versions it is generated for (listed in [Requirements](#requirements)).
 
-## License Information
-GNU General Public License v3.0 or later.
+## Release notes and roadmap
 
-See [LICENSE](https://github.com/netbox-community/ansible_modules/blob/devel/LICENSE) for the full text of the license.
+The changelog is in [CHANGELOG.rst](https://github.com/netbox-community/ansible_modules/blob/main/CHANGELOG.rst). Releases follow [semantic versioning](https://semver.org/); a new NetBox minor version is supported in a minor release of the collection, and modules are only removed in a major release, after a deprecation period.
+
+The [Red Hat Ansible Automation Platform Life Cycle](https://access.redhat.com/support/policy/updates/ansible-automation-platform) page describes the support timeline for the platform the collection runs on.
+
+## Related information
+
+- [NetBox documentation](https://netboxlabs.com/docs/netbox/)
+- [NetBox REST API](https://netboxlabs.com/docs/netbox/integrations/rest-api/)
+- [Ansible collection documentation](https://docs.ansible.com/ansible/latest/collections_guide/index.html)
+
+## License information
+
+GNU General Public License v3.0 or later. See [LICENSE](https://github.com/netbox-community/ansible_modules/blob/main/LICENSE) for the full text.

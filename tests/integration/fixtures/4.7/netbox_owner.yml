@@ -1,0 +1,21 @@
+# Recorded by tooling/fixtures.py from the fixture factory; do not edit.
+model: NetBoxOwner
+module: netbox_owner
+netbox_version: 4.7.5
+steps:
+  - name: Ensure the owner group it needs exists
+    module: netbox_owner_group
+    data:
+      name: zzconformance10098
+    identity:
+      name: zzconformance10098
+  - name: Ensure the owner exists
+    module: netbox_owner
+    data:
+      name: zzconformance10096
+      group: zzconformance10098
+    identity:
+      name: zzconformance10096
+update:
+  name: zzconformance10096
+  description: zzconformance10114

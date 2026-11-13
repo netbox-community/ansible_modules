@@ -1,0 +1,16 @@
+# Recorded by tooling/fixtures.py from the fixture factory; do not edit.
+model: NetBoxClusterType
+module: netbox_cluster_type
+netbox_version: 4.7.5
+steps:
+  - name: Ensure the cluster type exists
+    module: netbox_cluster_type
+    data:
+      name: zzconformance0957
+      slug: zzconformance0958
+    identity:
+      name: zzconformance0957
+update:
+  name: zzconformance0957
+  description: zzconformance0986
+  comments: zzconformance0991

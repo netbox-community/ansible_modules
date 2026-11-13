@@ -1,0 +1,64 @@
+# Recorded by tooling/fixtures.py from the fixture factory; do not edit.
+model: NetBoxPowerOutlet
+module: netbox_power_outlet
+netbox_version: 4.7.5
+steps:
+  - name: Ensure the manufacturer it needs exists
+    module: netbox_manufacturer
+    data:
+      name: zzconformance10368
+      slug: zzconformance10369
+    identity:
+      name: zzconformance10368
+  - name: Ensure the device type it needs exists
+    module: netbox_device_type
+    data:
+      manufacturer: zzconformance10368
+      model: zzconformance10370
+      slug: zzconformance10371
+    identity:
+      model: zzconformance10370
+      manufacturer: zzconformance10368
+  - name: Ensure the device role it needs exists
+    module: netbox_device_role
+    data:
+      name: zzconformance10373
+      slug: zzconformance10374
+    identity:
+      name: zzconformance10373
+  - name: Ensure the site it needs exists
+    module: netbox_site
+    data:
+      name: zzconformance10376
+      slug: zzconformance10377
+    identity:
+      name: zzconformance10376
+  - name: Ensure the device it needs exists
+    module: netbox_device
+    data:
+      device_type:
+        model: zzconformance10370
+        manufacturer: zzconformance10368
+      role: zzconformance10373
+      site: zzconformance10376
+    identity:
+      site: zzconformance10376
+  - name: Ensure the power outlet exists
+    module: netbox_power_outlet
+    data:
+      device:
+        site: zzconformance10376
+      name: zzconformance10378
+    identity:
+      name: zzconformance10378
+      device:
+        site: zzconformance10376
+update:
+  name: zzconformance10378
+  device:
+    site: zzconformance10376
+  label: zzconformance10596
+  type: iec-60320-c5
+  color: 002967
+  feed_leg: A
+  description: zzconformance10616

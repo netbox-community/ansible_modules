@@ -1,0 +1,25 @@
+# Recorded by tooling/fixtures.py from the fixture factory; do not edit.
+model: NetBoxPowerPanel
+module: netbox_power_panel
+netbox_version: 4.7.5
+steps:
+  - name: Ensure the site it needs exists
+    module: netbox_site
+    data:
+      name: zzconformance10738
+      slug: zzconformance10739
+    identity:
+      name: zzconformance10738
+  - name: Ensure the power panel exists
+    module: netbox_power_panel
+    data:
+      site: zzconformance10738
+      name: zzconformance10740
+    identity:
+      name: zzconformance10740
+      site: zzconformance10738
+update:
+  name: zzconformance10740
+  site: zzconformance10738
+  description: zzconformance10794
+  comments: zzconformance10799

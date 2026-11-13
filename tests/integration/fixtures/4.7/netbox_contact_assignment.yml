@@ -1,0 +1,39 @@
+# Recorded by tooling/fixtures.py from the fixture factory; do not edit.
+model: NetBoxContactAssignment
+module: netbox_contact_assignment
+netbox_version: 4.7.5
+steps:
+  - name: Ensure the contact it needs exists
+    module: netbox_contact
+    data:
+      name: zzconformance1987
+    identity:
+      name: zzconformance1987
+  - name: Ensure the contact role it needs exists
+    module: netbox_contact_role
+    data:
+      name: zzconformance1989
+      slug: zzconformance1990
+    identity:
+      name: zzconformance1989
+  - name: Ensure the site it needs exists
+    module: netbox_site
+    data:
+      name: zzconformance1991
+      slug: zzconformance1992
+    identity:
+      name: zzconformance1991
+  - name: Ensure the contact assignment exists
+    module: netbox_contact_assignment
+    data:
+      object:
+        type: dcim.site
+        name: zzconformance1991
+      contact: zzconformance1987
+      role: zzconformance1989
+    identity:
+      object:
+        type: dcim.site
+        name: zzconformance1991
+      contact: zzconformance1987
+      role: zzconformance1989

@@ -1,0 +1,34 @@
+# Recorded by tooling/fixtures.py from the fixture factory; do not edit.
+model: NetBoxDeviceType
+module: netbox_device_type
+netbox_version: 4.7.5
+steps:
+  - name: Ensure the manufacturer it needs exists
+    module: netbox_manufacturer
+    data:
+      name: zzconformance4277
+      slug: zzconformance4278
+    identity:
+      name: zzconformance4277
+  - name: Ensure the device type exists
+    module: netbox_device_type
+    data:
+      manufacturer: zzconformance4277
+      model: zzconformance4279
+      slug: zzconformance4280
+    identity:
+      model: zzconformance4279
+      manufacturer: zzconformance4277
+update:
+  model: zzconformance4279
+  manufacturer: zzconformance4277
+  part_number: zzconformance4351
+  is_full_depth: false
+  subdevice_role: parent
+  airflow: front-to-rear
+  cooling_method: air
+  weight: 1.0
+  weight_unit: kg
+  end_of_life: '2020-01-01'
+  description: zzconformance4361
+  comments: zzconformance4366

@@ -1,0 +1,16 @@
+# Recorded by tooling/fixtures.py from the fixture factory; do not edit.
+model: NetBoxContactRole
+module: netbox_contact_role
+netbox_version: 4.7.5
+steps:
+  - name: Ensure the contact role exists
+    module: netbox_contact_role
+    data:
+      name: zzconformance2056
+      slug: zzconformance2057
+    identity:
+      name: zzconformance2056
+update:
+  name: zzconformance2056
+  description: zzconformance2085
+  comments: zzconformance2090

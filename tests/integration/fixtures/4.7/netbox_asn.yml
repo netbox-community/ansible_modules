@@ -1,0 +1,23 @@
+# Recorded by tooling/fixtures.py from the fixture factory; do not edit.
+model: NetBoxASN
+module: netbox_asn
+netbox_version: 4.7.5
+steps:
+  - name: Ensure the rir it needs exists
+    module: netbox_rir
+    data:
+      name: zzconformance0003
+      slug: zzconformance0004
+    identity:
+      name: zzconformance0003
+  - name: Ensure the asn exists
+    module: netbox_asn
+    data:
+      asn: 1
+      rir: zzconformance0003
+    identity:
+      asn: 1
+update:
+  asn: 1
+  description: zzconformance0058
+  comments: zzconformance0063

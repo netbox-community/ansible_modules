@@ -1,0 +1,18 @@
+# Recorded by tooling/fixtures.py from the fixture factory; do not edit.
+model: NetBoxIPRange
+module: netbox_ip_range
+netbox_version: 4.7.5
+steps:
+  - name: Ensure the ip range exists
+    module: netbox_ip_range
+    data:
+      start_address: 10.19.251.1/24
+      end_address: 10.19.252.1/24
+    identity:
+      start_address: 10.19.251.1/24
+      end_address: 10.19.252.1/24
+update:
+  start_address: 10.19.251.1/24
+  end_address: 10.19.252.1/24
+  description: zzconformance5175
+  comments: zzconformance5180

@@ -1,0 +1,137 @@
+# Recorded by tooling/fixtures.py from the fixture factory; do not edit.
+model: NetBoxModule
+module: netbox_module
+netbox_version: 4.7.5
+steps:
+  - name: Ensure the manufacturer it needs exists
+    module: netbox_manufacturer
+    data:
+      name: zzconformance9342
+      slug: zzconformance9343
+    identity:
+      name: zzconformance9342
+  - name: Ensure the device type it needs exists
+    module: netbox_device_type
+    data:
+      manufacturer: zzconformance9342
+      model: zzconformance9344
+      slug: zzconformance9345
+    identity:
+      model: zzconformance9344
+      manufacturer: zzconformance9342
+  - name: Ensure the device role it needs exists
+    module: netbox_device_role
+    data:
+      name: zzconformance9347
+      slug: zzconformance9348
+    identity:
+      name: zzconformance9347
+  - name: Ensure the site it needs exists
+    module: netbox_site
+    data:
+      name: zzconformance9350
+      slug: zzconformance9351
+    identity:
+      name: zzconformance9350
+  - name: Ensure the device it needs exists
+    module: netbox_device
+    data:
+      device_type:
+        model: zzconformance9344
+        manufacturer: zzconformance9342
+      role: zzconformance9347
+      site: zzconformance9350
+    identity:
+      site: zzconformance9350
+  - name: Ensure the manufacturer it needs exists
+    module: netbox_manufacturer
+    data:
+      name: zzconformance9356
+      slug: zzconformance9357
+    identity:
+      name: zzconformance9356
+  - name: Ensure the device type it needs exists
+    module: netbox_device_type
+    data:
+      manufacturer: zzconformance9356
+      model: zzconformance9358
+      slug: zzconformance9359
+    identity:
+      model: zzconformance9358
+      manufacturer: zzconformance9356
+  - name: Ensure the device role it needs exists
+    module: netbox_device_role
+    data:
+      name: zzconformance9361
+      slug: zzconformance9362
+    identity:
+      name: zzconformance9361
+  - name: Ensure the site it needs exists
+    module: netbox_site
+    data:
+      name: zzconformance9364
+      slug: zzconformance9365
+    identity:
+      name: zzconformance9364
+  - name: Ensure the device it needs exists
+    module: netbox_device
+    data:
+      device_type:
+        model: zzconformance9358
+        manufacturer: zzconformance9356
+      role: zzconformance9361
+      site: zzconformance9364
+    identity:
+      site: zzconformance9364
+  - name: Ensure the module bay it needs exists
+    module: netbox_module_bay
+    data:
+      device:
+        site: zzconformance9364
+      name: zzconformance9366
+    identity:
+      name: zzconformance9366
+      device:
+        site: zzconformance9364
+  - name: Ensure the manufacturer it needs exists
+    module: netbox_manufacturer
+    data:
+      name: zzconformance9369
+      slug: zzconformance9370
+    identity:
+      name: zzconformance9369
+  - name: Ensure the module type it needs exists
+    module: netbox_module_type
+    data:
+      manufacturer: zzconformance9369
+      model: zzconformance9371
+    identity:
+      model: zzconformance9371
+      manufacturer: zzconformance9369
+  - name: Ensure the module exists
+    module: netbox_module
+    data:
+      device:
+        site: zzconformance9364
+      module_bay:
+        name: zzconformance9366
+        device:
+          site: zzconformance9364
+      module_type:
+        model: zzconformance9371
+        manufacturer: zzconformance9369
+    identity:
+      module_bay:
+        name: zzconformance9366
+        device:
+          site: zzconformance9364
+update:
+  module_bay:
+    name: zzconformance9366
+    device:
+      site: zzconformance9364
+  status: offline
+  serial: zzconformance9530
+  asset_tag: zzconformance9531
+  description: zzconformance9532
+  comments: zzconformance9537

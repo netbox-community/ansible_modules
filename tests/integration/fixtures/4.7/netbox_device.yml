@@ -1,0 +1,58 @@
+# Recorded by tooling/fixtures.py from the fixture factory; do not edit.
+model: NetBoxDevice
+module: netbox_device
+netbox_version: 4.7.5
+steps:
+  - name: Ensure the manufacturer it needs exists
+    module: netbox_manufacturer
+    data:
+      name: zzconformance3467
+      slug: zzconformance3468
+    identity:
+      name: zzconformance3467
+  - name: Ensure the device type it needs exists
+    module: netbox_device_type
+    data:
+      manufacturer: zzconformance3467
+      model: zzconformance3469
+      slug: zzconformance3470
+    identity:
+      model: zzconformance3469
+      manufacturer: zzconformance3467
+  - name: Ensure the device role it needs exists
+    module: netbox_device_role
+    data:
+      name: zzconformance3472
+      slug: zzconformance3473
+    identity:
+      name: zzconformance3472
+  - name: Ensure the site it needs exists
+    module: netbox_site
+    data:
+      name: zzconformance3475
+      slug: zzconformance3476
+    identity:
+      name: zzconformance3475
+  - name: Ensure the device exists
+    module: netbox_device
+    data:
+      name: zzconformance3464
+      device_type:
+        model: zzconformance3469
+        manufacturer: zzconformance3467
+      role: zzconformance3472
+      site: zzconformance3475
+    identity:
+      name: zzconformance3464
+      site: zzconformance3475
+update:
+  name: zzconformance3464
+  site: zzconformance3475
+  serial: zzconformance3991
+  asset_tag: zzconformance3992
+  latitude: 1.0
+  longitude: 1.0
+  status: offline
+  vc_priority: 0
+  description: zzconformance4016
+  comments: zzconformance4021

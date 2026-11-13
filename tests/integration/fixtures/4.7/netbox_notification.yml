@@ -1,0 +1,45 @@
+# Recorded by tooling/fixtures.py from the fixture factory; do not edit.
+model: NetBoxNotification
+module: netbox_notification
+netbox_version: 4.7.5
+steps:
+  - name: Ensure the user it needs exists
+    module: netbox_user
+    data:
+      username: zzconformance10023
+      password: Zzconformance10024
+    identity:
+      username: zzconformance10023
+  - name: Ensure the rir it needs exists
+    module: netbox_rir
+    data:
+      name: zzconformance10028
+      slug: zzconformance10029
+    identity:
+      name: zzconformance10028
+  - name: Ensure the asn it needs exists
+    module: netbox_asn
+    data:
+      asn: 10026
+      rir: zzconformance10028
+    identity:
+      asn: 10026
+  - name: Ensure the notification exists
+    module: netbox_notification
+    data:
+      object:
+        type: ipam.asn
+        asn: 10026
+      user: zzconformance10023
+      event_type: object_created
+    identity:
+      object:
+        type: ipam.asn
+        asn: 10026
+      user: zzconformance10023
+update:
+  object:
+    type: ipam.asn
+    asn: 10026
+  user: zzconformance10023
+  read: '2020-01-01T00:00:00Z'

@@ -1,0 +1,65 @@
+# Recorded by tooling/fixtures.py from the fixture factory; do not edit.
+model: NetBoxInventoryItem
+module: netbox_inventory_item
+netbox_version: 4.7.5
+steps:
+  - name: Ensure the manufacturer it needs exists
+    module: netbox_manufacturer
+    data:
+      name: zzconformance8106
+      slug: zzconformance8107
+    identity:
+      name: zzconformance8106
+  - name: Ensure the device type it needs exists
+    module: netbox_device_type
+    data:
+      manufacturer: zzconformance8106
+      model: zzconformance8108
+      slug: zzconformance8109
+    identity:
+      model: zzconformance8108
+      manufacturer: zzconformance8106
+  - name: Ensure the device role it needs exists
+    module: netbox_device_role
+    data:
+      name: zzconformance8111
+      slug: zzconformance8112
+    identity:
+      name: zzconformance8111
+  - name: Ensure the site it needs exists
+    module: netbox_site
+    data:
+      name: zzconformance8114
+      slug: zzconformance8115
+    identity:
+      name: zzconformance8114
+  - name: Ensure the device it needs exists
+    module: netbox_device
+    data:
+      device_type:
+        model: zzconformance8108
+        manufacturer: zzconformance8106
+      role: zzconformance8111
+      site: zzconformance8114
+    identity:
+      site: zzconformance8114
+  - name: Ensure the inventory item exists
+    module: netbox_inventory_item
+    data:
+      device:
+        site: zzconformance8114
+      name: zzconformance8116
+    identity:
+      name: zzconformance8116
+      device:
+        site: zzconformance8114
+update:
+  name: zzconformance8116
+  device:
+    site: zzconformance8114
+  label: zzconformance8806
+  status: offline
+  part_id: zzconformance8814
+  serial: zzconformance8815
+  asset_tag: zzconformance8816
+  description: zzconformance8818

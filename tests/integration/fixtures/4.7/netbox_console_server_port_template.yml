@@ -1,0 +1,41 @@
+# Recorded by tooling/fixtures.py from the fixture factory; do not edit.
+model: NetBoxConsoleServerPortTemplate
+module: netbox_console_server_port_template
+netbox_version: 4.7.5
+steps:
+  - name: Ensure the manufacturer it needs exists
+    module: netbox_manufacturer
+    data:
+      name: zzconformance1851
+      slug: zzconformance1852
+    identity:
+      name: zzconformance1851
+  - name: Ensure the device type it needs exists
+    module: netbox_device_type
+    data:
+      manufacturer: zzconformance1851
+      model: zzconformance1853
+      slug: zzconformance1854
+    identity:
+      model: zzconformance1853
+      manufacturer: zzconformance1851
+  - name: Ensure the console server port template exists
+    module: netbox_console_server_port_template
+    data:
+      name: zzconformance1848
+      device_type:
+        model: zzconformance1853
+        manufacturer: zzconformance1851
+    identity:
+      name: zzconformance1848
+      device_type:
+        model: zzconformance1853
+        manufacturer: zzconformance1851
+update:
+  name: zzconformance1848
+  device_type:
+    model: zzconformance1853
+    manufacturer: zzconformance1851
+  label: zzconformance1926
+  type: de-9
+  description: zzconformance1928

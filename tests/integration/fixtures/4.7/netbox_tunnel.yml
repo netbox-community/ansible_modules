@@ -1,0 +1,18 @@
+# Recorded by tooling/fixtures.py from the fixture factory; do not edit.
+model: NetBoxTunnel
+module: netbox_tunnel
+netbox_version: 4.7.5
+steps:
+  - name: Ensure the tunnel exists
+    module: netbox_tunnel
+    data:
+      name: zzconformance12920
+      status: planned
+      encapsulation: ipsec-transport
+    identity:
+      name: zzconformance12920
+update:
+  name: zzconformance12920
+  tunnel_id: 12998
+  description: zzconformance12999
+  comments: zzconformance13004

@@ -1,0 +1,18 @@
+# Recorded by tooling/fixtures.py from the fixture factory; do not edit.
+model: NetBoxUser
+module: netbox_user
+netbox_version: 4.7.5
+steps:
+  - name: Ensure the user exists
+    module: netbox_user
+    data:
+      username: zzconformance13103
+      password: Zzconformance13104
+    identity:
+      username: zzconformance13103
+update:
+  username: zzconformance13103
+  first_name: zzconformance13123
+  last_name: zzconformance13124
+  email: zzconformance13125@example.com
+  is_active: false

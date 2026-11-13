@@ -1,0 +1,19 @@
+# Recorded by tooling/fixtures.py from the fixture factory; do not edit.
+model: NetBoxCustomLink
+module: netbox_custom_link
+netbox_version: 4.7.5
+steps:
+  - name: Ensure the custom link exists
+    module: netbox_custom_link
+    data:
+      object_types: []
+      name: zzconformance3376
+      link_text: zzconformance3377
+      link_url: zzconformance3378
+    identity:
+      name: zzconformance3376
+update:
+  name: zzconformance3376
+  enabled: false
+  weight: 3401
+  group_name: zzconformance3402

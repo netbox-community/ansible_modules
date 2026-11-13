@@ -1,0 +1,17 @@
+/build/
+/.venv/
+/.git/
+/testing/
+/tooling/
+/ir/
+/design/
+/docs/
+/schema/
+/local.mk
+/GNUmakefile
+/.sanity-exclude
+/.ansible/
+__pycache__/
+*.pyc
+.DS_Store
+/tests/output/

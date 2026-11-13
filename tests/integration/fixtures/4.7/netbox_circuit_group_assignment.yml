@@ -1,0 +1,56 @@
+# Recorded by tooling/fixtures.py from the fixture factory; do not edit.
+model: NetBoxCircuitGroupAssignment
+module: netbox_circuit_group_assignment
+netbox_version: 4.7.5
+steps:
+  - name: Ensure the circuit group it needs exists
+    module: netbox_circuit_group
+    data:
+      name: zzconformance0608
+      slug: zzconformance0609
+    identity:
+      name: zzconformance0608
+  - name: Ensure the provider it needs exists
+    module: netbox_provider
+    data:
+      name: zzconformance0614
+      slug: zzconformance0615
+    identity:
+      name: zzconformance0614
+  - name: Ensure the circuit type it needs exists
+    module: netbox_circuit_type
+    data:
+      name: zzconformance0617
+      slug: zzconformance0618
+    identity:
+      name: zzconformance0617
+  - name: Ensure the circuit it needs exists
+    module: netbox_circuit
+    data:
+      cid: zzconformance0612
+      provider: zzconformance0614
+      type: zzconformance0617
+    identity:
+      cid: zzconformance0612
+      provider: zzconformance0614
+  - name: Ensure the circuit group assignment exists
+    module: netbox_circuit_group_assignment
+    data:
+      group: zzconformance0608
+      member:
+        type: circuits.circuit
+        cid: zzconformance0612
+        provider: zzconformance0614
+    identity:
+      member:
+        type: circuits.circuit
+        cid: zzconformance0612
+        provider: zzconformance0614
+      group: zzconformance0608
+update:
+  member:
+    type: circuits.circuit
+    cid: zzconformance0612
+    provider: zzconformance0614
+  group: zzconformance0608
+  priority: primary

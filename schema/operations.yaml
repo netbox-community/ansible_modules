@@ -1,0 +1,152 @@
+operations_version: 1
+description: >-
+  What the collection needs beyond NetBox's data model: which fields identify
+  an object for `state: present` where NetBox declares no natural key, the
+  allocation endpoints ("next available" IP, prefix, VLAN and ASN), the
+  module names the previous collection used, and the secrets the collection
+  treats as such beyond the ones the data model marks. The data model
+  describes NetBox's persistent state; these are decisions about how a
+  playbook addresses it, so they are declared here and compile_ir.py checks
+  every name against the data model.
+
+# A module finds the object `state: present` refers to by the model's
+# natural key (natural_key_fields in the data model). Where NetBox declares
+# none, these say what identifies an object. A playbook can override either
+# with `query_params`.
+identity:
+  NetBoxAggregate: [prefix]
+  NetBoxCable:
+    fields: [a_terminations]
+    # The list endpoint filters a cable by one end: the first A termination.
+    filters:
+      termination_a_type: a_terminations[0].object_type
+      termination_a_id: a_terminations[0].object_id
+  NetBoxConfigTemplate: [name]
+  NetBoxContact: [name]
+  NetBoxExportTemplate: [name]
+  NetBoxFHRPGroup: [protocol, group_id]
+  NetBoxImageAttachment: [object_type, object_id, name]
+  # An address is identified by its address and VRF: `present` on an existing
+  # address updates it, including its assignment, instead of creating a second
+  # one. `state: new` creates another regardless, for anycast and the like.
+  NetBoxIPAddress: [address, vrf]
+  NetBoxIPRange: [start_address, end_address, vrf]
+  # A journal entry is append-only; two with the same text on one object are
+  # one entry to a playbook.
+  NetBoxJournalEntry: [assigned_object_type, assigned_object_id, comments]
+  NetBoxMACAddress: [mac_address, assigned_object_type, assigned_object_id]
+  NetBoxObjectPermission: [name]
+  NetBoxPrefix: [prefix, vrf]
+  NetBoxRackReservation: [rack, units]
+  NetBoxService: [name, parent_object_type, parent_object_id]
+  NetBoxTableConfig: [name, object_type, table]
+  # NetBox makes a token's key and secret itself (the key is read-only from
+  # 4.6, the secret is returned once), so a playbook identifies a token the
+  # way a person does: whose it is and what it is for. `present` with the
+  # same user and description is a no-op; leave description out and the
+  # user's token with no description is the one meant.
+  NetBoxToken: [user, description]
+  NetBoxVirtualChassis: [name]
+  NetBoxVRF: [name]
+  NetBoxWirelessLAN: [ssid]
+
+# Allocators give their module an `allocate_from` option: NetBox chooses the
+# allocated field's value, the first free one in the source, in one call that
+# also sets every other field. Verified against NetBox 4.7 ipam/api/views.py
+# (AvailableObjectsView and its subclasses).
+allocators:
+  NetBoxIPAddress:
+    allocates: address
+    inherits: [vrf]
+    sources:
+      - attribute: prefix
+        target: NetBoxPrefix
+        path: ipam/prefixes/{id}/available-ips/
+        # With state present, an address already in the source that matches
+        # the other given fields is the one the task refers to.
+        within_filter: parent
+      - attribute: ip_range
+        target: NetBoxIPRange
+        path: ipam/ip-ranges/{id}/available-ips/
+        within_filter: parent
+    options:
+      - attribute: prefix_length
+        kind: int
+        description: Mask length of the allocated address. Defaults to the source's own mask length.
+  NetBoxPrefix:
+    allocates: prefix
+    inherits: [vrf]
+    sources:
+      - attribute: parent
+        target: NetBoxPrefix
+        path: ipam/prefixes/{id}/available-prefixes/
+        within_filter: within
+    options:
+      - attribute: prefix_length
+        kind: int
+        required: true
+        description: Mask length of the prefix to allocate.
+  NetBoxVLAN:
+    allocates: vid
+    inherits: [group]
+    sources:
+      - attribute: vlan_group
+        target: NetBoxVLANGroup
+        path: ipam/vlan-groups/{id}/available-vlans/
+        within_filter: group_id
+  NetBoxASN:
+    allocates: asn
+    inherits: [rir]
+    sources:
+      - attribute: asn_range
+        target: NetBoxASNRange
+        path: ipam/asn-ranges/{id}/available-asns/
+        within_filter: null
+
+allocation:
+  exhausted_status: 409
+  retry_on_status: [429]
+
+# Integration fixtures are recorded on the newest NetBox and run on every
+# supported one. Where an older NetBox cannot take what a fixture sends, for
+# a reason the data model does not show, the fixture's target is skipped
+# below that version, with the reason.
+fixture_needs:
+  NetBoxCustomFieldChoiceSet:
+    version: 4.7.0
+    reason: NetBox 4.6.0 answers 500 to base_choices with an empty extra_choices
+  NetBoxTableConfig:
+    version: 4.7.0
+    reason: NetBox 4.6.0 answers 500 when ordering is not given
+
+# Fields a PATCH must carry even when they do not change, because NetBox's
+# serializer reads them from the request on every write.
+update_requires:
+  # ImageAttachmentSerializer.validate() looks up data['object_type'].
+  NetBoxImageAttachment: [object_type, object_id]
+
+# Module names the previous collection (netbox.netbox 3.x) used where this
+# one names the module after NetBox's own endpoint. Each becomes a redirect
+# in meta/runtime.yml, so existing playbooks keep working.
+module_aliases:
+  netbox_device_interface: NetBoxInterface
+  netbox_device_interface_template: NetBoxInterfaceTemplate
+  netbox_ipam_role: NetBoxRole
+  netbox_user_group: NetBoxGroup
+
+# Modules the previous collection had for objects NetBox no longer has. None
+# at present: every 3.x module maps to a module here, directly or by alias.
+module_tombstones: {}
+
+# Secrets get no_log in the argument spec. The data model marks the fields
+# NetBox's own code treats as secrets (`sensitive`, `sensitive_keys`); this
+# adds the ones the collection treats as secrets although NetBox does not.
+# compile_ir.py stops when a field whose name suggests a secret is marked
+# nowhere and not reviewed below.
+secrets:
+  NetBoxFHRPGroup.auth_key: The group's authentication key.
+
+not_secrets:
+  NetBoxToken.key: >-
+    The token's public identifier. The secret half is `token`, which NetBox
+    returns once, in the create response.

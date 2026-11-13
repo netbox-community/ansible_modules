@@ -1,0 +1,17 @@
+# Recorded by tooling/fixtures.py from the fixture factory; do not edit.
+model: NetBoxIPAddress
+module: netbox_ip_address
+netbox_version: 4.7.5
+steps:
+  - name: Ensure the ip address exists
+    module: netbox_ip_address
+    data:
+      address: 10.19.176.1/24
+    identity:
+      address: 10.19.176.1/24
+update:
+  address: 10.19.176.1/24
+  role: loopback
+  dns_name: zzconformance5103
+  description: zzconformance5104
+  comments: zzconformance5109

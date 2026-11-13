@@ -1,0 +1,18 @@
+# Recorded by tooling/fixtures.py from the fixture factory; do not edit.
+model: NetBoxDeviceRole
+module: netbox_device_role
+netbox_version: 4.7.5
+steps:
+  - name: Ensure the device role exists
+    module: netbox_device_role
+    data:
+      name: zzconformance4214
+      slug: zzconformance4215
+    identity:
+      name: zzconformance4214
+update:
+  name: zzconformance4214
+  color: 0010a3
+  vm_role: false
+  description: zzconformance4267
+  comments: zzconformance4275

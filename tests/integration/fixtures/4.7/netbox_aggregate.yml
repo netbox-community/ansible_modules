@@ -1,0 +1,24 @@
+# Recorded by tooling/fixtures.py from the fixture factory; do not edit.
+model: NetBoxAggregate
+module: netbox_aggregate
+netbox_version: 4.7.5
+steps:
+  - name: Ensure the rir it needs exists
+    module: netbox_rir
+    data:
+      name: zzconformance0141
+      slug: zzconformance0142
+    identity:
+      name: zzconformance0141
+  - name: Ensure the aggregate exists
+    module: netbox_aggregate
+    data:
+      prefix: 10.0.139.0/24
+      rir: zzconformance0141
+    identity:
+      prefix: 10.0.139.0/24
+update:
+  prefix: 10.0.139.0/24
+  date_added: '2020-01-01'
+  description: zzconformance0190
+  comments: zzconformance0195

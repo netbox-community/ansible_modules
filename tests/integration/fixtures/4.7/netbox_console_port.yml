@@ -1,0 +1,63 @@
+# Recorded by tooling/fixtures.py from the fixture factory; do not edit.
+model: NetBoxConsolePort
+module: netbox_console_port
+netbox_version: 4.7.5
+steps:
+  - name: Ensure the manufacturer it needs exists
+    module: netbox_manufacturer
+    data:
+      name: zzconformance1352
+      slug: zzconformance1353
+    identity:
+      name: zzconformance1352
+  - name: Ensure the device type it needs exists
+    module: netbox_device_type
+    data:
+      manufacturer: zzconformance1352
+      model: zzconformance1354
+      slug: zzconformance1355
+    identity:
+      model: zzconformance1354
+      manufacturer: zzconformance1352
+  - name: Ensure the device role it needs exists
+    module: netbox_device_role
+    data:
+      name: zzconformance1357
+      slug: zzconformance1358
+    identity:
+      name: zzconformance1357
+  - name: Ensure the site it needs exists
+    module: netbox_site
+    data:
+      name: zzconformance1360
+      slug: zzconformance1361
+    identity:
+      name: zzconformance1360
+  - name: Ensure the device it needs exists
+    module: netbox_device
+    data:
+      device_type:
+        model: zzconformance1354
+        manufacturer: zzconformance1352
+      role: zzconformance1357
+      site: zzconformance1360
+    identity:
+      site: zzconformance1360
+  - name: Ensure the console port exists
+    module: netbox_console_port
+    data:
+      device:
+        site: zzconformance1360
+      name: zzconformance1362
+    identity:
+      name: zzconformance1362
+      device:
+        site: zzconformance1360
+update:
+  name: zzconformance1362
+  device:
+    site: zzconformance1360
+  label: zzconformance1546
+  type: de-9
+  speed: 1200
+  description: zzconformance1549

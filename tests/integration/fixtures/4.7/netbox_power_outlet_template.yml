@@ -1,0 +1,43 @@
+# Recorded by tooling/fixtures.py from the fixture factory; do not edit.
+model: NetBoxPowerOutletTemplate
+module: netbox_power_outlet_template
+netbox_version: 4.7.5
+steps:
+  - name: Ensure the manufacturer it needs exists
+    module: netbox_manufacturer
+    data:
+      name: zzconformance10628
+      slug: zzconformance10629
+    identity:
+      name: zzconformance10628
+  - name: Ensure the device type it needs exists
+    module: netbox_device_type
+    data:
+      manufacturer: zzconformance10628
+      model: zzconformance10630
+      slug: zzconformance10631
+    identity:
+      model: zzconformance10630
+      manufacturer: zzconformance10628
+  - name: Ensure the power outlet template exists
+    module: netbox_power_outlet_template
+    data:
+      name: zzconformance10625
+      device_type:
+        model: zzconformance10630
+        manufacturer: zzconformance10628
+    identity:
+      name: zzconformance10625
+      device_type:
+        model: zzconformance10630
+        manufacturer: zzconformance10628
+update:
+  name: zzconformance10625
+  device_type:
+    model: zzconformance10630
+    manufacturer: zzconformance10628
+  label: zzconformance10724
+  type: iec-60320-c5
+  color: 0029e6
+  feed_leg: A
+  description: zzconformance10736

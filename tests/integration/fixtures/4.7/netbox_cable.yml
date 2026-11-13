@@ -1,0 +1,140 @@
+# Recorded by tooling/fixtures.py from the fixture factory; do not edit.
+model: NetBoxCable
+module: netbox_cable
+netbox_version: 4.7.5
+steps:
+  - name: Ensure the manufacturer it needs exists
+    module: netbox_manufacturer
+    data:
+      name: zzconformance0211
+      slug: zzconformance0212
+    identity:
+      name: zzconformance0211
+  - name: Ensure the device type it needs exists
+    module: netbox_device_type
+    data:
+      manufacturer: zzconformance0211
+      model: zzconformance0213
+      slug: zzconformance0214
+    identity:
+      model: zzconformance0213
+      manufacturer: zzconformance0211
+  - name: Ensure the device role it needs exists
+    module: netbox_device_role
+    data:
+      name: zzconformance0216
+      slug: zzconformance0217
+    identity:
+      name: zzconformance0216
+  - name: Ensure the site it needs exists
+    module: netbox_site
+    data:
+      name: zzconformance0219
+      slug: zzconformance0220
+    identity:
+      name: zzconformance0219
+  - name: Ensure the device it needs exists
+    module: netbox_device
+    data:
+      device_type:
+        model: zzconformance0213
+        manufacturer: zzconformance0211
+      role: zzconformance0216
+      site: zzconformance0219
+    identity:
+      site: zzconformance0219
+  - name: Ensure the interface it needs exists
+    module: netbox_interface
+    data:
+      device:
+        site: zzconformance0219
+      name: zzconformance0221
+      type: 1000base-t
+    identity:
+      name: zzconformance0221
+      device:
+        site: zzconformance0219
+  - name: Ensure the manufacturer it needs exists
+    module: netbox_manufacturer
+    data:
+      name: zzconformance0226
+      slug: zzconformance0227
+    identity:
+      name: zzconformance0226
+  - name: Ensure the device type it needs exists
+    module: netbox_device_type
+    data:
+      manufacturer: zzconformance0226
+      model: zzconformance0228
+      slug: zzconformance0229
+    identity:
+      model: zzconformance0228
+      manufacturer: zzconformance0226
+  - name: Ensure the device role it needs exists
+    module: netbox_device_role
+    data:
+      name: zzconformance0231
+      slug: zzconformance0232
+    identity:
+      name: zzconformance0231
+  - name: Ensure the site it needs exists
+    module: netbox_site
+    data:
+      name: zzconformance0234
+      slug: zzconformance0235
+    identity:
+      name: zzconformance0234
+  - name: Ensure the device it needs exists
+    module: netbox_device
+    data:
+      device_type:
+        model: zzconformance0228
+        manufacturer: zzconformance0226
+      role: zzconformance0231
+      site: zzconformance0234
+    identity:
+      site: zzconformance0234
+  - name: Ensure the interface it needs exists
+    module: netbox_interface
+    data:
+      device:
+        site: zzconformance0234
+      name: zzconformance0236
+      type: 1000base-t
+    identity:
+      name: zzconformance0236
+      device:
+        site: zzconformance0234
+  - name: Ensure the cable exists
+    module: netbox_cable
+    data:
+      a_terminations:
+        - object_type: dcim.interface
+          name: zzconformance0221
+          device:
+            site: zzconformance0219
+      b_terminations:
+        - object_type: dcim.interface
+          name: zzconformance0236
+          device:
+            site: zzconformance0234
+    identity:
+      a_terminations:
+        - object_type: dcim.interface
+          name: zzconformance0221
+          device:
+            site: zzconformance0219
+update:
+  a_terminations:
+    - object_type: dcim.interface
+      name: zzconformance0221
+      device:
+        site: zzconformance0219
+  type: cat3
+  profile: single-1c1p
+  label: zzconformance0409
+  color: 00019a
+  length: 1.0
+  length_unit: km
+  description: zzconformance0413
+  comments: zzconformance0418

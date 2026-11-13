@@ -1,3 +1,2 @@
-pynetbox
-packaging
-pytz
+# No Python packages beyond ansible-core are needed: the collection talks to
+# NetBox through ansible.module_utils.urls.

@@ -1,0 +1,17 @@
+# Recorded by tooling/fixtures.py from the fixture factory; do not edit.
+model: NetBoxCircuitType
+module: netbox_circuit_type
+netbox_version: 4.7.5
+steps:
+  - name: Ensure the circuit type exists
+    module: netbox_circuit_type
+    data:
+      name: zzconformance0788
+      slug: zzconformance0789
+    identity:
+      name: zzconformance0788
+update:
+  name: zzconformance0788
+  color: '000333'
+  description: zzconformance0820
+  comments: zzconformance0825

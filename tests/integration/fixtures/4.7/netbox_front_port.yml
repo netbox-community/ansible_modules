@@ -1,0 +1,63 @@
+# Recorded by tooling/fixtures.py from the fixture factory; do not edit.
+model: NetBoxFrontPort
+module: netbox_front_port
+netbox_version: 4.7.5
+steps:
+  - name: Ensure the manufacturer it needs exists
+    module: netbox_manufacturer
+    data:
+      name: zzconformance4581
+      slug: zzconformance4582
+    identity:
+      name: zzconformance4581
+  - name: Ensure the device type it needs exists
+    module: netbox_device_type
+    data:
+      manufacturer: zzconformance4581
+      model: zzconformance4583
+      slug: zzconformance4584
+    identity:
+      model: zzconformance4583
+      manufacturer: zzconformance4581
+  - name: Ensure the device role it needs exists
+    module: netbox_device_role
+    data:
+      name: zzconformance4586
+      slug: zzconformance4587
+    identity:
+      name: zzconformance4586
+  - name: Ensure the site it needs exists
+    module: netbox_site
+    data:
+      name: zzconformance4589
+      slug: zzconformance4590
+    identity:
+      name: zzconformance4589
+  - name: Ensure the device it needs exists
+    module: netbox_device
+    data:
+      device_type:
+        model: zzconformance4583
+        manufacturer: zzconformance4581
+      role: zzconformance4586
+      site: zzconformance4589
+    identity:
+      site: zzconformance4589
+  - name: Ensure the front port exists
+    module: netbox_front_port
+    data:
+      device:
+        site: zzconformance4589
+      name: zzconformance4591
+      type: 8p8c
+    identity:
+      name: zzconformance4591
+      device:
+        site: zzconformance4589
+update:
+  name: zzconformance4591
+  device:
+    site: zzconformance4589
+  label: zzconformance4779
+  color: 0012ad
+  description: zzconformance4783

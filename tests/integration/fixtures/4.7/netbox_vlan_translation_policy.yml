@@ -1,0 +1,15 @@
+# Recorded by tooling/fixtures.py from the fixture factory; do not edit.
+model: NetBoxVLANTranslationPolicy
+module: netbox_vlan_translation_policy
+netbox_version: 4.7.5
+steps:
+  - name: Ensure the vlan translation policy exists
+    module: netbox_vlan_translation_policy
+    data:
+      name: zzconformance13318
+    identity:
+      name: zzconformance13318
+update:
+  name: zzconformance13318
+  description: zzconformance13342
+  comments: zzconformance13347

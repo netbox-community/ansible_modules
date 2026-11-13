@@ -1,0 +1,4 @@
+---
+# Copy to integration_config.yml for `ansible-test integration`.
+netbox_url: http://127.0.0.1:8071
+netbox_token: 0123456789abcdef0123456789abcdef01234567

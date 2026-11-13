@@ -1,0 +1,18 @@
+# Recorded by tooling/fixtures.py from the fixture factory; do not edit.
+model: NetBoxVirtualMachineType
+module: netbox_virtual_machine_type
+netbox_version: 4.7.5
+steps:
+  - name: Ensure the virtual machine type exists
+    module: netbox_virtual_machine_type
+    data:
+      name: zzconformance14574
+      slug: zzconformance14575
+    identity:
+      name: zzconformance14574
+update:
+  name: zzconformance14574
+  default_vcpus: 1.0
+  default_memory: 14617
+  description: zzconformance14618
+  comments: zzconformance14623

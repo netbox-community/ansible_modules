@@ -1,0 +1,38 @@
+# Recorded by tooling/fixtures.py from the fixture factory; do not edit.
+model: NetBoxSubscription
+module: netbox_subscription
+netbox_version: 4.7.5
+steps:
+  - name: Ensure the user it needs exists
+    module: netbox_user
+    data:
+      username: zzconformance12712
+      password: Zzconformance12713
+    identity:
+      username: zzconformance12712
+  - name: Ensure the rir it needs exists
+    module: netbox_rir
+    data:
+      name: zzconformance12716
+      slug: zzconformance12717
+    identity:
+      name: zzconformance12716
+  - name: Ensure the asn it needs exists
+    module: netbox_asn
+    data:
+      asn: 12714
+      rir: zzconformance12716
+    identity:
+      asn: 12714
+  - name: Ensure the subscription exists
+    module: netbox_subscription
+    data:
+      object:
+        type: ipam.asn
+        asn: 12714
+      user: zzconformance12712
+    identity:
+      object:
+        type: ipam.asn
+        asn: 12714
+      user: zzconformance12712

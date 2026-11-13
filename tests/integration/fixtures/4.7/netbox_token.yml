@@ -1,0 +1,20 @@
+# Recorded by tooling/fixtures.py from the fixture factory; do not edit.
+model: NetBoxToken
+module: netbox_token
+netbox_version: 4.7.5
+steps:
+  - name: Ensure the user it needs exists
+    module: netbox_user
+    data:
+      username: zzconformance12889
+      password: Zzconformance12890
+    identity:
+      username: zzconformance12889
+  - name: Ensure the token exists
+    module: netbox_token
+    data:
+      user: zzconformance12889
+      description: zzconformance12891
+    identity:
+      user: zzconformance12889
+      description: zzconformance12891

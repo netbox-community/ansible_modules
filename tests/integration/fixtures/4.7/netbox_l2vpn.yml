@@ -1,0 +1,18 @@
+# Recorded by tooling/fixtures.py from the fixture factory; do not edit.
+model: NetBoxL2VPN
+module: netbox_l2vpn
+netbox_version: 4.7.5
+steps:
+  - name: Ensure the l2vpn exists
+    module: netbox_l2vpn
+    data:
+      name: zzconformance8994
+      slug: zzconformance8995
+      type: vpws
+    identity:
+      name: zzconformance8994
+update:
+  name: zzconformance8994
+  identifier: 9043
+  description: zzconformance9052
+  comments: zzconformance9057

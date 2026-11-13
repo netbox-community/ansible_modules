@@ -1,0 +1,17 @@
+# Recorded by tooling/fixtures.py from the fixture factory; do not edit.
+model: NetBoxRackRole
+module: netbox_rack_role
+netbox_version: 4.7.5
+steps:
+  - name: Ensure the rack role exists
+    module: netbox_rack_role
+    data:
+      name: zzconformance11804
+      slug: zzconformance11805
+    identity:
+      name: zzconformance11804
+update:
+  name: zzconformance11804
+  color: 002e3b
+  description: zzconformance11836
+  comments: zzconformance11841

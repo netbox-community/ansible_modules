@@ -1,0 +1,22 @@
+# Recorded by tooling/fixtures.py from the fixture factory; do not edit.
+model: NetBoxWebhook
+module: netbox_webhook
+netbox_version: 4.7.5
+steps:
+  - name: Ensure the webhook exists
+    module: netbox_webhook
+    data:
+      name: zzconformance14627
+      payload_url: http://example.invalid/zzconformance
+    identity:
+      name: zzconformance14627
+update:
+  name: zzconformance14627
+  description: zzconformance14686
+  http_method: GET
+  http_content_type: zzconformance14689
+  additional_headers: zzconformance14690
+  body_template: zzconformance14691
+  secret: zzconformance14692
+  ssl_verification: false
+  timeout: 1

@@ -1,0 +1,26 @@
+# Recorded by tooling/fixtures.py from the fixture factory; do not edit.
+model: NetBoxASNRange
+module: netbox_asn_range
+netbox_version: 4.7.5
+steps:
+  - name: Ensure the rir it needs exists
+    module: netbox_rir
+    data:
+      name: zzconformance0070
+      slug: zzconformance0071
+    identity:
+      name: zzconformance0070
+  - name: Ensure the asn range exists
+    module: netbox_asn_range
+    data:
+      name: zzconformance0067
+      slug: zzconformance0068
+      rir: zzconformance0070
+      start: 72
+      end: 73
+    identity:
+      name: zzconformance0067
+update:
+  name: zzconformance0067
+  description: zzconformance0130
+  comments: zzconformance0135

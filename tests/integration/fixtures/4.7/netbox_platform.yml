@@ -1,0 +1,16 @@
+# Recorded by tooling/fixtures.py from the fixture factory; do not edit.
+model: NetBoxPlatform
+module: netbox_platform
+netbox_version: 4.7.5
+steps:
+  - name: Ensure the platform exists
+    module: netbox_platform
+    data:
+      name: zzconformance10126
+      slug: zzconformance10127
+    identity:
+      name: zzconformance10126
+update:
+  name: zzconformance10126
+  description: zzconformance10182
+  comments: zzconformance10187

@@ -1,0 +1,43 @@
+# Recorded by tooling/fixtures.py from the fixture factory; do not edit.
+model: NetBoxPowerFeed
+module: netbox_power_feed
+netbox_version: 4.7.5
+steps:
+  - name: Ensure the site it needs exists
+    module: netbox_site
+    data:
+      name: zzconformance10193
+      slug: zzconformance10194
+    identity:
+      name: zzconformance10193
+  - name: Ensure the power panel it needs exists
+    module: netbox_power_panel
+    data:
+      site: zzconformance10193
+      name: zzconformance10195
+    identity:
+      name: zzconformance10195
+      site: zzconformance10193
+  - name: Ensure the power feed exists
+    module: netbox_power_feed
+    data:
+      power_panel:
+        name: zzconformance10195
+        site: zzconformance10193
+      name: zzconformance10196
+    identity:
+      name: zzconformance10196
+      power_panel:
+        name: zzconformance10195
+        site: zzconformance10193
+update:
+  name: zzconformance10196
+  power_panel:
+    name: zzconformance10195
+    site: zzconformance10193
+  status: offline
+  voltage: 10349
+  amperage: 10350
+  max_utilization: 1
+  description: zzconformance10353
+  comments: zzconformance10361

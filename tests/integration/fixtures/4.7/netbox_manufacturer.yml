@@ -1,0 +1,16 @@
+# Recorded by tooling/fixtures.py from the fixture factory; do not edit.
+model: NetBoxManufacturer
+module: netbox_manufacturer
+netbox_version: 4.7.5
+steps:
+  - name: Ensure the manufacturer exists
+    module: netbox_manufacturer
+    data:
+      name: zzconformance9301
+      slug: zzconformance9302
+    identity:
+      name: zzconformance9301
+update:
+  name: zzconformance9301
+  description: zzconformance9330
+  comments: zzconformance9335

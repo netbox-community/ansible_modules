@@ -1,0 +1,155 @@
+---
+name: CI
+
+permissions:
+  contents: read
+
+on:  # yamllint disable-line rule:truthy
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.head_ref || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  generated:
+    name: Generated files are current
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml
+      - name: The modules, registry and runtime metadata match the IR
+        run: python3 tooling/generate.py --check
+
+  sanity:
+    name: Sanity (ansible-core ${{ matrix.ansible }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - ansible: stable-2.16
+            python: "3.12"
+          - ansible: stable-2.18
+            python: "3.12"
+          - ansible: stable-2.20
+            python: "3.13"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: ansible_collections/netbox/netbox
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install https://github.com/ansible/ansible/archive/${{ matrix.ansible }}.tar.gz --disable-pip-version-check
+      - name: ansible-test sanity
+        working-directory: ansible_collections/netbox/netbox
+        run: ansible-test sanity --docker default --python ${{ matrix.python }} -v --color
+
+  units:
+    name: Unit tests (ansible-core ${{ matrix.ansible }}, Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - ansible: stable-2.16
+            python: "3.12"
+          - ansible: stable-2.18
+            python: "3.12"
+          - ansible: stable-2.20
+            python: "3.13"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: ansible_collections/netbox/netbox
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install https://github.com/ansible/ansible/archive/${{ matrix.ansible }}.tar.gz pytest pyyaml --disable-pip-version-check
+      - name: pytest
+        working-directory: ansible_collections/netbox/netbox
+        env:
+          ANSIBLE_COLLECTIONS_PATH: ${{ github.workspace }}
+          PYTHONPATH: ${{ github.workspace }}
+        run: python -m pytest tests/unit -q
+
+  lint:
+    name: ansible-lint (production profile)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ansible/ansible-lint@main
+        with:
+          setup_python: "true"
+          requirements_file: ""
+
+  build:
+    name: Build the collection
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install ansible-core==2.16.* antsibull-changelog --disable-pip-version-check
+      - run: ansible-galaxy collection build --output-path build
+      - run: antsibull-changelog lint
+      - uses: actions/upload-artifact@v4
+        with:
+          name: collection
+          path: build/*.tar.gz
+
+  integration:
+    name: Integration (NetBox ${{ matrix.netbox }})
+    runs-on: ubuntu-latest
+    needs: [generated, units]
+    strategy:
+      fail-fast: false
+      matrix:
+        netbox: ["4.6.0", "4.7.5"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: ansible_collections/netbox/netbox
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install ansible-core==2.16.* pyyaml --disable-pip-version-check
+      - name: Start NetBox ${{ matrix.netbox }}
+        working-directory: ansible_collections/netbox/netbox
+        run: NETBOX_PORT=8071 testing/netbox.sh up ${{ matrix.netbox }}
+      - name: Run the integration targets
+        working-directory: ansible_collections/netbox/netbox
+        env:
+          ANSIBLE_COLLECTIONS_PATH: ${{ github.workspace }}
+          ANSIBLE_ROLES_PATH: tests/integration/targets
+        run: |
+          set -a; . testing/.env; set +a
+          ansible-playbook -i localhost, tests/integration/run.yml
+      - name: Stop NetBox
+        if: always()
+        working-directory: ansible_collections/netbox/netbox
+        run: testing/netbox.sh down
+
+  all_green:
+    if: ${{ always() }}
+    needs: [generated, sanity, units, lint, build, integration]
+    runs-on: ubuntu-latest
+    steps:
+      - run: >-
+          python -c "assert 'failure' not in set([
+          '${{ needs.generated.result }}',
+          '${{ needs.sanity.result }}',
+          '${{ needs.units.result }}',
+          '${{ needs.lint.result }}',
+          '${{ needs.build.result }}',
+          '${{ needs.integration.result }}',
+          ])"

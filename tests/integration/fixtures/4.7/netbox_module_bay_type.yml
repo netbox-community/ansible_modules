@@ -1,0 +1,17 @@
+# Recorded by tooling/fixtures.py from the fixture factory; do not edit.
+model: NetBoxModuleBayType
+module: netbox_module_bay_type
+netbox_version: 4.7.5
+steps:
+  - name: Ensure the module bay type exists
+    module: netbox_module_bay_type
+    data:
+      name: zzconformance9850
+      slug: zzconformance9851
+    identity:
+      name: zzconformance9850
+update:
+  name: zzconformance9850
+  color: 0026a2
+  description: zzconformance9891
+  comments: zzconformance9896

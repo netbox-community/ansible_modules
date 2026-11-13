@@ -1,13 +1,25 @@
+# Scratch output: the ansible_collections tree ansible-test needs, recordings,
+# built tarballs.
+/build/
 *.tar.gz
+
+# Python
 __pycache__/
 *.pyc
-tests/output/*
-venv/
-.vscode/
-.idea/
-changelogs/.plugin-cache.yaml
-docs/_build/*
-.python-version
+.pytest_cache/
+.venv/
 
-# https://github.com/ansible/ansible/issues/68499
-# ansible_collections/
+# Disposable integration-test NetBox, and the token it mints
+/testing/.netbox-docker*/
+/testing/.env*
+/tests/integration/integration_config.yml
+/tests/output/
+
+# Machine-specific settings, such as NETBOX_DATA_MODELS
+/local.mk
+
+# ansible-test and ansible-lint caches
+/.ansible/
+/.ansible-lint-cache/
+
+.DS_Store

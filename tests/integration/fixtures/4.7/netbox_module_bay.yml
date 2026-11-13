@@ -1,0 +1,63 @@
+# Recorded by tooling/fixtures.py from the fixture factory; do not edit.
+model: NetBoxModuleBay
+module: netbox_module_bay
+netbox_version: 4.7.5
+steps:
+  - name: Ensure the manufacturer it needs exists
+    module: netbox_manufacturer
+    data:
+      name: zzconformance9544
+      slug: zzconformance9545
+    identity:
+      name: zzconformance9544
+  - name: Ensure the device type it needs exists
+    module: netbox_device_type
+    data:
+      manufacturer: zzconformance9544
+      model: zzconformance9546
+      slug: zzconformance9547
+    identity:
+      model: zzconformance9546
+      manufacturer: zzconformance9544
+  - name: Ensure the device role it needs exists
+    module: netbox_device_role
+    data:
+      name: zzconformance9549
+      slug: zzconformance9550
+    identity:
+      name: zzconformance9549
+  - name: Ensure the site it needs exists
+    module: netbox_site
+    data:
+      name: zzconformance9552
+      slug: zzconformance9553
+    identity:
+      name: zzconformance9552
+  - name: Ensure the device it needs exists
+    module: netbox_device
+    data:
+      device_type:
+        model: zzconformance9546
+        manufacturer: zzconformance9544
+      role: zzconformance9549
+      site: zzconformance9552
+    identity:
+      site: zzconformance9552
+  - name: Ensure the module bay exists
+    module: netbox_module_bay
+    data:
+      device:
+        site: zzconformance9552
+      name: zzconformance9554
+    identity:
+      name: zzconformance9554
+      device:
+        site: zzconformance9552
+update:
+  name: zzconformance9554
+  device:
+    site: zzconformance9552
+  label: zzconformance9742
+  position: zzconformance9743
+  enabled: false
+  description: zzconformance9745

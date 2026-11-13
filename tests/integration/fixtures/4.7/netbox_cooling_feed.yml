@@ -1,0 +1,44 @@
+# Recorded by tooling/fixtures.py from the fixture factory; do not edit.
+model: NetBoxCoolingFeed
+module: netbox_cooling_feed
+netbox_version: 4.7.5
+steps:
+  - name: Ensure the site it needs exists
+    module: netbox_site
+    data:
+      name: zzconformance2096
+      slug: zzconformance2097
+    identity:
+      name: zzconformance2096
+  - name: Ensure the cooling source it needs exists
+    module: netbox_cooling_source
+    data:
+      site: zzconformance2096
+      name: zzconformance2098
+      type: chiller
+    identity:
+      name: zzconformance2098
+      site: zzconformance2096
+  - name: Ensure the cooling feed exists
+    module: netbox_cooling_feed
+    data:
+      cooling_source:
+        name: zzconformance2098
+        site: zzconformance2096
+      name: zzconformance2100
+    identity:
+      name: zzconformance2100
+      cooling_source:
+        name: zzconformance2098
+        site: zzconformance2096
+update:
+  name: zzconformance2100
+  cooling_source:
+    name: zzconformance2098
+    site: zzconformance2096
+  status: offline
+  cooling_capacity: 1.0
+  max_flow: 1.0
+  max_flow_unit: lpm
+  description: zzconformance2247
+  comments: zzconformance2255

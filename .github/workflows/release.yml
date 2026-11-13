@@ -1,17 +1,97 @@
 ---
-name: Deploy collection to Ansible Galaxy
-on:
+name: Release
+
+# A tag vX.Y.Z builds the collection, checks the tag matches galaxy.yml and
+# the changelog, publishes to Ansible Galaxy, and then to Red Hat Automation
+# Hub (the certified repository's staging area; Red Hat approves from there).
+#
+# Secrets:
+#   GALAXY_API_KEY        from https://galaxy.ansible.com/ui/token/
+#   AUTOMATION_HUB_TOKEN  an offline token from https://console.redhat.com/ansible/automation-hub/token
+
+permissions:
+  contents: write
+
+on:  # yamllint disable-line rule:truthy
   push:
     tags:
       - "v*"
-jobs:
-  deploy:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repo
-        uses: actions/checkout@v2
 
-      - name: Build and Deploy Collection
-        uses: artis3n/ansible_galaxy_collection@v2
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
-          api_key: "${{ secrets.GALAXY_API_KEY }}"
+          python-version: "3.12"
+      - run: pip install ansible-core==2.16.* antsibull-changelog pyyaml --disable-pip-version-check
+      - name: The tag, galaxy.yml and the changelog agree
+        id: version
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          galaxy="$(python3 -c "import yaml; print(yaml.safe_load(open('galaxy.yml'))['version'])")"
+          if [ "$tag" != "$galaxy" ]; then
+            echo "tag v$tag does not match galaxy.yml version $galaxy" >&2
+            exit 1
+          fi
+          grep -q "^v$galaxy$" CHANGELOG.rst || { echo "CHANGELOG.rst has no entry for v$galaxy" >&2; exit 1; }
+          echo "version=$galaxy" >> "$GITHUB_OUTPUT"
+      - run: python3 tooling/generate.py --check
+      - run: ansible-galaxy collection build --output-path build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: collection
+          path: build/*.tar.gz
+      - name: GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: build/*.tar.gz
+          generate_release_notes: false
+          body: "See CHANGELOG.rst for what changed in ${{ github.ref_name }}."
+
+  galaxy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: galaxy
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: collection
+          path: build
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install ansible-core==2.16.* --disable-pip-version-check
+      - name: Publish to Ansible Galaxy
+        run: ansible-galaxy collection publish build/*.tar.gz --api-key "${{ secrets.GALAXY_API_KEY }}"
+
+  automation-hub:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: automation-hub
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: collection
+          path: build
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install ansible-core==2.16.* --disable-pip-version-check
+      - name: Publish to Red Hat Automation Hub
+        env:
+          AUTOMATION_HUB_TOKEN: ${{ secrets.AUTOMATION_HUB_TOKEN }}
+        run: |
+          cat > ansible.cfg <<EOF
+          [galaxy]
+          server_list = automation_hub
+
+          [galaxy_server.automation_hub]
+          url=https://console.redhat.com/api/automation-hub/content/inbound-netbox/
+          auth_url=https://sso.redhat.com/auth/realms/redhat-external/protocol/openid-connect/token
+          token=${AUTOMATION_HUB_TOKEN}
+          EOF
+          ansible-galaxy collection publish build/*.tar.gz

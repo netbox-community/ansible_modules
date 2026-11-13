@@ -1,0 +1,69 @@
+# Recorded by tooling/fixtures.py from the fixture factory; do not edit.
+model: NetBoxInterface
+module: netbox_interface
+netbox_version: 4.7.5
+steps:
+  - name: Ensure the manufacturer it needs exists
+    module: netbox_manufacturer
+    data:
+      name: zzconformance5348
+      slug: zzconformance5349
+    identity:
+      name: zzconformance5348
+  - name: Ensure the device type it needs exists
+    module: netbox_device_type
+    data:
+      manufacturer: zzconformance5348
+      model: zzconformance5350
+      slug: zzconformance5351
+    identity:
+      model: zzconformance5350
+      manufacturer: zzconformance5348
+  - name: Ensure the device role it needs exists
+    module: netbox_device_role
+    data:
+      name: zzconformance5353
+      slug: zzconformance5354
+    identity:
+      name: zzconformance5353
+  - name: Ensure the site it needs exists
+    module: netbox_site
+    data:
+      name: zzconformance5356
+      slug: zzconformance5357
+    identity:
+      name: zzconformance5356
+  - name: Ensure the device it needs exists
+    module: netbox_device
+    data:
+      device_type:
+        model: zzconformance5350
+        manufacturer: zzconformance5348
+      role: zzconformance5353
+      site: zzconformance5356
+    identity:
+      site: zzconformance5356
+  - name: Ensure the interface exists
+    module: netbox_interface
+    data:
+      device:
+        site: zzconformance5356
+      name: zzconformance5358
+      type: virtual
+    identity:
+      name: zzconformance5358
+      device:
+        site: zzconformance5356
+update:
+  name: zzconformance5358
+  device:
+    site: zzconformance5356
+  label: zzconformance7686
+  enabled: false
+  mtu: 7689
+  speed: 7692
+  duplex: half
+  wwn: aa:bb:cc:00:1e:0e:00:00
+  description: zzconformance7696
+  mode: access
+  tx_power: -40
