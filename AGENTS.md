@@ -52,6 +52,16 @@ IR; never with a special case for one model in a generated file.
   fixture factory records (`make fixtures`); the only hand-written fixtures
   are in `tests/integration/fixtures/handwritten/`, for what the factory
   cannot record (a file upload), and they say why at the top.
+- **3.x compatibility is declared and measured.** A name or shape the
+  previous collection accepted goes in `schema/operations.yaml` under
+  `legacy` (or `legacy_options`, `lookup_term_aliases`), never as a special
+  case in the runtime for one module. `testing/compat3x/run.sh` runs the 3.x
+  collection's own integration suite against this one; its report is the
+  compatibility claim (`docs/compatibility-with-3.x.md`). Anything it
+  catches is fixed in the declarations or the runtime, not in the suite.
+- **A NetBox release is onboarded with `make onboard`**
+  (`docs/onboarding-a-netbox-release.md`); the changelog fragment it writes
+  and `docs/netbox-versions.md` are generated from the IR, not written.
 - **The repository is public.** Do not link to private repositories or
   documents. Do not commit tokens; `testing/.env` and `local.mk` stay
   untracked. Make no claims of certification in repository files until Red
@@ -73,6 +83,8 @@ make netbox-up NETBOX_STACK=46 NETBOX_VERSION=4.6.0 NETBOX_PORT=8072   # a secon
 make integration NETBOX_STACK=46
 make build-collection        # the tarball Galaxy and Automation Hub take
 make netbox-down
+make onboard                 # a new NetBox release: recompile, changelog fragment, regenerate (docs/onboarding-a-netbox-release.md)
+make netbox-up NETBOX_STACK=compat NETBOX_PORT=8073 && testing/compat3x/run.sh   # the 3.x suite against this collection
 ```
 
 `local.mk` (untracked) holds `NETBOX_DATA_MODELS` and `NETBOX_FIXTURE_FACTORY`,

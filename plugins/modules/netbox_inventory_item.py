@@ -112,8 +112,11 @@ options:
         description:
           - The C(netbox_inventory_item), by name, slug or ID, or a dict of filters that identifies it.
           - Set to V(null) to clear it.
+          - The netbox.netbox 3.x name C(parent_inventory_item) still works, until 5.0.0.
         type: raw
         required: false
+        aliases:
+          - parent_inventory_item
       part_id:
         description:
           - Manufacturer-assigned part identifier.
@@ -125,8 +128,11 @@ options:
           - The C(netbox_inventory_item_role), by name, slug or ID, or a dict of filters that identifies
             it.
           - Set to V(null) to clear it.
+          - The netbox.netbox 3.x name C(inventory_item_role) still works, until 5.0.0.
         type: raw
         required: false
+        aliases:
+          - inventory_item_role
       serial:
         description:
           - Serial number.
@@ -162,6 +168,18 @@ options:
     type: list
     elements: str
     required: false
+  return_format:
+    description:
+      - The shape of RV(inventory_item) in the result.
+      - 'V(flat) is what netbox.netbox 3.x returned: a related object as its ID, a choice as its value,
+        tags as a list of IDs.'
+      - 'V(nested) is what the NetBox API returns: related objects with C(id), C(name), C(slug) and C(display),
+        choices with C(value) and C(label).'
+    type: str
+    choices:
+      - flat
+      - nested
+    default: flat
 notes:
   - 'Run with C(connection: local) on C(localhost); the module talks to the NetBox API, not to a managed
     host.'
@@ -237,8 +255,11 @@ EXAMPLES = r"""
 """
 RETURN = r"""
 inventory_item:
-  description: The inventory item as NetBox returns it, after the change.
-  returned: when the object exists after the task, and when it was deleted
+  description:
+    - 'The inventory item after the change, as O(return_format) says: by default with related objects
+      as IDs and choices as values, as netbox.netbox 3.x returned it.'
+    - V(null) when the object was already absent.
+  returned: always
   type: dict
 msg:
   description: What was done.
@@ -273,6 +294,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 50},
         },
         'component': {
             'api': 'component',
@@ -302,6 +324,7 @@ MODEL = {
             'required': False,
             'set_with': 'component_type',
             'since': '4.6.0',
+            'validators': {'max_value': 9223372036854775807, 'min_value': 0},
         },
         'component_type': {
             'api': 'component_type',
@@ -339,6 +362,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 200},
         },
         'device': {
             'api': 'device',
@@ -365,6 +389,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 64},
         },
         'last_updated': {
             'api': 'last_updated',
@@ -392,6 +417,7 @@ MODEL = {
             'read_only': False,
             'required': True,
             'since': '4.6.0',
+            'validators': {'max_length': 64},
         },
         'owner': {
             'api': 'owner',
@@ -419,6 +445,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 50},
         },
         'role': {
             'api': 'role',
@@ -437,6 +464,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 50},
         },
         'status': {
             'api': 'status',
@@ -458,6 +486,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 50},
         },
         'tags': {
             'api': 'tags',
@@ -520,8 +549,12 @@ MODEL = {
         'virtual_chassis',
         'virtual_chassis_id',
     ],
-    'identity': {'fields': ['name', 'device', 'parent'], 'filters': {}, 'source': 'natural_key'},
+    'identity': {'fields': ['name', 'device', 'parent'], 'filters': {}, 'namespaces': [], 'source': 'natural_key'},
     'immutable': [],
+    'legacy': {
+        'inventory_item_role': {'field': 'role', 'kind': 'alias'},
+        'parent_inventory_item': {'field': 'parent', 'kind': 'alias'},
+    },
     'managed_in': None,
     'since': '4.6.0',
     'type_name': 'inventory_item',
@@ -542,9 +575,19 @@ DATA_OPTIONS = {
     'manufacturer': {'required': False, 'type': 'raw'},
     'name': {'required': False, 'type': 'str'},
     'owner': {'required': False, 'type': 'raw'},
-    'parent': {'required': False, 'type': 'raw'},
+    'parent': {
+        'aliases': ['parent_inventory_item'],
+        'deprecated_aliases': [{'collection_name': 'netbox.netbox', 'name': 'parent_inventory_item', 'version': '5.0.0'}],
+        'required': False,
+        'type': 'raw',
+    },
     'part_id': {'required': False, 'type': 'str'},
-    'role': {'required': False, 'type': 'raw'},
+    'role': {
+        'aliases': ['inventory_item_role'],
+        'deprecated_aliases': [{'collection_name': 'netbox.netbox', 'name': 'inventory_item_role', 'version': '5.0.0'}],
+        'required': False,
+        'type': 'raw',
+    },
     'serial': {'required': False, 'type': 'str'},
     'status': {'required': False, 'type': 'raw'},
     'tags': {'elements': 'raw', 'required': False, 'type': 'list'},

@@ -134,6 +134,28 @@ options:
           - Set to V(null) to clear it.
         type: raw
         required: false
+      termination_a:
+        description:
+          - 'Deprecated: netbox.netbox 3.x''s one cable end; write C(a_terminations) as a list of C({type:
+            ..., ...}) dicts. Removed in 5.0.0.'
+        type: raw
+        required: false
+      termination_a_type:
+        description:
+          - 'Deprecated: read with the netbox.netbox 3.x cable end it belongs to. Removed in 5.0.0.'
+        type: raw
+        required: false
+      termination_b:
+        description:
+          - 'Deprecated: netbox.netbox 3.x''s one cable end; write C(b_terminations) as a list of C({type:
+            ..., ...}) dicts. Removed in 5.0.0.'
+        type: raw
+        required: false
+      termination_b_type:
+        description:
+          - 'Deprecated: read with the netbox.netbox 3.x cable end it belongs to. Removed in 5.0.0.'
+        type: raw
+        required: false
   state:
     description:
       - Whether the object should exist.
@@ -151,6 +173,18 @@ options:
     type: list
     elements: str
     required: false
+  return_format:
+    description:
+      - The shape of RV(cable) in the result.
+      - 'V(flat) is what netbox.netbox 3.x returned: a related object as its ID, a choice as its value,
+        tags as a list of IDs.'
+      - 'V(nested) is what the NetBox API returns: related objects with C(id), C(name), C(slug) and C(display),
+        choices with C(value) and C(label).'
+    type: str
+    choices:
+      - flat
+      - nested
+    default: flat
 notes:
   - 'Run with C(connection: local) on C(localhost); the module talks to the NetBox API, not to a managed
     host.'
@@ -299,8 +333,11 @@ EXAMPLES = r"""
 """
 RETURN = r"""
 cable:
-  description: The cable as NetBox returns it, after the change.
-  returned: when the object exists after the task, and when it was deleted
+  description:
+    - 'The cable after the change, as O(return_format) says: by default with related objects as IDs and
+      choices as values, as netbox.netbox 3.x returned it.'
+    - V(null) when the object was already absent.
+  returned: always
   type: dict
 msg:
   description: What was done.
@@ -359,6 +396,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 6, 'patterns': ['^[0-9a-f]{6}$']},
         },
         'comments': {
             'api': 'comments',
@@ -395,6 +433,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 200},
         },
         'label': {
             'api': 'label',
@@ -404,6 +443,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 100},
         },
         'last_updated': {
             'api': 'last_updated',
@@ -442,6 +482,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 50},
         },
         'owner': {
             'api': 'owner',
@@ -554,6 +595,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 50},
         },
         'status': {
             'api': 'status',
@@ -568,6 +610,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 50},
         },
         'tags': {
             'api': 'tags',
@@ -668,6 +711,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 50},
         },
     },
     'filters': [
@@ -727,9 +771,16 @@ MODEL = {
             'termination_a_id': 'a_terminations[0].object_id',
             'termination_a_type': 'a_terminations[0].object_type',
         },
+        'namespaces': [],
         'source': 'declared',
     },
     'immutable': [],
+    'legacy': {
+        'termination_a': {'field': 'a_terminations', 'kind': 'terminations', 'type_from': 'termination_a_type'},
+        'termination_a_type': {'kind': 'consumed'},
+        'termination_b': {'field': 'b_terminations', 'kind': 'terminations', 'type_from': 'termination_b_type'},
+        'termination_b_type': {'kind': 'consumed'},
+    },
     'managed_in': None,
     'since': '4.6.0',
     'type_name': 'cable',
@@ -753,6 +804,10 @@ DATA_OPTIONS = {
     'status': {'required': False, 'type': 'raw'},
     'tags': {'elements': 'raw', 'required': False, 'type': 'list'},
     'tenant': {'required': False, 'type': 'raw'},
+    'termination_a': {'required': False, 'type': 'raw'},
+    'termination_a_type': {'required': False, 'type': 'raw'},
+    'termination_b': {'required': False, 'type': 'raw'},
+    'termination_b_type': {'required': False, 'type': 'raw'},
     'type': {'required': False, 'type': 'raw'},
 }
 

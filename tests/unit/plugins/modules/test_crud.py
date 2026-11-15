@@ -18,8 +18,10 @@ def test_create_site(run_module, netbox):
     result = run_module("netbox_site", data={"name": "DC 1", "slug": "dc-1", "status": "active"})
     assert result["changed"]
     assert result["site"]["slug"] == "dc-1"
-    assert result["site"]["status"] == {"value": "active", "label": "Active"}
+    assert result["site"]["status"] == "active"  # the 3.x shape: a choice is its value
     assert netbox.get("NetBoxSite", 1)["name"] == "DC 1"
+    nested = run_module("netbox_site", data={"name": "DC 1"}, return_format="nested")
+    assert nested["site"]["status"] == {"value": "active", "label": "Active"}
 
 
 def test_rerun_changes_nothing(run_module):
@@ -57,7 +59,7 @@ def test_reference_by_name_and_slug(run_module, netbox):
     stored = netbox.get("NetBoxSite", 1)
     assert stored["region"] == 1
     assert stored["tenant"] == 1
-    assert result["site"]["tenant"]["slug"] == "acme"
+    assert result["site"]["tenant"] == 1  # the 3.x shape: a related object is its ID
 
 
 def test_reference_by_id_and_filters(run_module, netbox):
@@ -257,7 +259,7 @@ def test_polymorphic_assignment(run_module, netbox):
     stored = netbox.get("NetBoxIPAddress", 1)
     assert stored["assigned_object_type"] == "dcim.interface"
     assert stored["assigned_object_id"] == 1
-    assert result["ip_address"]["assigned_object"]["name"] == "eth0"
+    assert result["ip_address"]["assigned_object"] == 1
     again = run_module("netbox_ip_address", data={
         "address": "10.0.0.1/24",
         "assigned_object": {"type": "dcim.interface", "name": "eth0", "device": "rtr1"},
@@ -421,3 +423,113 @@ def test_write_only_instruction_is_for_creation(run_module, netbox):
     assert run_module("netbox_module", data=data)["changed"]
     assert netbox.requests[-1].body["adopt_components"] is True
     assert not run_module("netbox_module", data=data)["changed"]
+
+
+def test_optional_identity_reference_assigns_rather_than_duplicates(run_module, netbox):
+    """`name: R1, site: X, tenant: T` on an untenanted R1 gives R1 the tenant, as 3.x did, instead of a second R1."""
+    netbox.add("NetBoxSite", name="A", slug="a")
+    netbox.add("NetBoxManufacturer", name="M", slug="m")
+    netbox.add("NetBoxDeviceType", model="T", slug="t", manufacturer=1)
+    netbox.add("NetBoxDeviceRole", name="R", slug="r")
+    netbox.add("NetBoxDevice", name="rtr1", site=1, device_type=1, role=1)
+    netbox.add("NetBoxTenant", name="Acme", slug="acme")
+    result = run_module("netbox_device", data={"name": "rtr1", "site": "A", "tenant": "Acme"})
+    assert result["changed"] and result["msg"] == "device rtr1 updated"
+    assert len(netbox.all("NetBoxDevice")) == 1 and netbox.get("NetBoxDevice", 1)["tenant"] == 1
+    # Once it has a tenant, another tenant means another device, as NetBox's uniqueness allows.
+    netbox.add("NetBoxTenant", name="Beta", slug="beta")
+    created = run_module("netbox_device", data={"name": "rtr1", "site": "A", "tenant": "Beta", "device_type": "T", "role": "R"})
+    assert created["msg"] == "device rtr1 created" and len(netbox.all("NetBoxDevice")) == 2
+    # Removal is exact: with two tenanted rtr1s and no tenant given, the task is told to say which.
+    with pytest.raises(run_module.failed, match="more than one device matches.*Add tenant"):
+        run_module("netbox_device", data={"name": "rtr1", "site": "A"}, state="absent")
+    assert run_module("netbox_device", data={"name": "rtr1", "site": "A", "tenant": "Beta"}, state="absent")["changed"]
+    assert len(netbox.all("NetBoxDevice")) == 1
+
+
+def test_namespace_reference_is_exact(run_module, netbox):
+    """The same address in another VRF is another object; a VRF is a namespace, not an owner."""
+    netbox.add("NetBoxVRF", name="blue")
+    run_module("netbox_ip_address", data={"address": "10.0.0.1/24"})
+    created = run_module("netbox_ip_address", data={"address": "10.0.0.1/24", "vrf": "blue"})
+    assert created["msg"] == "ip_address 10.0.0.1/24 created"
+    assert len(netbox.all("NetBoxIPAddress")) == 2
+
+
+def test_version_older_than_supported_points_at_3x(run_module, netbox):
+    netbox.version = "4.5.9"
+    result = run_module("netbox_site", data={"name": "DC 1"})
+    assert result["changed"]
+    assert any("netbox.netbox 3.x" in w and "netbox.netbox:<4.0.0" in w for w in result.get("warnings", []))
+
+
+def test_colour_case_follows_the_pattern(run_module, netbox):
+    """NetBox takes ^[0-9a-f]{6}$; a colour written in capitals is lowercased rather than refused (as 3.x did)."""
+    result = run_module("netbox_rack_role", data={"name": "Rack Role", "color": "003EFF"})
+    assert result["changed"] and netbox.get("NetBoxRackRole", 1)["color"] == "003eff"
+    assert not run_module("netbox_rack_role", data={"name": "Rack Role", "color": "003EFF"})["changed"]
+
+
+def test_name_matches_through_its_slug(run_module, netbox):
+    """`name: test manufacturer two` means the object whose slug is test-manufacturer-two, and renames it (as 3.x did)."""
+    run_module("netbox_manufacturer", data={"name": "Test Manufacturer Two"})
+    result = run_module("netbox_manufacturer", data={"name": "test manufacturer two"})
+    assert result["msg"] == "manufacturer test manufacturer two updated"
+    assert len(netbox.all("NetBoxManufacturer")) == 1 and netbox.get("NetBoxManufacturer", 1)["name"] == "test manufacturer two"
+
+
+def test_reference_by_name_matches_slug(run_module, netbox):
+    """A reference "Test Manufacturer" finds the object whose slug is test-manufacturer even if its name differs."""
+    netbox.add("NetBoxManufacturer", name="Test Manufactuer", slug="test-manufacturer")
+    result = run_module("netbox_device_type", data={"model": "T", "manufacturer": "Test Manufacturer"})
+    assert result["changed"] and netbox.get("NetBoxDeviceType", 1)["manufacturer"] == 1
+
+
+def test_ambiguous_identity_is_narrowed_by_other_given_fields(run_module, netbox):
+    """Two VLANs in a group; the task names one of them: the name tells them apart (3.x found VLANs by name)."""
+    netbox.add("NetBoxVLANGroup", name="G", slug="g")
+    netbox.add("NetBoxVLAN", name="Test VLAN", vid=400, group=1)
+    netbox.add("NetBoxVLAN", name="Test VLAN 500", vid=500, group=1)
+    result = run_module("netbox_vlan", data={"name": "Test VLAN 500", "group": "G"}, state="absent")
+    assert result["changed"] and result["msg"] == "vlan Test VLAN 500 deleted"
+    assert [v["vid"] for v in netbox.all("NetBoxVLAN")] == [400]
+
+
+def test_no_identity_given_finds_by_other_fields(run_module, netbox):
+    netbox.add("NetBoxVLAN", name="Test VLAN 500", vid=500)
+    assert run_module("netbox_vlan", data={"name": "Test VLAN 500", "description": "x"})["msg"] == "vlan Test VLAN 500 updated"
+    netbox.add("NetBoxVLAN", name="Test VLAN 500", vid=501)
+    with pytest.raises(run_module.failed, match="more than one vlan matches what was given"):
+        run_module("netbox_vlan", data={"name": "Test VLAN 500"}, state="absent")
+
+
+def test_vrf_identity_is_name_and_tenant(run_module, netbox):
+    """3.x found a VRF by name and tenant; the same name under another tenant is another VRF."""
+    netbox.add("NetBoxTenant", name="A", slug="a")
+    netbox.add("NetBoxTenant", name="B", slug="b")
+    assert run_module("netbox_vrf", data={"name": "Test VRF", "tenant": "A"})["msg"] == "vrf Test VRF created"
+    assert run_module("netbox_vrf", data={"name": "Test VRF", "tenant": "B"})["msg"] == "vrf Test VRF created"
+    assert len(netbox.all("NetBoxVRF")) == 2
+    with pytest.raises(run_module.failed, match="more than one vrf matches"):
+        run_module("netbox_vrf", data={"name": "Test VRF"}, state="absent")
+
+
+def test_result_under_the_3x_key_too(run_module, netbox):
+    result = run_module("netbox_tag", data={"name": "Prod", "slug": "prod"})
+    assert result["tag"]["slug"] == "prod" and result["tags"] == result["tag"]
+    netbox.add("NetBoxClusterType", name="VMware", slug="vmware")
+    netbox.add("NetBoxCluster", name="c1", type=1)
+    netbox.add("NetBoxVirtualMachine", name="vm1", cluster=1)
+    result = run_module("netbox_vm_interface", data={"virtual_machine": "vm1", "name": "eth0"})
+    assert result["vm_interface"]["name"] == "eth0" and result["interface"] == result["vm_interface"]
+
+
+def test_diff_shows_ids_and_the_generic_reference(run_module, netbox):
+    netbox.add("NetBoxSite", name="A", slug="a")
+    netbox.add("NetBoxSite", name="B", slug="b")
+    netbox.add("NetBoxTenant", name="T", slug="t")
+    created = run_module("netbox_prefix", data={"prefix": "10.9.0.0/24", "scope_type": "dcim.site", "scope": "A"})
+    assert created["diff"]["after"]["scope"] == 1 and created["diff"]["after"]["scope_type"] == "dcim.site"
+    updated = run_module("netbox_prefix", data={"prefix": "10.9.0.0/24", "scope": {"type": "dcim.site", "name": "B"}, "tenant": "T"})
+    assert updated["diff"]["before"]["scope"] == 1 and updated["diff"]["after"]["scope"] == 2
+    assert updated["diff"]["after"]["tenant"] == 1 and updated["diff"]["before"]["tenant"] is None

@@ -43,16 +43,23 @@ def client_from_options(get_option, user_agent):
         raise AnsibleError(to_native(exc))
 
 
-def endpoint_for_term(term):
+def endpoint_for_term(term, on_legacy=None):
     """
     The registry model a lookup term names. Terms are endpoint names as the
     API spells them (C(ip-addresses)), with underscores accepted, or
-    C(app/endpoint) when the name alone is ambiguous.
+    C(app/endpoint) when the name alone is ambiguous. A term the previous
+    collection took (C(interfaces) for device interfaces) still works and is
+    reported through `on_legacy(message)` when that is given.
     """
     text = to_text(term).strip().strip("/")
     if not text:
         raise AnsibleError("a NetBox object type is required, such as devices or ip-addresses")
     spelled = text.replace("_", "-")
+    legacy = REGISTRY.get("lookup_term_aliases") or {}
+    if spelled in legacy:
+        if on_legacy:
+            on_legacy("the lookup term %s is the netbox.netbox 3.x name for %s; use %s" % (term, legacy[spelled], legacy[spelled]))
+        spelled = legacy[spelled]
     matches = []
     for name, model in REGISTRY["models"].items():
         endpoint = model["endpoint"]

@@ -99,6 +99,12 @@ options:
           - Defaults to V(true) for a new object.
         type: bool
         required: false
+      key:
+        description:
+          - 'Deprecated and ignored: NetBox 4.6 makes a token''s key itself; the token is found by user
+            and description. Removed in 5.0.0.'
+        type: raw
+        required: false
   state:
     description:
       - Whether the object should exist.
@@ -116,6 +122,18 @@ options:
     type: list
     elements: str
     required: false
+  return_format:
+    description:
+      - The shape of RV(token) in the result.
+      - 'V(flat) is what netbox.netbox 3.x returned: a related object as its ID, a choice as its value,
+        tags as a list of IDs.'
+      - 'V(nested) is what the NetBox API returns: related objects with C(id), C(name), C(slug) and C(display),
+        choices with C(value) and C(label).'
+    type: str
+    choices:
+      - flat
+      - nested
+    default: flat
 notes:
   - 'Run with C(connection: local) on C(localhost); the module talks to the NetBox API, not to a managed
     host.'
@@ -153,8 +171,11 @@ EXAMPLES = r"""
 """
 RETURN = r"""
 token:
-  description: The token as NetBox returns it, after the change.
-  returned: when the object exists after the task, and when it was deleted
+  description:
+    - 'The token after the change, as O(return_format) says: by default with related objects as IDs and
+      choices as values, as netbox.netbox 3.x returned it.'
+    - V(null) when the object was already absent.
+  returned: always
   type: dict
 msg:
   description: What was done.
@@ -198,6 +219,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 200},
         },
         'enabled': {
             'api': 'enabled',
@@ -223,6 +245,7 @@ MODEL = {
             'read_only': True,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 12, 'min_length': 12},
         },
         'last_used': {
             'api': 'last_used',
@@ -242,6 +265,7 @@ MODEL = {
             'required': False,
             'server_filled': True,
             'since': '4.6.0',
+            'validators': {'max_value': 32767, 'min_value': 0},
         },
         'token': {
             'api': 'token',
@@ -284,6 +308,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_value': 32767, 'min_value': 0},
         },
         'write_enabled': {
             'api': 'write_enabled',
@@ -309,8 +334,14 @@ MODEL = {
         'version',
         'write_enabled',
     ],
-    'identity': {'fields': ['user', 'description'], 'filters': {}, 'source': 'declared'},
+    'identity': {'fields': ['user', 'description'], 'filters': {}, 'namespaces': [], 'source': 'declared'},
     'immutable': ['token', 'version'],
+    'legacy': {
+        'key': {
+            'kind': 'dropped',
+            'reason': "NetBox 4.6 makes a token's key itself; the token is found by user and description.",
+        },
+    },
     'managed_in': None,
     'since': '4.6.0',
     'type_name': 'token',
@@ -323,6 +354,7 @@ DATA_OPTIONS = {
     'description': {'required': False, 'type': 'str'},
     'enabled': {'required': False, 'type': 'bool'},
     'expires': {'required': False, 'type': 'str'},
+    'key': {'no_log': False, 'required': False, 'type': 'raw'},
     'last_used': {'required': False, 'type': 'str'},
     'pepper_id': {'required': False, 'type': 'int'},
     'token': {'no_log': True, 'required': False, 'type': 'str'},

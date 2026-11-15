@@ -83,6 +83,8 @@ options:
     description: Seconds to wait for each request to NetBox.
     type: int
     default: 60
+    env:
+      - name: NETBOX_TIMEOUT
   limit:
     description: Page size to request; NetBox caps it at its C(MAX_PAGE_SIZE).
     type: int
@@ -174,7 +176,8 @@ class LookupModule(LookupBase):
                 path = "plugins/%s/%s" % (plugin.strip("/"), to_text(term).strip("/"))
                 model = None
             else:
-                name, model = endpoint_for_term(term)
+                name, model = endpoint_for_term(
+                    term, on_legacy=lambda text: display.deprecated(text, version="5.0.0", collection_name="netbox.netbox"))
                 path = model["endpoint"]
                 check_filters(model, filters)
             display.vvvv("nb_lookup: GET %s with %s" % (path, filters))

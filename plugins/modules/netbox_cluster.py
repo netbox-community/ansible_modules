@@ -54,8 +54,11 @@ options:
         description:
           - The C(netbox_cluster_group), by name, slug or ID, or a dict of filters that identifies it.
           - Set to V(null) to clear it.
+          - The netbox.netbox 3.x name C(cluster_group) still works, until 5.0.0.
         type: raw
         required: false
+        aliases:
+          - cluster_group
       name:
         description:
           - Name of the object.
@@ -112,6 +115,15 @@ options:
       type:
         description:
           - The C(netbox_cluster_type), by name, slug or ID, or a dict of filters that identifies it.
+          - The netbox.netbox 3.x name C(cluster_type) still works, until 5.0.0.
+        type: raw
+        required: false
+        aliases:
+          - cluster_type
+      site:
+        description:
+          - 'Deprecated: the netbox.netbox 3.x form of C(scope); write C(scope: {type: dcim.site, name:
+            ...}). Removed in 5.0.0.'
         type: raw
         required: false
   state:
@@ -129,6 +141,18 @@ options:
     type: list
     elements: str
     required: false
+  return_format:
+    description:
+      - The shape of RV(cluster) in the result.
+      - 'V(flat) is what netbox.netbox 3.x returned: a related object as its ID, a choice as its value,
+        tags as a list of IDs.'
+      - 'V(nested) is what the NetBox API returns: related objects with C(id), C(name), C(slug) and C(display),
+        choices with C(value) and C(label).'
+    type: str
+    choices:
+      - flat
+      - nested
+    default: flat
 notes:
   - 'Run with C(connection: local) on C(localhost); the module talks to the NetBox API, not to a managed
     host.'
@@ -165,8 +189,11 @@ EXAMPLES = r"""
 """
 RETURN = r"""
 cluster:
-  description: The cluster as NetBox returns it, after the change.
-  returned: when the object exists after the task, and when it was deleted
+  description:
+    - 'The cluster after the change, as O(return_format) says: by default with related objects as IDs
+      and choices as values, as netbox.netbox 3.x returned it.'
+    - V(null) when the object was already absent.
+  returned: always
   type: dict
 msg:
   description: What was done.
@@ -246,6 +273,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 200},
         },
         'device_count': {
             'api': 'device_count',
@@ -282,6 +310,7 @@ MODEL = {
             'read_only': False,
             'required': True,
             'since': '4.6.0',
+            'validators': {'max_length': 100},
         },
         'owner': {
             'api': 'owner',
@@ -310,6 +339,7 @@ MODEL = {
             'required': False,
             'set_with': 'scope_type',
             'since': '4.6.0',
+            'validators': {'max_value': 9223372036854775807, 'min_value': 0},
         },
         'scope_type': {
             'api': 'scope_type',
@@ -340,6 +370,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 50},
         },
         'tags': {
             'api': 'tags',
@@ -417,8 +448,13 @@ MODEL = {
         'type_id',
         'updated_by_request',
     ],
-    'identity': {'fields': ['name', 'group'], 'filters': {}, 'source': 'natural_key'},
+    'identity': {'fields': ['name', 'group'], 'filters': {}, 'namespaces': [], 'source': 'natural_key'},
     'immutable': [],
+    'legacy': {
+        'cluster_group': {'field': 'group', 'kind': 'alias'},
+        'cluster_type': {'field': 'type', 'kind': 'alias'},
+        'site': {'field': 'scope', 'kind': 'polymorphic', 'type': 'dcim.site', 'type_from': None},
+    },
     'managed_in': None,
     'since': '4.6.0',
     'type_name': 'cluster',
@@ -430,16 +466,27 @@ DATA_OPTIONS = {
     'comments': {'required': False, 'type': 'str'},
     'custom_fields': {'required': False, 'type': 'raw'},
     'description': {'required': False, 'type': 'str'},
-    'group': {'required': False, 'type': 'raw'},
+    'group': {
+        'aliases': ['cluster_group'],
+        'deprecated_aliases': [{'collection_name': 'netbox.netbox', 'name': 'cluster_group', 'version': '5.0.0'}],
+        'required': False,
+        'type': 'raw',
+    },
     'name': {'required': False, 'type': 'str'},
     'owner': {'required': False, 'type': 'raw'},
     'scope': {'required': False, 'type': 'raw'},
     'scope_id': {'required': False, 'type': 'int'},
     'scope_type': {'required': False, 'type': 'str'},
+    'site': {'required': False, 'type': 'raw'},
     'status': {'required': False, 'type': 'raw'},
     'tags': {'elements': 'raw', 'required': False, 'type': 'list'},
     'tenant': {'required': False, 'type': 'raw'},
-    'type': {'required': False, 'type': 'raw'},
+    'type': {
+        'aliases': ['cluster_type'],
+        'deprecated_aliases': [{'collection_name': 'netbox.netbox', 'name': 'cluster_type', 'version': '5.0.0'}],
+        'required': False,
+        'type': 'raw',
+    },
 }
 
 

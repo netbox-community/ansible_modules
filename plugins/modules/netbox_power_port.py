@@ -121,6 +121,18 @@ options:
     type: list
     elements: str
     required: false
+  return_format:
+    description:
+      - The shape of RV(power_port) in the result.
+      - 'V(flat) is what netbox.netbox 3.x returned: a related object as its ID, a choice as its value,
+        tags as a list of IDs.'
+      - 'V(nested) is what the NetBox API returns: related objects with C(id), C(name), C(slug) and C(display),
+        choices with C(value) and C(label).'
+    type: str
+    choices:
+      - flat
+      - nested
+    default: flat
 notes:
   - 'Run with C(connection: local) on C(localhost); the module talks to the NetBox API, not to a managed
     host.'
@@ -196,8 +208,11 @@ EXAMPLES = r"""
 """
 RETURN = r"""
 power_port:
-  description: The power port as NetBox returns it, after the change.
-  returned: when the object exists after the task, and when it was deleted
+  description:
+    - 'The power port after the change, as O(return_format) says: by default with related objects as IDs
+      and choices as values, as netbox.netbox 3.x returned it.'
+    - V(null) when the object was already absent.
+  returned: always
   type: dict
 msg:
   description: What was done.
@@ -231,6 +246,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_value': 2147483647, 'min_value': 1},
         },
         'cable': {
             'api': 'cable',
@@ -249,6 +265,7 @@ MODEL = {
             'read_only': True,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 1},
         },
         'connected_endpoints': {
             'api': 'connected_endpoints',
@@ -303,6 +320,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 200},
         },
         'device': {
             'api': 'device',
@@ -321,6 +339,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 64},
         },
         'last_updated': {
             'api': 'last_updated',
@@ -364,6 +383,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_value': 2147483647, 'min_value': 1},
         },
         'module': {
             'api': 'module',
@@ -382,6 +402,7 @@ MODEL = {
             'read_only': False,
             'required': True,
             'since': '4.6.0',
+            'validators': {'max_length': 64},
         },
         'owner': {
             'api': 'owner',
@@ -628,6 +649,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 50},
         },
     },
     'filters': [
@@ -680,7 +702,7 @@ MODEL = {
         'virtual_chassis',
         'virtual_chassis_id',
     ],
-    'identity': {'fields': ['name', 'device'], 'filters': {}, 'source': 'natural_key'},
+    'identity': {'fields': ['name', 'device'], 'filters': {}, 'namespaces': [], 'source': 'natural_key'},
     'immutable': ['device'],
     'managed_in': None,
     'since': '4.6.0',

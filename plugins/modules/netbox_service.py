@@ -119,6 +119,23 @@ options:
         type: list
         elements: raw
         required: false
+      device:
+        description:
+          - 'Deprecated: the netbox.netbox 3.x form of C(parent); write C(parent: {type: dcim.device,
+            name: ...}). Removed in 5.0.0.'
+        type: raw
+        required: false
+      port:
+        description:
+          - 'Deprecated: the netbox.netbox 3.x form of C(ports), which takes a list. Removed in 5.0.0.'
+        type: raw
+        required: false
+      virtual_machine:
+        description:
+          - 'Deprecated: the netbox.netbox 3.x form of C(parent); write C(parent: {type: virtualization.virtualmachine,
+            name: ...}). Removed in 5.0.0.'
+        type: raw
+        required: false
   state:
     description:
       - Whether the object should exist.
@@ -136,6 +153,18 @@ options:
     type: list
     elements: str
     required: false
+  return_format:
+    description:
+      - The shape of RV(service) in the result.
+      - 'V(flat) is what netbox.netbox 3.x returned: a related object as its ID, a choice as its value,
+        tags as a list of IDs.'
+      - 'V(nested) is what the NetBox API returns: related objects with C(id), C(name), C(slug) and C(display),
+        choices with C(value) and C(label).'
+    type: str
+    choices:
+      - flat
+      - nested
+    default: flat
 notes:
   - 'Run with C(connection: local) on C(localhost); the module talks to the NetBox API, not to a managed
     host.'
@@ -215,13 +244,21 @@ EXAMPLES = r"""
 """
 RETURN = r"""
 service:
-  description: The service as NetBox returns it, after the change.
-  returned: when the object exists after the task, and when it was deleted
+  description:
+    - 'The service after the change, as O(return_format) says: by default with related objects as IDs
+      and choices as values, as netbox.netbox 3.x returned it.'
+    - V(null) when the object was already absent.
+  returned: always
   type: dict
 msg:
   description: What was done.
   returned: always
   type: str
+services:
+  description:
+    - The same as RV(service), under the key netbox.netbox 3.x used. Removed in 5.0.0.
+  returned: always
+  type: dict
 """
 from ansible.module_utils.basic import AnsibleModule, _load_params
 from ansible_collections.netbox.netbox.plugins.module_utils.netbox_runtime import (
@@ -269,6 +306,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 200},
         },
         'ipaddresses': {
             'api': 'ipaddresses',
@@ -296,6 +334,7 @@ MODEL = {
             'read_only': False,
             'required': True,
             'since': '4.6.0',
+            'validators': {'max_length': 100},
         },
         'owner': {
             'api': 'owner',
@@ -324,6 +363,7 @@ MODEL = {
             'required': True,
             'set_with': 'parent_object_type',
             'since': '4.6.0',
+            'validators': {'max_value': 9223372036854775807, 'min_value': 0},
         },
         'parent_object_type': {
             'api': 'parent_object_type',
@@ -438,9 +478,20 @@ MODEL = {
         'virtual_machine',
         'virtual_machine_id',
     ],
-    'identity': {'fields': ['name', 'parent_object_type', 'parent_object_id'], 'filters': {}, 'source': 'declared'},
+    'identity': {
+        'fields': ['name', 'parent_object_type', 'parent_object_id'],
+        'filters': {},
+        'namespaces': [],
+        'source': 'declared',
+    },
     'immutable': [],
+    'legacy': {
+        'device': {'field': 'parent', 'kind': 'polymorphic', 'type': 'dcim.device', 'type_from': None},
+        'port': {'field': 'ports', 'kind': 'wrap'},
+        'virtual_machine': {'field': 'parent', 'kind': 'polymorphic', 'type': 'virtualization.virtualmachine', 'type_from': None},
+    },
     'managed_in': None,
+    'result_alias': 'services',
     'since': '4.6.0',
     'type_name': 'service',
     'until': None,
@@ -451,16 +502,19 @@ DATA_OPTIONS = {
     'comments': {'required': False, 'type': 'str'},
     'custom_fields': {'required': False, 'type': 'raw'},
     'description': {'required': False, 'type': 'str'},
+    'device': {'required': False, 'type': 'raw'},
     'ipaddresses': {'elements': 'raw', 'required': False, 'type': 'list'},
     'name': {'required': False, 'type': 'str'},
     'owner': {'required': False, 'type': 'raw'},
     'parent': {'required': False, 'type': 'raw'},
     'parent_object_id': {'required': False, 'type': 'int'},
     'parent_object_type': {'required': False, 'type': 'str'},
+    'port': {'required': False, 'type': 'raw'},
     'port_mappings': {'elements': 'str', 'required': False, 'type': 'list'},
     'ports': {'elements': 'int', 'required': False, 'type': 'list'},
     'protocol': {'required': False, 'type': 'raw'},
     'tags': {'elements': 'raw', 'required': False, 'type': 'list'},
+    'virtual_machine': {'required': False, 'type': 'raw'},
 }
 
 

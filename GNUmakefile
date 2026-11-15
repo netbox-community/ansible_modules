@@ -25,6 +25,16 @@ default: generate
 ir:
 	$(PYTHON) tooling/compile_ir.py --series $(SERIES) --out ir/ir.json
 
+# Onboard the NetBox releases the data models have that the committed IR does
+# not: recompile the IR, write a changelog fragment for what they change, and
+# regenerate. Then record fixtures against the newest release and run the
+# integration targets (docs/onboarding-a-netbox-release.md).
+onboard:
+	mkdir -p build && git show HEAD:ir/ir.json > build/ir-committed.json
+	$(MAKE) ir
+	$(PYTHON) tooling/release_notes.py build/ir-committed.json ir/ir.json --fragment-dir changelogs/fragments
+	$(MAKE) generate
+
 # Regenerate every generated file from the IR: modules, the registry, the
 # runtime metadata, docs and integration test targets.
 generate:
@@ -69,4 +79,4 @@ netbox-up:
 netbox-down:
 	$(STACK_ENV) testing/netbox.sh down
 
-.PHONY: default ir generate fixtures tree test sanity-tree sanity lint build-collection integration netbox-up netbox-down
+.PHONY: default ir onboard generate fixtures tree test sanity-tree sanity lint build-collection integration netbox-up netbox-down

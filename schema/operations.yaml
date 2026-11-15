@@ -47,8 +47,39 @@ identity:
   # user's token with no description is the one meant.
   NetBoxToken: [user, description]
   NetBoxVirtualChassis: [name]
-  NetBoxVRF: [name]
+  # A VRF's name is not unique in NetBox; 3.x found a VRF by name and tenant,
+  # and the same name under two tenants is two VRFs.
+  NetBoxVRF: [name, tenant]
   NetBoxWirelessLAN: [ssid]
+
+# An optional reference in an identity is read two ways. `name: R1, site: X,
+# tenant: T` where the only R1 at X has no tenant means that R1, now owned by
+# T (3.x found devices by name alone and did the same); a second R1 would
+# almost never be meant. But `address: 10.0.0.1/24, vrf: blue` where the
+# address exists only in the global table means a second address: a VRF is a
+# namespace, and the same address in two VRFs is two objects. These are the
+# identity references that are namespaces: given in a task, only an exact
+# match counts, and an object with none there is not the one meant.
+identity_namespaces:
+  NetBoxVRF: [tenant]
+  NetBoxIPAddress: [vrf]
+  NetBoxIPRange: [vrf]
+  NetBoxPrefix: [vrf]
+  NetBoxVLAN: [group]
+  NetBoxRack: [location]
+  NetBoxModuleBay: [module]
+  # A template belongs to a device type or a module type; one without a device
+  # type is a module type's, not an unassigned one.
+  NetBoxConsolePortTemplate: [device_type]
+  NetBoxConsoleServerPortTemplate: [device_type]
+  NetBoxCoolingIntakeTemplate: [device_type]
+  NetBoxCoolingOutflowTemplate: [device_type]
+  NetBoxFrontPortTemplate: [device_type]
+  NetBoxInterfaceTemplate: [device_type]
+  NetBoxModuleBayTemplate: [device_type]
+  NetBoxPowerOutletTemplate: [device_type]
+  NetBoxPowerPortTemplate: [device_type]
+  NetBoxRearPortTemplate: [device_type]
 
 # Allocators give their module an `allocate_from` option: NetBox chooses the
 # allocated field's value, the first free one in the source, in one call that
@@ -124,6 +155,193 @@ fixture_needs:
 update_requires:
   # ImageAttachmentSerializer.validate() looks up data['object_type'].
   NetBoxImageAttachment: [object_type, object_id]
+
+# What the previous collection (netbox.netbox 3.x) accepted under `data`
+# that is not a field name of NetBox's API, so a 3.x task runs unchanged
+# and is told what to change. Every entry is deprecated and goes in 5.0.0.
+# Taken from 3.x's CONVERT_KEYS and the suboptions of its modules.
+#
+# An entry is one of:
+#   old: new                              the 3.x name of a field (an alias)
+#   old: {field: f, wrap: list}           a single value 3.x took where the API takes a list
+#   old: {field: f, type: app.model}      an object 3.x named directly where the API takes a
+#                                         generic reference of that content type
+#   old: {field: f, type_from: key}       as above, with the content type (or 3.x short name)
+#                                         in another key of the task
+#   old: {terminations: f, type_from: k}  3.x's one cable end, into the API's list
+#   old: {member: f, key: k}              one attribute of the single member of a list field
+#   old: {range: f, end: start|end, default: n}  one bound of a [[start, end]] range
+#   old: {values: {v: {field: value}}}    a 3.x choice that became several fields
+#   old: {allocate: attribute, when_option: opt}  a field that meant "allocate from", now
+#                                         allocate_from.attribute (only when opt is set)
+#   old: {dropped: why}                   a field NetBox no longer has; warned about and left out
+legacy:
+  NetBoxCable:
+    termination_a: {terminations: a_terminations, type_from: termination_a_type}
+    termination_b: {terminations: b_terminations, type_from: termination_b_type}
+  NetBoxCircuit:
+    circuit_type: type
+  NetBoxCircuitTermination:
+    site: {field: termination, type: dcim.site}
+    provider_network: {field: termination, type: circuits.providernetwork}
+  NetBoxCluster:
+    cluster_type: type
+    cluster_group: group
+    site: {field: scope, type: dcim.site}
+  NetBoxContact:
+    contact_groups: groups
+    contact_group: {field: groups, wrap: list}
+  NetBoxContactAssignment:
+    object_name: {field: object, type_from: object_type}
+  NetBoxContactGroup:
+    parent_contact_group: parent
+  NetBoxCustomField:
+    content_types: object_types
+    object_type: related_object_type
+    ui_visibility:
+      values:
+        read-write: {ui_visible: always, ui_editable: 'yes'}
+        read-only: {ui_visible: always, ui_editable: 'no'}
+        hidden: {ui_visible: hidden, ui_editable: hidden}
+        hidden-ifunset: {ui_visible: if-set, ui_editable: 'yes'}
+  NetBoxCustomLink:
+    content_types: object_types
+    content_type: {field: object_types, wrap: list}
+  NetBoxDevice:
+    device_role: role
+  NetBoxExportTemplate:
+    content_types: object_types
+    content_type: {field: object_types, wrap: list}
+  NetBoxFHRPGroupAssignment:
+    fhrp_group: group
+  NetBoxFrontPort:
+    rear_port: {member: rear_ports, key: rear_port}
+    rear_port_position: {member: rear_ports, key: rear_port_position}
+  NetBoxFrontPortTemplate:
+    rear_port_template: {member: rear_ports, key: rear_port}
+    rear_port_template_position: {member: rear_ports, key: rear_port_position}
+  NetBoxInterface:
+    form_factor: type
+    parent_interface: parent
+  NetBoxInventoryItem:
+    inventory_item_role: role
+    parent_inventory_item: parent
+  NetBoxIPAddress:
+    family: {dropped: NetBox derives the address family from the address.}
+    interface: {field: assigned_object, type: dcim.interface}
+    prefix: {allocate: prefix}
+  NetBoxLocation:
+    parent_location: parent
+  NetBoxPlatform:
+    napalm_driver: {dropped: NetBox 4 has no NAPALM fields; the netbox-napalm plugin holds them.}
+    napalm_args: {dropped: NetBox 4 has no NAPALM fields; the netbox-napalm plugin holds them.}
+  NetBoxPowerOutletTemplate:
+    power_port_template: power_port
+  NetBoxPowerPanel:
+    # 3.x's rack groups are NetBox's locations since 2.11; the rack groups
+    # NetBox 4.6 added are something else (netbox_rack_group).
+    rack_group: location
+  NetBoxPrefix:
+    family: {dropped: NetBox derives the address family from the prefix.}
+    prefix_role: role
+    site: {field: scope, type: dcim.site}
+    parent: {allocate: parent, when_option: first_available}
+    prefix_length: {allocate: prefix_length, when_option: first_available}
+  NetBoxProvider:
+    asn: {dropped: NetBox 3.4 moved a provider's ASNs to netbox_asn.}
+    account: {dropped: NetBox 3.5 moved provider accounts to netbox_provider_account.}
+    admin_contact: {dropped: NetBox 3.5 moved provider contacts to netbox_contact.}
+    noc_contact: {dropped: NetBox 3.5 moved provider contacts to netbox_contact.}
+    portal_url: {dropped: NetBox 3.5 removed a provider's portal URL.}
+  NetBoxRack:
+    rack_group: location
+    rack_role: role
+    type: form_factor
+  NetBoxRegion:
+    parent_region: parent
+  NetBoxService:
+    device: {field: parent, type: dcim.device}
+    virtual_machine: {field: parent, type: virtualization.virtualmachine}
+    port: {field: ports, wrap: list}
+  NetBoxSite:
+    site_group: group
+    asn: {dropped: NetBox 3.0 moved a site's ASNs to netbox_asn.}
+    contact_name: {dropped: NetBox 3.0 moved site contacts to netbox_contact.}
+    contact_phone: {dropped: NetBox 3.0 moved site contacts to netbox_contact.}
+    contact_email: {dropped: NetBox 3.0 moved site contacts to netbox_contact.}
+  NetBoxSiteGroup:
+    parent_site_group: parent
+  NetBoxTenant:
+    tenant_group: group
+  NetBoxTenantGroup:
+    parent_tenant_group: parent
+  NetBoxToken:
+    key: {dropped: NetBox 4.6 makes a token's key itself; the token is found by user and description.}
+  NetBoxTunnel:
+    tunnel_group: group
+  NetBoxUser:
+    is_staff: {dropped: NetBox 4.0 removed is_staff; staff status comes from groups and permissions.}
+  NetBoxVirtualMachine:
+    virtual_machine_role: role
+  NetBoxVLAN:
+    vlan_group: group
+    vlan_role: role
+  NetBoxVLANGroup:
+    min_vid: {range: vid_ranges, end: start, default: 1}
+    max_vid: {range: vid_ranges, end: end, default: 4094}
+    site: {field: scope, type: dcim.site}
+  NetBoxVMInterface:
+    parent_vm_interface: parent
+    vm_bridge: bridge
+  NetBoxWebhook:
+    content_types: {dropped: NetBox 3.7 moved what a webhook fires on to netbox_event_rule.}
+    type_create: {dropped: NetBox 3.7 moved what a webhook fires on to netbox_event_rule.}
+    type_update: {dropped: NetBox 3.7 moved what a webhook fires on to netbox_event_rule.}
+    type_delete: {dropped: NetBox 3.7 moved what a webhook fires on to netbox_event_rule.}
+    enabled: {dropped: NetBox 3.7 moved what a webhook fires on to netbox_event_rule.}
+    conditions: {dropped: NetBox 3.7 moved what a webhook fires on to netbox_event_rule.}
+  NetBoxWirelessLAN:
+    wireless_lan_group: group
+  NetBoxWirelessLANGroup:
+    parent_wireless_lan_group: parent
+
+# 3.x gave a device whose `name` was an empty string a UUID for a name.
+# NetBox allows unnamed devices, but a playbook that relied on the UUID (to
+# find the device again by name) keeps working until 5.0.0.
+legacy_empty_name:
+  NetBoxDevice: uuid
+
+# Module options (beside `data`) 3.x had that this collection does not need.
+# Each is accepted, deprecated, and does what the comment says.
+legacy_options:
+  NetBoxInterface:
+    update_vc_child:
+      kind: bool
+      ignored: the interface found by device and name is updated wherever it sits in the virtual chassis
+  NetBoxPrefix:
+    first_available:
+      kind: bool
+      # The trigger for `parent` and `prefix_length` above: with it, they
+      # become allocate_from; without it, 3.x sent them and NetBox ignored them.
+      ignored: without it, parent and prefix_length were ignored by 3.x as well
+
+# The key a module's result holds the object under is the model's type name
+# (`device`, `ip_address`). Where 3.x used another key, the object is also
+# returned under it, until 5.0.0.
+result_aliases:
+  NetBoxCustomFieldChoiceSet: choice_set
+  NetBoxGroup: user_group
+  NetBoxService: services
+  NetBoxTag: tags
+  NetBoxVMInterface: interface
+
+# Lookup terms the previous collection took that are not an endpoint name,
+# or that this collection asks to be qualified. Each still works, with a
+# deprecation saying what to write, until 5.0.0.
+lookup_term_aliases:
+  interfaces: dcim/interfaces               # 3.x meant device interfaces
+  virtualization-interfaces: virtualization/interfaces
+  circuit-providers: circuits/providers
 
 # Module names the previous collection (netbox.netbox 3.x) used where this
 # one names the module after NetBox's own endpoint. Each becomes a redirect

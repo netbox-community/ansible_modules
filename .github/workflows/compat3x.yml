@@ -1,0 +1,53 @@
+---
+name: Compatibility with netbox.netbox 3.x
+
+# Runs the previous collection's own integration suite (its module tasks and
+# its inventory configurations) against this collection, on a fresh NetBox,
+# and publishes the report. Weekly, and on request.
+
+permissions:
+  contents: read
+
+on:  # yamllint disable-line rule:truthy
+  workflow_dispatch:
+    inputs:
+      netbox:
+        description: NetBox version to run against
+        default: "4.7.5"
+      suite:
+        description: The 3.x suite's NetBox version folder
+        default: v4.5
+  schedule:
+    - cron: "17 4 * * 1"
+
+jobs:
+  compat3x:
+    name: 3.x suite ${{ inputs.suite || 'v4.5' }} on NetBox ${{ inputs.netbox || '4.7.5' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m venv .venv && .venv/bin/pip install ansible-core==2.16.* pyyaml --disable-pip-version-check
+      - name: Start a fresh NetBox
+        run: make netbox-up NETBOX_STACK=compat NETBOX_VERSION=${{ inputs.netbox || '4.7.5' }} NETBOX_PORT=8073
+      - name: Run the 3.x suite
+        env:
+          COMPAT_SUITE_VERSION: ${{ inputs.suite || 'v4.5' }}
+        run: testing/compat3x/run.sh all
+      - name: Report
+        if: always()
+        run: cat build/compat/report.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: compat3x-report
+          path: |
+            build/compat/report.md
+            build/compat/results.jsonl
+            build/compat/modules.log
+            build/compat/inventory-*.diff
+      - name: Stop NetBox
+        if: always()
+        run: make netbox-down NETBOX_STACK=compat NETBOX_PORT=8073

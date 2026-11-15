@@ -55,8 +55,11 @@ options:
           - VLAN group (optional). A C(netbox_vlan_group), by name, slug or ID, or a dict of filters.
           - Set to V(null) to clear it.
           - When allocating, NetBox sets it from the source.
+          - The netbox.netbox 3.x name C(vlan_group) still works, until 5.0.0.
         type: raw
         required: false
+        aliases:
+          - vlan_group
       name:
         description:
           - Name of the object.
@@ -85,8 +88,11 @@ options:
         description:
           - The primary function of this VLAN. A C(netbox_role), by name, slug or ID, or a dict of filters.
           - Set to V(null) to clear it.
+          - The netbox.netbox 3.x name C(vlan_role) still works, until 5.0.0.
         type: raw
         required: false
+        aliases:
+          - vlan_role
       site:
         description:
           - The specific site to which this VLAN is assigned (if any). A C(netbox_site), by name, slug
@@ -137,6 +143,18 @@ options:
     type: list
     elements: str
     required: false
+  return_format:
+    description:
+      - The shape of RV(vlan) in the result.
+      - 'V(flat) is what netbox.netbox 3.x returned: a related object as its ID, a choice as its value,
+        tags as a list of IDs.'
+      - 'V(nested) is what the NetBox API returns: related objects with C(id), C(name), C(slug) and C(display),
+        choices with C(value) and C(label).'
+    type: str
+    choices:
+      - flat
+      - nested
+    default: flat
   allocate_from:
     description:
       - 'Have NetBox choose C(vid): the first free one in the given C(vlan_group). Give this or C(vid).
@@ -178,8 +196,11 @@ EXAMPLES = r"""
 """
 RETURN = r"""
 vlan:
-  description: The vlan as NetBox returns it, after the change.
-  returned: when the object exists after the task, and when it was deleted
+  description:
+    - 'The vlan after the change, as O(return_format) says: by default with related objects as IDs and
+      choices as values, as netbox.netbox 3.x returned it.'
+    - V(null) when the object was already absent.
+  returned: always
   type: dict
 msg:
   description: What was done.
@@ -247,6 +268,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 200},
         },
         'group': {
             'api': 'group',
@@ -284,6 +306,7 @@ MODEL = {
             'read_only': False,
             'required': True,
             'since': '4.6.0',
+            'validators': {'max_length': 64},
         },
         'owner': {
             'api': 'owner',
@@ -316,6 +339,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 50},
         },
         'qinq_svlan': {
             'api': 'qinq_svlan',
@@ -357,6 +381,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 50},
         },
         'tags': {
             'api': 'tags',
@@ -383,6 +408,7 @@ MODEL = {
             'read_only': False,
             'required': True,
             'since': '4.6.0',
+            'validators': {'max_value': 4094, 'min_value': 1},
         },
     },
     'filters': [
@@ -430,8 +456,9 @@ MODEL = {
         'vid',
         'vminterface_id',
     ],
-    'identity': {'fields': ['vid', 'group'], 'filters': {}, 'source': 'natural_key'},
+    'identity': {'fields': ['vid', 'group'], 'filters': {}, 'namespaces': ['group'], 'source': 'natural_key'},
     'immutable': [],
+    'legacy': {'vlan_group': {'field': 'group', 'kind': 'alias'}, 'vlan_role': {'field': 'role', 'kind': 'alias'}},
     'managed_in': None,
     'since': '4.6.0',
     'type_name': 'vlan',
@@ -443,12 +470,22 @@ DATA_OPTIONS = {
     'comments': {'required': False, 'type': 'str'},
     'custom_fields': {'required': False, 'type': 'raw'},
     'description': {'required': False, 'type': 'str'},
-    'group': {'required': False, 'type': 'raw'},
+    'group': {
+        'aliases': ['vlan_group'],
+        'deprecated_aliases': [{'collection_name': 'netbox.netbox', 'name': 'vlan_group', 'version': '5.0.0'}],
+        'required': False,
+        'type': 'raw',
+    },
     'name': {'required': False, 'type': 'str'},
     'owner': {'required': False, 'type': 'raw'},
     'qinq_role': {'required': False, 'type': 'raw'},
     'qinq_svlan': {'required': False, 'type': 'raw'},
-    'role': {'required': False, 'type': 'raw'},
+    'role': {
+        'aliases': ['vlan_role'],
+        'deprecated_aliases': [{'collection_name': 'netbox.netbox', 'name': 'vlan_role', 'version': '5.0.0'}],
+        'required': False,
+        'type': 'raw',
+    },
     'site': {'required': False, 'type': 'raw'},
     'status': {'required': False, 'type': 'raw'},
     'tags': {'elements': 'raw', 'required': False, 'type': 'list'},

@@ -77,8 +77,11 @@ options:
           - The C(netbox_wireless_lan_group), by name, slug or ID, or a dict of filters that identifies
             it.
           - Set to V(null) to clear it.
+          - The netbox.netbox 3.x name C(wireless_lan_group) still works, until 5.0.0.
         type: raw
         required: false
+        aliases:
+          - wireless_lan_group
       owner:
         description:
           - The owner responsible for the object.
@@ -155,6 +158,18 @@ options:
     type: list
     elements: str
     required: false
+  return_format:
+    description:
+      - The shape of RV(wireless_lan) in the result.
+      - 'V(flat) is what netbox.netbox 3.x returned: a related object as its ID, a choice as its value,
+        tags as a list of IDs.'
+      - 'V(nested) is what the NetBox API returns: related objects with C(id), C(name), C(slug) and C(display),
+        choices with C(value) and C(label).'
+    type: str
+    choices:
+      - flat
+      - nested
+    default: flat
 notes:
   - 'Run with C(connection: local) on C(localhost); the module talks to the NetBox API, not to a managed
     host.'
@@ -182,8 +197,11 @@ EXAMPLES = r"""
 """
 RETURN = r"""
 wireless_lan:
-  description: The wireless lan as NetBox returns it, after the change.
-  returned: when the object exists after the task, and when it was deleted
+  description:
+    - 'The wireless lan after the change, as O(return_format) says: by default with related objects as
+      IDs and choices as values, as netbox.netbox 3.x returned it.'
+    - V(null) when the object was already absent.
+  returned: always
   type: dict
 msg:
   description: What was done.
@@ -214,6 +232,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 50},
         },
         'auth_psk': {
             'api': 'auth_psk',
@@ -224,6 +243,7 @@ MODEL = {
             'required': False,
             'secret': True,
             'since': '4.6.0',
+            'validators': {'max_length': 64},
         },
         'auth_type': {
             'api': 'auth_type',
@@ -243,6 +263,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 50},
         },
         'comments': {
             'api': 'comments',
@@ -279,6 +300,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 200},
         },
         'group': {
             'api': 'group',
@@ -325,6 +347,7 @@ MODEL = {
             'required': False,
             'set_with': 'scope_type',
             'since': '4.6.0',
+            'validators': {'max_value': 9223372036854775807, 'min_value': 0},
         },
         'scope_type': {
             'api': 'scope_type',
@@ -344,6 +367,7 @@ MODEL = {
             'read_only': False,
             'required': True,
             'since': '4.6.0',
+            'validators': {'max_length': 32},
         },
         'status': {
             'api': 'status',
@@ -363,6 +387,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 50},
         },
         'tags': {
             'api': 'tags',
@@ -431,8 +456,9 @@ MODEL = {
         'updated_by_request',
         'vlan_id',
     ],
-    'identity': {'fields': ['ssid'], 'filters': {}, 'source': 'declared'},
+    'identity': {'fields': ['ssid'], 'filters': {}, 'namespaces': [], 'source': 'declared'},
     'immutable': [],
+    'legacy': {'wireless_lan_group': {'field': 'group', 'kind': 'alias'}},
     'managed_in': None,
     'since': '4.6.0',
     'type_name': 'wireless_lan',
@@ -447,7 +473,12 @@ DATA_OPTIONS = {
     'comments': {'required': False, 'type': 'str'},
     'custom_fields': {'required': False, 'type': 'raw'},
     'description': {'required': False, 'type': 'str'},
-    'group': {'required': False, 'type': 'raw'},
+    'group': {
+        'aliases': ['wireless_lan_group'],
+        'deprecated_aliases': [{'collection_name': 'netbox.netbox', 'name': 'wireless_lan_group', 'version': '5.0.0'}],
+        'required': False,
+        'type': 'raw',
+    },
     'owner': {'required': False, 'type': 'raw'},
     'scope': {'required': False, 'type': 'raw'},
     'scope_id': {'required': False, 'type': 'int'},

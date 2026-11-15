@@ -7,16 +7,16 @@ Manage [NetBox](https://netboxlabs.com/products/netbox/) from Ansible: one modul
 NetBox is the source of truth for networks and infrastructure. This collection lets playbooks read from it and write to it:
 
 - **Modules** (`netbox.netbox.netbox_*`): declare the state of a site, device, interface, prefix, IP address, virtual machine, and 125 other object types. Each module finds the object by its natural identity (a site by slug, an IP address by address and VRF, an interface by device and name), creates or updates it, and reports a diff. References are made by name, slug or filters rather than IDs; choices by value or label; an IP address or prefix can be allocated from a parent instead of chosen.
-- **Inventory plugin** (`netbox.netbox.nb_inventory`): devices and virtual machines as hosts, grouped by any field, including fields of related objects (`site.region`, `device_type.manufacturer`) and following NetBox's hierarchies (regions, site groups, locations, device roles). Pages are fetched concurrently.
+- **Inventory plugin** (`netbox.netbox.nb_inventory`): devices and virtual machines as hosts, with the host variables and groups the plugin has always produced, plus grouping by fields of related objects (`site.region`, `device_type.manufacturer`) and NetBox's hierarchies (regions, site groups, locations, device roles). Pages are fetched concurrently.
 - **Lookup plugin** (`netbox.netbox.nb_lookup`): the objects of any type, with filters checked against NetBox's data model so a misspelt filter is an error rather than a query that returns everything.
 
-The modules are generated from NetBox's own data model, so they match the fields, choices, filters and constraints of the NetBox versions they are built for (currently 4.6 and 4.7), and tell you when a field does not exist on the version you are connected to.
+The modules are generated from NetBox's own data model, so they match the fields, choices, filters and constraints of the NetBox versions they are built for (currently 4.6 and 4.7), and tell you when a field does not exist on the version you are connected to. A new NetBox release is covered by a collection release days after it ships; [docs/netbox-versions.md](https://github.com/netbox-community/ansible_modules/blob/main/docs/netbox-versions.md) lists what each NetBox release changed in the API.
 
-Version 4.0.0 of the collection is a rewrite. Playbooks written for 3.x keep working in most cases; see [the migration guide](https://github.com/netbox-community/ansible_modules/blob/main/docs/migrating-from-3.x.md) for what changed.
+Version 4.0.0 of the collection is a rewrite. Playbooks and inventories written for 3.x run unchanged: every name 3.x accepted still works, with a deprecation warning saying what to write instead, and the 3.x collection's own test suite runs against this one to prove it ([docs/compatibility-with-3.x.md](https://github.com/netbox-community/ansible_modules/blob/main/docs/compatibility-with-3.x.md)). See [the migration guide](https://github.com/netbox-community/ansible_modules/blob/main/docs/migrating-from-3.x.md) for what changed in behaviour.
 
 ## Requirements
 
-- NetBox 4.6 or later. Earlier versions are not tested; the collection warns when it connects to one.
+- NetBox 4.6 or later. For NetBox 4.0 to 4.5, pin `netbox.netbox:<4.0.0` (the 3.x collection) until the NetBox upgrade; a 4.x module warns and names it when connected to an older NetBox.
 - Python 3.9 or later on the Ansible control node.
 - No Python packages beyond `ansible-core`. The collection talks to NetBox through Ansible's own HTTP client, so no `pynetbox` or `requests` is needed in the execution environment.
 
@@ -117,15 +117,15 @@ token: "{{ lookup('ansible.builtin.env', 'NETBOX_TOKEN') }}"
 query_filters:
   - status: active
 group_by:
-  - site
-  - site.region
-  - role
+  - sites
+  - region
+  - device_roles
   - tags
+  - device_type.manufacturer   # a path through a reference
 parent_groups:
-  - site.region
-  - role          # devices in child roles roll up into their parents' groups
+  - device_roles               # devices in child roles roll up into their parents' groups
 compose:
-  ansible_network_os: platform
+  ansible_network_os: platform.slug
 ```
 
 ```bash
@@ -171,6 +171,7 @@ The collection is tested against NetBox 4.6.0 and 4.7.5 on every change, with an
 - Unit tests run every module and both plugins against an in-memory NetBox that answers as the real API does.
 - Integration tests create, re-run (expecting no change), update, and delete an object of every module against a real NetBox started with `testing/netbox.sh`. Each test is recorded from NetBox's own fixture factory, so it covers every object a model depends on.
 - `ansible-test sanity` and `ansible-lint --profile production` run as Red Hat's certification process runs them.
+- The previous collection's (3.x) own integration suite, its module tasks and inventory configurations, runs against this collection weekly (`testing/compat3x`); the report is [docs/compatibility-with-3.x.md](https://github.com/netbox-community/ansible_modules/blob/main/docs/compatibility-with-3.x.md).
 
 Known limitations:
 
@@ -193,7 +194,7 @@ NetBox Labs supports the current release of the collection against the NetBox ve
 
 ## Release notes and roadmap
 
-The changelog is in [CHANGELOG.rst](https://github.com/netbox-community/ansible_modules/blob/main/CHANGELOG.rst). Releases follow [semantic versioning](https://semver.org/); a new NetBox minor version is supported in a minor release of the collection, and modules are only removed in a major release, after a deprecation period.
+The changelog is in [CHANGELOG.rst](https://github.com/netbox-community/ansible_modules/blob/main/CHANGELOG.rst). Releases follow [semantic versioning](https://semver.org/); a new NetBox release, patch or minor, is covered by a minor release of the collection ([how a release is onboarded](https://github.com/netbox-community/ansible_modules/blob/main/docs/onboarding-a-netbox-release.md)), and modules, fields and the 3.x names are only removed in a major release, after a deprecation period.
 
 The [Red Hat Ansible Automation Platform Life Cycle](https://access.redhat.com/support/policy/updates/ansible-automation-platform) page describes the support timeline for the platform the collection runs on.
 

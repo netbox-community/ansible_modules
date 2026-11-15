@@ -65,6 +65,18 @@ options:
     type: list
     elements: str
     required: false
+  return_format:
+    description:
+      - The shape of RV(group) in the result.
+      - 'V(flat) is what netbox.netbox 3.x returned: a related object as its ID, a choice as its value,
+        tags as a list of IDs.'
+      - 'V(nested) is what the NetBox API returns: related objects with C(id), C(name), C(slug) and C(display),
+        choices with C(value) and C(label).'
+    type: str
+    choices:
+      - flat
+      - nested
+    default: flat
 notes:
   - 'Run with C(connection: local) on C(localhost); the module talks to the NetBox API, not to a managed
     host.'
@@ -92,13 +104,21 @@ EXAMPLES = r"""
 """
 RETURN = r"""
 group:
-  description: The group as NetBox returns it, after the change.
-  returned: when the object exists after the task, and when it was deleted
+  description:
+    - 'The group after the change, as O(return_format) says: by default with related objects as IDs and
+      choices as values, as netbox.netbox 3.x returned it.'
+    - V(null) when the object was already absent.
+  returned: always
   type: dict
 msg:
   description: What was done.
   returned: always
   type: str
+user_group:
+  description:
+    - The same as RV(group), under the key netbox.netbox 3.x used. Removed in 5.0.0.
+  returned: always
+  type: dict
 """
 from ansible.module_utils.basic import AnsibleModule, _load_params
 from ansible_collections.netbox.netbox.plugins.module_utils.netbox_runtime import (
@@ -119,6 +139,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 200},
         },
         'name': {
             'api': 'name',
@@ -128,6 +149,7 @@ MODEL = {
             'read_only': False,
             'required': True,
             'since': '4.6.0',
+            'validators': {'max_length': 150},
         },
         'permissions': {
             'api': 'permissions',
@@ -159,9 +181,10 @@ MODEL = {
         'q',
         'user_id',
     ],
-    'identity': {'fields': ['name'], 'filters': {}, 'source': 'natural_key'},
+    'identity': {'fields': ['name'], 'filters': {}, 'namespaces': [], 'source': 'natural_key'},
     'immutable': [],
     'managed_in': None,
+    'result_alias': 'user_group',
     'since': '4.6.0',
     'type_name': 'group',
     'until': None,

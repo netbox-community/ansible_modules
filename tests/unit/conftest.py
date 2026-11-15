@@ -13,6 +13,7 @@ import json
 import pytest
 
 from ansible.module_utils import basic
+from ansible.module_utils.common import warnings as module_warnings
 from ansible.module_utils.common.text.converters import to_bytes
 from ansible.plugins.loader import init_plugin_loader
 
@@ -53,16 +54,21 @@ def run_module(monkeypatch, netbox):
 
     def exit_json(self, **kwargs):
         kwargs.setdefault("changed", False)
+        self._return_formatted(kwargs)  # adds the warnings and deprecations the module raised, as Ansible does
         raise ModuleExit(kwargs)
 
     def fail_json(self, **kwargs):
         kwargs["failed"] = True
+        self._return_formatted(kwargs)
         raise ModuleFailed(kwargs)
 
     monkeypatch.setattr(basic.AnsibleModule, "exit_json", exit_json)
     monkeypatch.setattr(basic.AnsibleModule, "fail_json", fail_json)
 
     def run(name, check_mode=False, diff=False, **args):
+        # Module warnings and deprecations are process-global in ansible-core; each run starts clean.
+        del module_warnings._global_warnings[:]
+        del module_warnings._global_deprecations[:]
         args.setdefault("netbox_url", netbox.base_url + netbox.prefix)
         args.setdefault("netbox_token", "secret")
         params = {"ANSIBLE_MODULE_ARGS": dict(args, _ansible_check_mode=check_mode, _ansible_diff=diff)}

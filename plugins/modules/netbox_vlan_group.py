@@ -108,6 +108,22 @@ options:
         type: list
         elements: list
         required: false
+      max_vid:
+        description:
+          - 'Deprecated: the netbox.netbox 3.x end of the one range in C(vid_ranges). Removed in 5.0.0.'
+        type: raw
+        required: false
+      min_vid:
+        description:
+          - 'Deprecated: the netbox.netbox 3.x start of the one range in C(vid_ranges). Removed in 5.0.0.'
+        type: raw
+        required: false
+      site:
+        description:
+          - 'Deprecated: the netbox.netbox 3.x form of C(scope); write C(scope: {type: dcim.site, name:
+            ...}). Removed in 5.0.0.'
+        type: raw
+        required: false
   state:
     description:
       - Whether the object should exist.
@@ -123,6 +139,18 @@ options:
     type: list
     elements: str
     required: false
+  return_format:
+    description:
+      - The shape of RV(vlan_group) in the result.
+      - 'V(flat) is what netbox.netbox 3.x returned: a related object as its ID, a choice as its value,
+        tags as a list of IDs.'
+      - 'V(nested) is what the NetBox API returns: related objects with C(id), C(name), C(slug) and C(display),
+        choices with C(value) and C(label).'
+    type: str
+    choices:
+      - flat
+      - nested
+    default: flat
 notes:
   - 'Run with C(connection: local) on C(localhost); the module talks to the NetBox API, not to a managed
     host.'
@@ -173,8 +201,11 @@ EXAMPLES = r"""
 """
 RETURN = r"""
 vlan_group:
-  description: The vlan group as NetBox returns it, after the change.
-  returned: when the object exists after the task, and when it was deleted
+  description:
+    - 'The vlan group after the change, as O(return_format) says: by default with related objects as IDs
+      and choices as values, as netbox.netbox 3.x returned it.'
+    - V(null) when the object was already absent.
+  returned: always
   type: dict
 msg:
   description: What was done.
@@ -227,6 +258,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 200},
         },
         'last_updated': {
             'api': 'last_updated',
@@ -245,6 +277,7 @@ MODEL = {
             'read_only': False,
             'required': True,
             'since': '4.6.0',
+            'validators': {'max_length': 100},
         },
         'owner': {
             'api': 'owner',
@@ -282,6 +315,7 @@ MODEL = {
             'required': False,
             'set_with': 'scope_type',
             'since': '4.6.0',
+            'validators': {'max_value': 9223372036854775807, 'min_value': 0},
         },
         'scope_type': {
             'api': 'scope_type',
@@ -302,6 +336,7 @@ MODEL = {
             'required': True,
             'since': '4.6.0',
             'slug_source': 'name',
+            'validators': {'max_length': 100, 'patterns': ['^[-a-zA-Z0-9_]+$']},
         },
         'tags': {
             'api': 'tags',
@@ -328,6 +363,7 @@ MODEL = {
             'read_only': True,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_value': 9223372036854775807, 'min_value': 0},
         },
         'utilization': {
             'api': 'utilization',
@@ -391,8 +427,13 @@ MODEL = {
         'total_vlan_ids',
         'updated_by_request',
     ],
-    'identity': {'fields': ['scope_id', 'name', 'scope_type'], 'filters': {}, 'source': 'natural_key'},
+    'identity': {'fields': ['scope_id', 'name', 'scope_type'], 'filters': {}, 'namespaces': [], 'source': 'natural_key'},
     'immutable': [],
+    'legacy': {
+        'max_vid': {'default': 4094, 'end': 'end', 'field': 'vid_ranges', 'kind': 'range'},
+        'min_vid': {'default': 1, 'end': 'start', 'field': 'vid_ranges', 'kind': 'range'},
+        'site': {'field': 'scope', 'kind': 'polymorphic', 'type': 'dcim.site', 'type_from': None},
+    },
     'managed_in': None,
     'since': '4.6.0',
     'type_name': 'vlan_group',
@@ -404,11 +445,14 @@ DATA_OPTIONS = {
     'comments': {'required': False, 'type': 'str'},
     'custom_fields': {'required': False, 'type': 'raw'},
     'description': {'required': False, 'type': 'str'},
+    'max_vid': {'required': False, 'type': 'raw'},
+    'min_vid': {'required': False, 'type': 'raw'},
     'name': {'required': False, 'type': 'str'},
     'owner': {'required': False, 'type': 'raw'},
     'scope': {'required': False, 'type': 'raw'},
     'scope_id': {'required': False, 'type': 'int'},
     'scope_type': {'required': False, 'type': 'str'},
+    'site': {'required': False, 'type': 'raw'},
     'slug': {'required': False, 'type': 'str'},
     'tags': {'elements': 'raw', 'required': False, 'type': 'list'},
     'tenant': {'required': False, 'type': 'raw'},

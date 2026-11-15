@@ -187,8 +187,11 @@ options:
         description:
           - The function this device serves. A C(netbox_device_role), by name, slug or ID, or a dict of
             filters.
+          - The netbox.netbox 3.x name C(device_role) still works, until 5.0.0.
         type: raw
         required: false
+        aliases:
+          - device_role
       serial:
         description:
           - Chassis serial number, assigned by the manufacturer.
@@ -256,6 +259,18 @@ options:
     type: list
     elements: str
     required: false
+  return_format:
+    description:
+      - The shape of RV(device) in the result.
+      - 'V(flat) is what netbox.netbox 3.x returned: a related object as its ID, a choice as its value,
+        tags as a list of IDs.'
+      - 'V(nested) is what the NetBox API returns: related objects with C(id), C(name), C(slug) and C(display),
+        choices with C(value) and C(label).'
+    type: str
+    choices:
+      - flat
+      - nested
+    default: flat
 notes:
   - 'Run with C(connection: local) on C(localhost); the module talks to the NetBox API, not to a managed
     host.'
@@ -322,8 +337,11 @@ EXAMPLES = r"""
 """
 RETURN = r"""
 device:
-  description: The device as NetBox returns it, after the change.
-  returned: when the object exists after the task, and when it was deleted
+  description:
+    - 'The device after the change, as O(return_format) says: by default with related objects as IDs and
+      choices as values, as netbox.netbox 3.x returned it.'
+    - V(null) when the object was already absent.
+  returned: always
   type: dict
 msg:
   description: What was done.
@@ -377,6 +395,7 @@ MODEL = {
             'required': False,
             'server_filled': True,
             'since': '4.6.0',
+            'validators': {'max_length': 50},
         },
         'asset_tag': {
             'api': 'asset_tag',
@@ -386,6 +405,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 50},
         },
         'cluster': {
             'api': 'cluster',
@@ -430,6 +450,7 @@ MODEL = {
             'read_only': True,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_value': 9223372036854775807, 'min_value': -9223372036854775808},
         },
         'console_server_port_count': {
             'api': 'console_server_port_count',
@@ -438,6 +459,7 @@ MODEL = {
             'read_only': True,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_value': 9223372036854775807, 'min_value': -9223372036854775808},
         },
         'cooling_intake_count': {
             'api': 'cooling_intake_count',
@@ -446,6 +468,7 @@ MODEL = {
             'read_only': True,
             'required': False,
             'since': '4.7.0',
+            'validators': {'max_value': 9223372036854775807, 'min_value': -9223372036854775808},
         },
         'cooling_method': {
             'api': 'cooling_method',
@@ -461,6 +484,7 @@ MODEL = {
             'required': False,
             'server_filled': True,
             'since': '4.7.0',
+            'validators': {'max_length': 50},
         },
         'cooling_outflow_count': {
             'api': 'cooling_outflow_count',
@@ -469,6 +493,7 @@ MODEL = {
             'read_only': True,
             'required': False,
             'since': '4.7.0',
+            'validators': {'max_value': 9223372036854775807, 'min_value': -9223372036854775808},
         },
         'created': {
             'api': 'created',
@@ -496,6 +521,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 200},
         },
         'device_bay_count': {
             'api': 'device_bay_count',
@@ -504,6 +530,7 @@ MODEL = {
             'read_only': True,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_value': 9223372036854775807, 'min_value': -9223372036854775808},
         },
         'device_type': {
             'api': 'device_type',
@@ -527,6 +554,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 50},
         },
         'front_port_count': {
             'api': 'front_port_count',
@@ -535,6 +563,7 @@ MODEL = {
             'read_only': True,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_value': 9223372036854775807, 'min_value': -9223372036854775808},
         },
         'interface_count': {
             'api': 'interface_count',
@@ -543,6 +572,7 @@ MODEL = {
             'read_only': True,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_value': 9223372036854775807, 'min_value': -9223372036854775808},
         },
         'inventory_item_count': {
             'api': 'inventory_item_count',
@@ -551,6 +581,7 @@ MODEL = {
             'read_only': True,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_value': 9223372036854775807, 'min_value': -9223372036854775808},
         },
         'last_updated': {
             'api': 'last_updated',
@@ -568,6 +599,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_value': 90, 'min_value': -90},
         },
         'local_context_data': {
             'api': 'local_context_data',
@@ -594,6 +626,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_value': 180, 'min_value': -180},
         },
         'module_bay_count': {
             'api': 'module_bay_count',
@@ -602,6 +635,7 @@ MODEL = {
             'read_only': True,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_value': 9223372036854775807, 'min_value': -9223372036854775808},
         },
         'name': {
             'api': 'name',
@@ -611,6 +645,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 64},
         },
         'oob_ip': {
             'api': 'oob_ip',
@@ -657,6 +692,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_value': 100.5, 'min_value': 1},
         },
         'power_outlet_count': {
             'api': 'power_outlet_count',
@@ -665,6 +701,7 @@ MODEL = {
             'read_only': True,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_value': 9223372036854775807, 'min_value': -9223372036854775808},
         },
         'power_port_count': {
             'api': 'power_port_count',
@@ -673,6 +710,7 @@ MODEL = {
             'read_only': True,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_value': 9223372036854775807, 'min_value': -9223372036854775808},
         },
         'primary_ip': {
             'api': 'primary_ip',
@@ -718,6 +756,7 @@ MODEL = {
             'read_only': True,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_value': 9223372036854775807, 'min_value': -9223372036854775808},
         },
         'role': {
             'api': 'role',
@@ -736,6 +775,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 50},
         },
         'site': {
             'api': 'site',
@@ -768,6 +808,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 50},
         },
         'tags': {
             'api': 'tags',
@@ -795,6 +836,7 @@ MODEL = {
             'required': False,
             'server_filled': True,
             'since': '4.6.0',
+            'validators': {'max_value': 2147483647, 'min_value': 0},
         },
         'vc_priority': {
             'api': 'vc_priority',
@@ -803,6 +845,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_value': 255, 'min_value': 0},
         },
         'virtual_chassis': {
             'api': 'virtual_chassis',
@@ -907,8 +950,10 @@ MODEL = {
         'virtual_chassis_id',
         'virtual_chassis_member',
     ],
-    'identity': {'fields': ['name', 'site', 'tenant'], 'filters': {}, 'source': 'natural_key'},
+    'identity': {'fields': ['name', 'site', 'tenant'], 'filters': {}, 'namespaces': [], 'source': 'natural_key'},
     'immutable': [],
+    'legacy': {'device_role': {'field': 'role', 'kind': 'alias'}},
+    'legacy_empty_name': 'uuid',
     'managed_in': None,
     'since': '4.6.0',
     'type_name': 'device',
@@ -939,7 +984,12 @@ DATA_OPTIONS = {
     'primary_ip4': {'required': False, 'type': 'raw'},
     'primary_ip6': {'required': False, 'type': 'raw'},
     'rack': {'required': False, 'type': 'raw'},
-    'role': {'required': False, 'type': 'raw'},
+    'role': {
+        'aliases': ['device_role'],
+        'deprecated_aliases': [{'collection_name': 'netbox.netbox', 'name': 'device_role', 'version': '5.0.0'}],
+        'required': False,
+        'type': 'raw',
+    },
     'serial': {'required': False, 'type': 'str'},
     'site': {'required': False, 'type': 'raw'},
     'status': {'required': False, 'type': 'raw'},

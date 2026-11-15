@@ -99,9 +99,12 @@ options:
       object_types:
         description:
           - The object(s) to which this field applies.
+          - The netbox.netbox 3.x name C(content_types) still works, until 5.0.0.
         type: list
         elements: str
         required: false
+        aliases:
+          - content_types
       owner:
         description:
           - The owner responsible for the object.
@@ -119,8 +122,11 @@ options:
         description:
           - The type of NetBox object this field maps to (for object fields).
           - Set to V(null) to clear it.
+          - The netbox.netbox 3.x name C(object_type) still works, until 5.0.0.
         type: str
         required: false
+        aliases:
+          - object_type
       required:
         description:
           - This field is required when creating new objects or editing an existing object.
@@ -194,6 +200,12 @@ options:
           - Defaults to V(100) for a new object.
         type: int
         required: false
+      ui_visibility:
+        description:
+          - 'Deprecated: a netbox.netbox 3.x choice that NetBox split into C(ui_editable) and C(ui_visible).
+            Removed in 5.0.0.'
+        type: raw
+        required: false
   state:
     description:
       - Whether the object should exist.
@@ -209,6 +221,18 @@ options:
     type: list
     elements: str
     required: false
+  return_format:
+    description:
+      - The shape of RV(custom_field) in the result.
+      - 'V(flat) is what netbox.netbox 3.x returned: a related object as its ID, a choice as its value,
+        tags as a list of IDs.'
+      - 'V(nested) is what the NetBox API returns: related objects with C(id), C(name), C(slug) and C(display),
+        choices with C(value) and C(label).'
+    type: str
+    choices:
+      - flat
+      - nested
+    default: flat
 notes:
   - 'Run with C(connection: local) on C(localhost); the module talks to the NetBox API, not to a managed
     host.'
@@ -238,8 +262,11 @@ EXAMPLES = r"""
 """
 RETURN = r"""
 custom_field:
-  description: The custom field as NetBox returns it, after the change.
-  returned: when the object exists after the task, and when it was deleted
+  description:
+    - 'The custom field after the change, as O(return_format) says: by default with related objects as
+      IDs and choices as values, as netbox.netbox 3.x returned it.'
+    - V(null) when the object was already absent.
+  returned: always
   type: dict
 msg:
   description: What was done.
@@ -309,6 +336,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 200},
         },
         'filter_logic': {
             'api': 'filter_logic',
@@ -323,6 +351,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 50},
         },
         'group_name': {
             'api': 'group_name',
@@ -332,6 +361,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 50},
         },
         'is_cloneable': {
             'api': 'is_cloneable',
@@ -349,6 +379,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 50},
         },
         'last_updated': {
             'api': 'last_updated',
@@ -367,6 +398,7 @@ MODEL = {
             'read_only': False,
             'required': True,
             'since': '4.6.0',
+            'validators': {'forbidden_patterns': ['(?i)__'], 'max_length': 50, 'patterns': ['(?i)^[a-z0-9_]+$']},
         },
         'nulls_first': {
             'api': 'nulls_first',
@@ -426,6 +458,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_value': 32767, 'min_value': 0},
         },
         'status': {
             'api': 'status',
@@ -440,6 +473,7 @@ MODEL = {
             'read_only': True,
             'required': False,
             'since': '4.7.0',
+            'validators': {'max_length': 50},
         },
         'type': {
             'api': 'type',
@@ -482,6 +516,7 @@ MODEL = {
             'read_only': False,
             'required': True,
             'since': '4.6.0',
+            'validators': {'max_length': 50},
         },
         'ui_editable': {
             'api': 'ui_editable',
@@ -496,6 +531,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 50},
         },
         'ui_visible': {
             'api': 'ui_visible',
@@ -510,6 +546,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 50},
         },
         'unique': {
             'api': 'unique',
@@ -543,6 +580,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 500, 'server_only': ['validate_regex']},
         },
         'validation_schema': {
             'api': 'validation_schema',
@@ -551,6 +589,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'server_only': ['validate_schema']},
         },
         'weight': {
             'api': 'weight',
@@ -559,6 +598,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_value': 32767, 'min_value': 0},
         },
     },
     'filters': [
@@ -598,8 +638,21 @@ MODEL = {
         'validation_regex',
         'weight',
     ],
-    'identity': {'fields': ['name'], 'filters': {}, 'source': 'natural_key'},
+    'identity': {'fields': ['name'], 'filters': {}, 'namespaces': [], 'source': 'natural_key'},
     'immutable': [],
+    'legacy': {
+        'content_types': {'field': 'object_types', 'kind': 'alias'},
+        'object_type': {'field': 'related_object_type', 'kind': 'alias'},
+        'ui_visibility': {
+            'kind': 'values',
+            'values': {
+                'hidden': {'ui_editable': 'hidden', 'ui_visible': 'hidden'},
+                'hidden-ifunset': {'ui_editable': 'yes', 'ui_visible': 'if-set'},
+                'read-only': {'ui_editable': 'no', 'ui_visible': 'always'},
+                'read-write': {'ui_editable': 'yes', 'ui_visible': 'always'},
+            },
+        },
+    },
     'managed_in': None,
     'since': '4.6.0',
     'type_name': 'custom_field',
@@ -618,14 +671,26 @@ DATA_OPTIONS = {
     'label': {'required': False, 'type': 'str'},
     'name': {'required': False, 'type': 'str'},
     'nulls_first': {'required': False, 'type': 'bool'},
-    'object_types': {'elements': 'str', 'required': False, 'type': 'list'},
+    'object_types': {
+        'aliases': ['content_types'],
+        'deprecated_aliases': [{'collection_name': 'netbox.netbox', 'name': 'content_types', 'version': '5.0.0'}],
+        'elements': 'str',
+        'required': False,
+        'type': 'list',
+    },
     'owner': {'required': False, 'type': 'raw'},
     'related_object_filter': {'required': False, 'type': 'raw'},
-    'related_object_type': {'required': False, 'type': 'str'},
+    'related_object_type': {
+        'aliases': ['object_type'],
+        'deprecated_aliases': [{'collection_name': 'netbox.netbox', 'name': 'object_type', 'version': '5.0.0'}],
+        'required': False,
+        'type': 'str',
+    },
     'required': {'required': False, 'type': 'bool'},
     'search_weight': {'required': False, 'type': 'int'},
     'type': {'required': False, 'type': 'raw'},
     'ui_editable': {'required': False, 'type': 'raw'},
+    'ui_visibility': {'required': False, 'type': 'raw'},
     'ui_visible': {'required': False, 'type': 'raw'},
     'unique': {'required': False, 'type': 'bool'},
     'validation_maximum': {'required': False, 'type': 'float'},

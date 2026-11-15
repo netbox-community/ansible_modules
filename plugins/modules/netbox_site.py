@@ -66,8 +66,11 @@ options:
         description:
           - The C(netbox_site_group), by name, slug or ID, or a dict of filters that identifies it.
           - Set to V(null) to clear it.
+          - The netbox.netbox 3.x name C(site_group) still works, until 5.0.0.
         type: raw
         required: false
+        aliases:
+          - site_group
       latitude:
         description:
           - GPS coordinate in decimal format (xx.yyyyyy).
@@ -142,6 +145,26 @@ options:
           - Set to V(null) to clear it.
         type: raw
         required: false
+      asn:
+        description:
+          - 'Deprecated and ignored: NetBox 3.0 moved a site''s ASNs to netbox_asn. Removed in 5.0.0.'
+        type: raw
+        required: false
+      contact_email:
+        description:
+          - 'Deprecated and ignored: NetBox 3.0 moved site contacts to netbox_contact. Removed in 5.0.0.'
+        type: raw
+        required: false
+      contact_name:
+        description:
+          - 'Deprecated and ignored: NetBox 3.0 moved site contacts to netbox_contact. Removed in 5.0.0.'
+        type: raw
+        required: false
+      contact_phone:
+        description:
+          - 'Deprecated and ignored: NetBox 3.0 moved site contacts to netbox_contact. Removed in 5.0.0.'
+        type: raw
+        required: false
   state:
     description:
       - Whether the object should exist.
@@ -157,6 +180,18 @@ options:
     type: list
     elements: str
     required: false
+  return_format:
+    description:
+      - The shape of RV(site) in the result.
+      - 'V(flat) is what netbox.netbox 3.x returned: a related object as its ID, a choice as its value,
+        tags as a list of IDs.'
+      - 'V(nested) is what the NetBox API returns: related objects with C(id), C(name), C(slug) and C(display),
+        choices with C(value) and C(label).'
+    type: str
+    choices:
+      - flat
+      - nested
+    default: flat
 notes:
   - 'Run with C(connection: local) on C(localhost); the module talks to the NetBox API, not to a managed
     host.'
@@ -185,8 +220,11 @@ EXAMPLES = r"""
 """
 RETURN = r"""
 site:
-  description: The site as NetBox returns it, after the change.
-  returned: when the object exists after the task, and when it was deleted
+  description:
+    - 'The site after the change, as O(return_format) says: by default with related objects as IDs and
+      choices as values, as netbox.netbox 3.x returned it.'
+    - V(null) when the object was already absent.
+  returned: always
   type: dict
 msg:
   description: What was done.
@@ -257,6 +295,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 200},
         },
         'device_count': {
             'api': 'device_count',
@@ -275,6 +314,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 50},
         },
         'group': {
             'api': 'group',
@@ -301,6 +341,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_value': 90, 'min_value': -90},
         },
         'longitude': {
             'api': 'longitude',
@@ -309,6 +350,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_value': 180, 'min_value': -180},
         },
         'name': {
             'api': 'name',
@@ -318,6 +360,7 @@ MODEL = {
             'read_only': False,
             'required': True,
             'since': '4.6.0',
+            'validators': {'max_length': 100},
         },
         'owner': {
             'api': 'owner',
@@ -336,6 +379,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 200},
         },
         'prefix_count': {
             'api': 'prefix_count',
@@ -372,6 +416,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 200},
         },
         'slug': {
             'api': 'slug',
@@ -382,6 +427,7 @@ MODEL = {
             'required': True,
             'since': '4.6.0',
             'slug_source': 'name',
+            'validators': {'max_length': 100, 'patterns': ['^[-a-zA-Z0-9_]+$']},
         },
         'status': {
             'api': 'status',
@@ -402,6 +448,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 50},
         },
         'tags': {
             'api': 'tags',
@@ -1632,6 +1679,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 63},
         },
         'virtualmachine_count': {
             'api': 'virtualmachine_count',
@@ -1688,8 +1736,15 @@ MODEL = {
         'time_zone',
         'updated_by_request',
     ],
-    'identity': {'fields': ['name'], 'filters': {}, 'source': 'natural_key'},
+    'identity': {'fields': ['name'], 'filters': {}, 'namespaces': [], 'source': 'natural_key'},
     'immutable': [],
+    'legacy': {
+        'asn': {'kind': 'dropped', 'reason': "NetBox 3.0 moved a site's ASNs to netbox_asn."},
+        'contact_email': {'kind': 'dropped', 'reason': 'NetBox 3.0 moved site contacts to netbox_contact.'},
+        'contact_name': {'kind': 'dropped', 'reason': 'NetBox 3.0 moved site contacts to netbox_contact.'},
+        'contact_phone': {'kind': 'dropped', 'reason': 'NetBox 3.0 moved site contacts to netbox_contact.'},
+        'site_group': {'field': 'group', 'kind': 'alias'},
+    },
     'managed_in': None,
     'since': '4.6.0',
     'type_name': 'site',
@@ -1698,12 +1753,21 @@ MODEL = {
 }
 
 DATA_OPTIONS = {
+    'asn': {'required': False, 'type': 'raw'},
     'asns': {'elements': 'raw', 'required': False, 'type': 'list'},
     'comments': {'required': False, 'type': 'str'},
+    'contact_email': {'required': False, 'type': 'raw'},
+    'contact_name': {'required': False, 'type': 'raw'},
+    'contact_phone': {'required': False, 'type': 'raw'},
     'custom_fields': {'required': False, 'type': 'raw'},
     'description': {'required': False, 'type': 'str'},
     'facility': {'required': False, 'type': 'str'},
-    'group': {'required': False, 'type': 'raw'},
+    'group': {
+        'aliases': ['site_group'],
+        'deprecated_aliases': [{'collection_name': 'netbox.netbox', 'name': 'site_group', 'version': '5.0.0'}],
+        'required': False,
+        'type': 'raw',
+    },
     'latitude': {'required': False, 'type': 'float'},
     'longitude': {'required': False, 'type': 'float'},
     'name': {'required': False, 'type': 'str'},

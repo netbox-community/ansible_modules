@@ -20,6 +20,7 @@ __metaclass__ = type
 import hashlib
 import os
 import re
+import uuid
 
 from ansible.module_utils.basic import env_fallback
 from ansible.module_utils.common.text.converters import to_text, to_native
@@ -31,6 +32,8 @@ from ansible_collections.netbox.netbox.plugins.module_utils.netbox_client import
     version_string,
 )
 from ansible_collections.netbox.netbox.plugins.module_utils.netbox_values import (
+    fit_case,
+    flatten_object,
     canonical,
     current_wire,
     display_value,
@@ -53,7 +56,7 @@ def connection_argument_spec():
         key=dict(type="path", required=False, no_log=False),
         ca_path=dict(type="path", required=False),
         headers=dict(type="dict", required=False),
-        timeout=dict(type="int", default=60),
+        timeout=dict(type="int", default=60, fallback=(env_fallback, ["NETBOX_TIMEOUT"])),
     )
 
 
@@ -62,6 +65,7 @@ def module_argument_spec(states=("present", "absent")):
     spec.update(
         state=dict(type="str", default="present", choices=list(states)),
         query_params=dict(type="list", elements="str", required=False),
+        return_format=dict(type="str", default="flat", choices=["flat", "nested"]),
     )
     return spec
 
@@ -69,6 +73,16 @@ def module_argument_spec(states=("present", "absent")):
 class TaskError(Exception):
     """A task the module cannot carry out; the message is for the playbook author."""
 
+
+COLLECTION = "netbox.netbox"
+# The release the names and shapes netbox.netbox 3.x accepted are removed in.
+LEGACY_REMOVED_IN = "5.0.0"
+
+# Identity fields that name an object to a person, preferred in messages.
+NAME_LIKE = frozenset({
+    "name", "slug", "address", "prefix", "cid", "model", "ssid", "username", "vid", "group_id", "asn", "rd",
+    "label", "start_address", "key", "email", "title",
+})
 
 # Query parameters every list endpoint takes that are not filters.
 NOT_FILTERS = frozenset({"limit", "offset", "ordering", "brief", "fields", "omit", "format"})
@@ -88,9 +102,14 @@ class Resolver(object):
         self.content_types = registry["content_types"]
         self.version = version
         self.cache = {}
+        self.deprecations = []  # 3.x names met in dicts of filters, for the module to report
 
     def model_for_content_type(self, content_type):
+        """The model a content type names; a bare type name (site, virtual_machine) is taken too."""
         model = self.content_types.get(content_type)
+        if not model and isinstance(content_type, str) and "." not in content_type:
+            wanted = content_type.lower().replace("-", "_")
+            model = next((n for n, m in self.models.items() if m["type_name"] == wanted), None)
         if not model:
             raise TaskError("%r is not a content type this NetBox has an endpoint for" % content_type)
         return model
@@ -125,6 +144,9 @@ class Resolver(object):
                 continue
             tried.append(field)
             found = self._candidates(model_name, {field: text})
+            if not found and field == "slug" and slugify(text) != text:
+                # "Test Manufacturer" names the object whose slug is test-manufacturer, as 3.x read it.
+                found = self._candidates(model_name, {field: slugify(text)})
             if found:
                 return self._disambiguate(model_name, found, what, value, scope)
         if not tried:
@@ -144,6 +166,10 @@ class Resolver(object):
                 model_name = self.model_for_content_type(stated)
                 if targets and model_name not in targets:
                     raise TaskError("%s: %s is not one of %s" % (what, stated, ", ".join(targets)))
+                if "object" in value and len(value) == 1:
+                    # The object itself, by name, slug or ID, rather than filters.
+                    found = self.resolve(model_name, value["object"], what=what)
+                    return self.models[model_name]["content_type"], found["id"]
             else:
                 fits = [t for t in (targets or []) if set(value) <= set(self.models[t]["kinds"])]
                 if len(fits) != 1:
@@ -165,10 +191,17 @@ class Resolver(object):
         """
         model = self.models[model_name]
         params, post = {}, {}
+        legacy = model.get("legacy_aliases") or {}
         for key, value in lookups.items():
             if key in NOT_FILTERS:
                 continue
             base = key.split("__")[0]
+            if base in legacy and base not in model["kinds"]:
+                # A 3.x name inside a dict of filters (vlan_group in a VLAN's filters).
+                self.deprecations.append(
+                    "%s.%s is the netbox.netbox 3.x name for %s; write %s." % (model["type_name"], base, legacy[base], legacy[base]))
+                key = legacy[base] + key[len(base):]
+                base = legacy[base]
             kind = model["kinds"].get(base)
             if value is None:
                 if base + "_id" in model["filters"]:
@@ -304,7 +337,10 @@ class NetBoxModuleRunner(object):
         # task's own text is the only way to tell "clear tenant" from
         # "tenant not mentioned".
         raw = (raw_params or {}).get("data") or {}
-        self.explicit_nulls = {k for k, v in raw.items() if v is None and k in model["fields"]}
+        aliases = {
+            old: entry["field"] for old, entry in (model.get("legacy") or {}).items() if entry["kind"] == "alias"
+        }
+        self.explicit_nulls = {aliases.get(k, k) for k, v in raw.items() if v is None and aliases.get(k, k) in model["fields"]}
         self.state = self.params.get("state", "present")
         self.check_mode = module.check_mode
         self.result = {"changed": False, "msg": "", "warnings": []}
@@ -337,11 +373,20 @@ class NetBoxModuleRunner(object):
         except NetBoxError as exc:
             self.module.fail_json(msg="cannot read NetBox's version: %s" % to_native(exc))
         supported = [parse_version(v) for v in self.registry["netbox_versions"]]
-        if version < supported[0] or version[:2] > supported[-1][:2]:
+        oldest, newest = self.registry["netbox_versions"][0], self.registry["netbox_versions"][-1]
+        if version < supported[0]:
             self.result["warnings"].append(
-                "NetBox %s is outside the versions this collection was generated for (%s to %s); "
-                "fields are checked against the nearest one."
-                % (version_string(version), self.registry["netbox_versions"][0], self.registry["netbox_versions"][-1])
+                "NetBox %s is older than the releases this collection was generated for (%s to %s); fields are "
+                "checked against %s, and what %s lacks will be refused by NetBox. For NetBox before %s, use "
+                "netbox.netbox 3.x (pin netbox.netbox:<4.0.0 in requirements.yml) until the NetBox upgrade."
+                % (version_string(version), oldest, newest, oldest, version_string(version), oldest)
+            )
+        elif version[:2] > supported[-1][:2]:
+            self.result["warnings"].append(
+                "NetBox %s is newer than the releases this collection was generated for (%s to %s); fields are "
+                "checked against %s. A collection release covering it follows the NetBox release by days; "
+                "see docs/netbox-versions.md for what each release changed."
+                % (version_string(version), oldest, newest, newest)
             )
         return version
 
@@ -373,6 +418,7 @@ class NetBoxModuleRunner(object):
     def run(self):
         try:
             self._check_model()
+            self._apply_legacy()
             self._prepare()
             if self.state == "absent":
                 self._absent()
@@ -382,9 +428,116 @@ class NetBoxModuleRunner(object):
                 self._present()
         except (TaskError, NetBoxError) as exc:
             self.fail(to_native(exc))
+        for text in sorted(set(self.resolver.deprecations)):
+            self._deprecate(text)
         if not self.result["warnings"]:
             del self.result["warnings"]
         self.module.exit_json(**self.result)
+
+    # -- the 3.x names and shapes ------------------------------------------
+
+    def _deprecate(self, text):
+        self.module.deprecate(text, version=LEGACY_REMOVED_IN, collection_name=COLLECTION)
+
+    def _apply_legacy(self):
+        """
+        Turn what netbox.netbox 3.x accepted under `data` into what this
+        collection takes, with a deprecation for each. Plain renames are
+        aliases in the argument spec and arrive here already renamed; this
+        handles the shapes that changed.
+        """
+        legacy = self.model.get("legacy") or {}
+        type_name = self.model["type_name"]
+        if self.model.get("legacy_empty_name") == "uuid" and self.data.get("name") == "":
+            self.data["name"] = str(uuid.uuid4())
+            self._deprecate(
+                "%s: an empty name is given a UUID, as 3.x did; name the object, or leave name out for an unnamed one."
+                % type_name)
+        for name, reason in (self.model.get("legacy_options") or {}).items():
+            if self.params.get(name) is not None:
+                self._deprecate("%s: %s is ignored: %s." % (type_name, name, reason))
+        # Ansible hands every option over, given or not; only the given ones matter.
+        values = {old: self.data.pop(old) for old in legacy if old in self.data}
+        given = [old for old, value in values.items() if value is not None]
+        # Keys another entry reads (the content type of a cable end) go with it.
+        consumed = {entry.get("type_from") for entry in legacy.values() if entry.get("type_from")}
+        for old in given:
+            if old in consumed:
+                continue
+            entry = legacy[old]
+            kind = entry["kind"]
+            value = values[old]
+            if kind == "dropped":
+                self.module.warn("%s.%s is ignored: %s" % (type_name, old, entry["reason"]))
+                self._deprecate("%s.%s no longer exists in NetBox and is ignored." % (type_name, old))
+            elif kind == "wrap":
+                self._legacy_set(old, entry["field"], value if isinstance(value, list) else [value])
+            elif kind == "polymorphic":
+                content_type = entry.get("type") or values.get(entry["type_from"], self.data.pop(entry["type_from"], None))
+                if content_type is None:
+                    raise TaskError("%s.%s needs %s to say what kind of object it names" % (type_name, old, entry["type_from"]))
+                self._legacy_set(old, entry["field"], self._legacy_reference(content_type, value))
+            elif kind == "terminations":
+                content_type = values.get(entry["type_from"])
+                if content_type is None:
+                    raise TaskError("%s.%s needs %s" % (type_name, old, entry["type_from"]))
+                self._legacy_set(old, entry["field"], [self._legacy_reference(content_type, value)])
+            elif kind == "member":
+                members = self.data.get(entry["field"]) or [{}]
+                members[0][entry["key"]] = value
+                self._legacy_set(old, entry["field"], members)
+            elif kind == "range":
+                ranges = self.data.get(entry["field"]) or [[None, None]]
+                ranges[0][0 if entry["end"] == "start" else 1] = value
+                self._legacy_set(old, entry["field"], ranges)
+            elif kind == "values":
+                mapping = entry["values"].get(str(value))
+                if mapping is None:
+                    raise TaskError("%s.%s: %r is not one of %s" % (type_name, old, value, ", ".join(sorted(entry["values"]))))
+                for api, new_value in mapping.items():
+                    self.data[api] = new_value
+                self._deprecate("%s.%s is the 3.x name for %s; it is now %s." % (
+                    type_name, old, " and ".join(sorted(mapping)), ", ".join("%s: %s" % kv for kv in sorted(mapping.items()))))
+            elif kind == "allocate":
+                when = entry.get("when_option")
+                if when and not self.params.get(when):
+                    self.module.warn("%s.%s is ignored without %s, as in 3.x" % (type_name, old, when))
+                    continue
+                allocate_from = dict(self.params.get("allocate_from") or {})
+                allocate_from[entry["attribute"]] = value
+                self.params["allocate_from"] = allocate_from
+                if when and self.state == "present":
+                    # 3.x allocated a new one on every run with this option; allocate_from with
+                    # state present reuses a matching one, which is not what the playbook expects.
+                    self.state = "new"
+                    self._deprecate(
+                        "%s: %s allocates on every run, as in 3.x; write allocate_from with state: new for that, "
+                        "or state: present to reuse a matching %s." % (type_name, when, type_name))
+                self._deprecate("%s.%s is the 3.x way to allocate; it is now allocate_from.%s." % (type_name, old, entry["attribute"]))
+        for old in given:
+            partner = next((o for o, e in legacy.items() if e.get("type_from") == old), None)
+            if old in consumed and partner and partner not in given and legacy[old]["kind"] == "consumed":
+                self.module.warn("%s.%s is ignored without %s" % (type_name, old, partner))
+        # A range left half-open takes 3.x's defaults for the other bound.
+        for old, entry in legacy.items():
+            if entry["kind"] == "range" and self.data.get(entry["field"]):
+                first = self.data[entry["field"]][0]
+                index = 0 if entry["end"] == "start" else 1
+                if first[index] is None:
+                    first[index] = entry["default"]
+
+    def _legacy_set(self, old, field, value):
+        self.data[field] = value
+        self._deprecate("%s.%s is the netbox.netbox 3.x form of %s; write %s instead." % (self.model["type_name"], old, field, field))
+
+    def _legacy_reference(self, content_type, value):
+        """A 3.x object reference (a name, an ID or filters) as a generic-reference dict with its type."""
+        model_name = self.resolver.model_for_content_type(content_type)
+        content_type = self.registry["models"][model_name]["content_type"]
+        if isinstance(value, dict):
+            return dict(value, type=content_type)
+        found = self.resolver.resolve(model_name, value)
+        return {"type": content_type, "id": found["id"]}
 
     def _check_model(self):
         model = self.model
@@ -466,6 +619,12 @@ class NetBoxModuleRunner(object):
             ]
         elif kind == "polymorphic":
             poly = field["polymorphic"]
+            stated_type = self.data.get(poly["type_field"])
+            if stated_type is not None and not isinstance(value, dict):
+                # `scope_type: dcim.site` beside `scope: Test Site`: the type half says what the name is.
+                value = {"type": stated_type, "object": value}
+            elif stated_type is not None and isinstance(value, dict) and not any(k in value for k in ("type", "object_type", "content_type")):
+                value = dict(value, type=stated_type)
             content_type, object_id = self.resolver.resolve_polymorphic(field.get("target"), value, what=what)
             self.payload[poly["type_field"]] = content_type
             self.payload[poly["id_field"]] = object_id
@@ -483,7 +642,7 @@ class NetBoxModuleRunner(object):
         elif kind == "string":
             if field.get("format") == "content_type":
                 self.resolver.model_for_content_type(value)
-            self.payload[api] = normalise(to_text(value), field.get("normalisation"))
+            self.payload[api] = fit_case(normalise(to_text(value), field.get("normalisation")), field.get("validators"))
         elif kind == "int" and field.get("set_with") and isinstance(value, (str, dict)):
             # The ID half of a generic reference, given as a name or filters
             # on the model the type half names.
@@ -518,6 +677,10 @@ class NetBoxModuleRunner(object):
             if not isinstance(object_id, int):
                 object_id = self.resolver.resolve(target, object_id, what=what)["id"]
             return {type_key: content_type, id_key: object_id}
+        for key, item in items.items():
+            # A member's own references (a port mapping's rear port) are named like any other.
+            if item.get("kind") == "ref" and key in member and not isinstance(member[key], (int, bool)) and member[key] is not None:
+                member[key] = self.resolver.resolve(item["target"], member[key], scope=self.scope, what="%s.%s" % (what, key))["id"]
         return member
 
     def _check_enum_version(self, field, value, what):
@@ -584,14 +747,25 @@ class NetBoxModuleRunner(object):
             return None
         params, post, missing = self._identity_params(names, declared)
         if not params and not post:
-            if self.state == "absent":
+            # None of the identity given: the other fields the task gave say
+            # which object it means, as 3.x read a VLAN by its name.
+            found = self._find_by_given_fields(exclude=set())
+            if len(found) > 1:
+                raise TaskError(
+                    "more than one %s matches what was given; add %s to say which"
+                    % (self.model["type_name"], " and ".join(names)))
+            if not found and self.state == "absent" and not self._given_filterable(set()):
                 raise TaskError(
                     "%s: give %s to say which object to remove" % (self.model["type_name"], " and ".join(names))
                 )
-            return None
+            return found[0] if found else None
         found = self.client.list(self.model["endpoint"], params, limit=100) if params else \
             self.client.list(self.model["endpoint"], {}, limit=1000)
         found = [obj for obj in found if self._matches_identity(obj, post)]
+        if not found:
+            found = self._find_by_slug_of_name(names)
+        if not found and self.state != "absent":
+            found = self._find_unassigned(names, declared)
         if len(found) > 1 and missing:
             # An identity field the task left out: the object with nothing
             # there is the one meant (a device with no tenant).
@@ -602,12 +776,106 @@ class NetBoxModuleRunner(object):
             if len(narrowed) == 1:
                 found = narrowed
         if len(found) > 1:
+            # The other fields the task gave (a VLAN's name beside its group) may tell them apart.
+            narrowed = [obj for obj in found if self._matches_identity(obj, self._given_filterable(set(names)))]
+            if len(narrowed) == 1:
+                found = narrowed
+        if len(found) > 1:
             names_shown = ", ".join(sorted(display_value(obj) + " (id %s)" % obj.get("id") for obj in found[:6]))
             raise TaskError(
                 "more than one %s matches: %s. Add %s to data, or set query_params to the fields that identify one."
                 % (self.model["type_name"], names_shown, " or ".join(missing) if missing else "more fields")
             )
         return found[0] if found else None
+
+    def _given_filterable(self, exclude):
+        """
+        The fields the task gave that name an object (a name, an address, a
+        reference), other than `exclude`, in wire form: what 3.x looked
+        objects up by. Descriptions, statuses and the like are what a task
+        sets, not what it means.
+        """
+        fields = self.model["fields"]
+        out = {}
+        for name, field in fields.items():
+            api = field["api"]
+            if name in exclude or api in exclude or api not in self.payload:
+                continue
+            if (api in NAME_LIKE or field["kind"] == "ref") and not field.get("write_only"):
+                out[api] = self.payload[api]
+        return out
+
+    def _find_by_given_fields(self, exclude):
+        given = self._given_filterable(exclude)
+        if not given:
+            return []
+        params = {}
+        for api, value in given.items():
+            kind = self.model["fields"][next(n for n, f in self.model["fields"].items() if f["api"] == api)]["kind"]
+            if kind == "ref" and api + "_id" in self.model["filters"]:
+                params[api + "_id"] = value
+            elif api in self.model["filters"] and kind != "ref":
+                params[api] = value
+        if not params:
+            return []
+        found = self.client.list(self.model["endpoint"], params, limit=100)
+        return [obj for obj in found if self._matches_identity(obj, given)]
+
+    def _find_by_slug_of_name(self, names):
+        """
+        The object whose slug is the slug of the name given, when the name
+        itself matches nothing: `name: test manufacturer two` means Test
+        Manufacturer Two, whose slug is test-manufacturer-two, and renames
+        it. 3.x found every slugged object this way.
+        """
+        fields = self.model["fields"]
+        slug = next((f for f in fields.values() if f.get("slug_source") and not f["read_only"]), None)
+        if slug is None or slug["api"] in self.payload or "slug" not in self.model["filters"]:
+            return []
+        source = fields.get(slug["slug_source"])
+        if source is None or source["api"] not in self.payload or slug["slug_source"] not in names:
+            return []
+        value = self.payload[source["api"]]
+        if not isinstance(value, str) or not value:
+            return []
+        params = {"slug": slugify(value)}
+        # The rest of the identity still has to hold (a location's site).
+        for name in names:
+            field = fields[name]
+            if name == slug["slug_source"] or field["api"] not in self.payload:
+                continue
+            if field["kind"] == "ref" and field["api"] + "_id" in self.model["filters"]:
+                params[field["api"] + "_id"] = self.payload[field["api"]]
+            elif field["api"] in self.model["filters"] and field["kind"] not in ("polymorphic",):
+                params[field["api"]] = self.payload[field["api"]]
+        return self.client.list(self.model["endpoint"], params, limit=100)
+
+    def _find_unassigned(self, names, declared):
+        """
+        The object the task means when an optional reference in the identity
+        (a device's tenant, an address's VRF) is given but the only match has
+        none: `name: R1, site: X, tenant: T` on an untenanted R1 assigns the
+        tenant rather than making a second R1. Exactly one such object counts;
+        with more, the task is told what would tell them apart.
+        """
+        fields = self.model["fields"]
+        namespaces = (self.model.get("identity") or {}).get("namespaces") or []
+        optional = [
+            n for n in names
+            if fields[n]["kind"] == "ref" and not fields[n]["required"] and fields[n]["api"] in self.payload
+            and fields[n]["api"] not in namespaces
+        ]
+        if not optional:
+            return []
+        params, post, _missing = self._identity_params([n for n in names if n not in optional], declared)
+        if not params and not post:
+            return []
+        found = self.client.list(self.model["endpoint"], params, limit=100) if params else \
+            self.client.list(self.model["endpoint"], {}, limit=1000)
+        return [
+            obj for obj in found
+            if self._matches_identity(obj, post) and all(obj.get(fields[n]["api"]) in (None, "", []) for n in optional)
+        ]
 
     def _matches_identity(self, obj, post):
         for api, wanted in post.items():
@@ -619,22 +887,46 @@ class NetBoxModuleRunner(object):
     # -- states -----------------------------------------------------------
 
     def _label(self):
+        """
+        How the object is named in messages: its own name, address or the
+        like (the first scalar of its identity), as 3.x did; the first
+        identity value given otherwise.
+        """
+        for key in ("name", "slug"):
+            # What 3.x called the object: its name as the task gave it (a renamed device by its new name).
+            if isinstance(self.data.get(key), str) and self.data[key]:
+                return self.data[key]
         names, _filters = self._identity()
-        parts = []
-        for name in names:
-            field = self.model["fields"].get(name) or {}
+        fields = self.model["fields"]
+        ordered = sorted(names, key=lambda n: (
+            fields.get(n, {}).get("kind") in ("ref", "ref_set", "polymorphic"),
+            n not in NAME_LIKE,
+            names.index(n),
+        ))
+        for name in ordered:
+            field = fields.get(name) or {}
             value = self.data.get(name)
             if value is None and field.get("kind") == "polymorphic":
                 value = self.data.get(field["polymorphic"]["id_field"])
             if value is not None:
-                parts.append(display_value(value))
-        return " ".join(parts) or (display_value(self.current) if self.current else "")
+                return display_value(value)
+        return display_value(self.current) if self.current else ""
+
+    def _report(self, obj):
+        """The object in the result, in the shape the task asked for (3.x's flat one unless told otherwise)."""
+        shaped = obj if self.params.get("return_format", "flat") == "nested" else flatten_object(obj)
+        self.result[self.model["type_name"]] = shaped
+        if self.model.get("result_alias"):
+            self.result[self.model["result_alias"]] = shaped  # the key 3.x used
 
     def _absent(self):
         self.current = self._find()
         label = self._label()
         if self.current is None:
             self.result["msg"] = "%s %s already absent" % (self.model["type_name"], label)
+            self.result[self.model["type_name"]] = None  # as 3.x reported it
+            if self.model.get("result_alias"):
+                self.result[self.model["result_alias"]] = None
             return
         if not self.check_mode:
             self.client.delete(self.model["endpoint"], self.current["id"])
@@ -643,7 +935,7 @@ class NetBoxModuleRunner(object):
             msg="%s %s deleted" % (self.model["type_name"], label),
             diff={"before": {"state": "present"}, "after": {"state": "absent"}},
         )
-        self.result[self.model["type_name"]] = self.current
+        self._report(self.current)
 
     def _present(self):
         if self.params.get("allocate_from"):
@@ -674,12 +966,24 @@ class NetBoxModuleRunner(object):
             # A clear on a new object is a no-op, except where NetBox fills a
             # default the task wants empty.
             pass
+        if allocate and isinstance(created, dict):
+            allocated = created.get(self.model["allocate_from"]["allocates"])
+            label = to_text(allocated) if allocated else label
         self.result.update(
             changed=True,
             msg="%s %s created" % (self.model["type_name"], label or display_value(created)),
-            diff={"before": {"state": "absent"}, "after": dict(payload, state="present")},
+            diff={"before": {"state": "absent"}, "after": self._diff_after(payload)},
         )
-        self.result[self.model["type_name"]] = created
+        self._report(created)
+
+    def _diff_after(self, payload):
+        """The diff's after side: what was sent, plus each generic reference as its ID under its own name (as 3.x showed it)."""
+        after = dict(payload, state="present")
+        for field in self.model["fields"].values():
+            poly = field.get("polymorphic")
+            if poly and poly["id_field"] in payload:
+                after.setdefault(field["api"], payload[poly["id_field"]])
+        return after
 
     def _update(self):
         label = self._label()
@@ -709,7 +1013,7 @@ class NetBoxModuleRunner(object):
                 raise TaskError(
                     "%s.%s cannot change on an existing %s (NetBox refuses it); remove the object and create it again"
                     % (self.model["type_name"], api, label))
-            before[api] = self.current.get(api) if field["kind"] not in ("json",) else current
+            before[api] = current  # the wire form: a related object as its ID, as 3.x showed it
             after[api] = desired
             send[api] = desired
         for api, cleared in self.clears.items():
@@ -735,7 +1039,7 @@ class NetBoxModuleRunner(object):
                     send[api] = filename
         if not send:
             self.result["msg"] = "%s %s already exists" % (self.model["type_name"], label)
-            self.result[self.model["type_name"]] = self.current
+            self._report(self.current)
             return
         for api in self.model.get("update_requires", []):
             # NetBox's serializer reads these on every write, changed or not.
@@ -746,12 +1050,17 @@ class NetBoxModuleRunner(object):
             files = {k: v for k, v in self.files.items() if k in send} or None
             body = {k: v for k, v in send.items() if k not in self.files}
             updated = self.client.update(self.model["endpoint"], self.current["id"], body, files=files)
+        for field in fields.values():
+            poly = field.get("polymorphic")
+            if poly and poly["id_field"] in after:
+                after.setdefault(field["api"], after[poly["id_field"]])
+                before.setdefault(field["api"], before.get(poly["id_field"]))
         self.result.update(
             changed=True,
             msg="%s %s updated" % (self.model["type_name"], label),
             diff={"before": before, "after": after},
         )
-        self.result[self.model["type_name"]] = updated
+        self._report(updated)
 
     def _file_differs(self, current_url, filename, content):
         """

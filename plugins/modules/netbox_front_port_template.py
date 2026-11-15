@@ -87,6 +87,18 @@ options:
           - One of the values NetBox defines; the label, such as the NetBox UI shows, is accepted too.
         type: raw
         required: false
+      rear_port_template:
+        description:
+          - 'Deprecated: the netbox.netbox 3.x form of C(rear_port) in the one member of C(rear_ports).
+            Removed in 5.0.0.'
+        type: raw
+        required: false
+      rear_port_template_position:
+        description:
+          - 'Deprecated: the netbox.netbox 3.x form of C(rear_port_position) in the one member of C(rear_ports).
+            Removed in 5.0.0.'
+        type: raw
+        required: false
   state:
     description:
       - Whether the object should exist.
@@ -102,6 +114,18 @@ options:
     type: list
     elements: str
     required: false
+  return_format:
+    description:
+      - The shape of RV(front_port_template) in the result.
+      - 'V(flat) is what netbox.netbox 3.x returned: a related object as its ID, a choice as its value,
+        tags as a list of IDs.'
+      - 'V(nested) is what the NetBox API returns: related objects with C(id), C(name), C(slug) and C(display),
+        choices with C(value) and C(label).'
+    type: str
+    choices:
+      - flat
+      - nested
+    default: flat
 notes:
   - 'Run with C(connection: local) on C(localhost); the module talks to the NetBox API, not to a managed
     host.'
@@ -153,8 +177,11 @@ EXAMPLES = r"""
 """
 RETURN = r"""
 front_port_template:
-  description: The front port template as NetBox returns it, after the change.
-  returned: when the object exists after the task, and when it was deleted
+  description:
+    - 'The front port template after the change, as O(return_format) says: by default with related objects
+      as IDs and choices as values, as netbox.netbox 3.x returned it.'
+    - V(null) when the object was already absent.
+  returned: always
   type: dict
 msg:
   description: What was done.
@@ -180,6 +207,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 6, 'patterns': ['^[0-9a-f]{6}$']},
         },
         'created': {
             'api': 'created',
@@ -198,6 +226,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 200},
         },
         'device_type': {
             'api': 'device_type',
@@ -216,6 +245,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 64},
         },
         'last_updated': {
             'api': 'last_updated',
@@ -243,6 +273,7 @@ MODEL = {
             'read_only': False,
             'required': True,
             'since': '4.6.0',
+            'validators': {'max_length': 64},
         },
         'positions': {
             'api': 'positions',
@@ -251,6 +282,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_value': 1024, 'min_value': 1},
         },
         'rear_ports': {
             'api': 'rear_ports',
@@ -487,6 +519,7 @@ MODEL = {
             'read_only': False,
             'required': True,
             'since': '4.6.0',
+            'validators': {'max_length': 50},
         },
     },
     'filters': [
@@ -507,8 +540,12 @@ MODEL = {
         'type',
         'updated_by_request',
     ],
-    'identity': {'fields': ['name', 'device_type'], 'filters': {}, 'source': 'natural_key'},
+    'identity': {'fields': ['name', 'device_type'], 'filters': {}, 'namespaces': ['device_type'], 'source': 'natural_key'},
     'immutable': ['device_type'],
+    'legacy': {
+        'rear_port_template': {'field': 'rear_ports', 'key': 'rear_port', 'kind': 'member'},
+        'rear_port_template_position': {'field': 'rear_ports', 'key': 'rear_port_position', 'kind': 'member'},
+    },
     'managed_in': None,
     'since': '4.6.0',
     'type_name': 'front_port_template',
@@ -524,6 +561,8 @@ DATA_OPTIONS = {
     'module_type': {'required': False, 'type': 'raw'},
     'name': {'required': False, 'type': 'str'},
     'positions': {'required': False, 'type': 'int'},
+    'rear_port_template': {'required': False, 'type': 'raw'},
+    'rear_port_template_position': {'required': False, 'type': 'raw'},
     'rear_ports': {'elements': 'dict', 'required': False, 'type': 'list'},
     'type': {'required': False, 'type': 'raw'},
 }

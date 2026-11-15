@@ -183,6 +183,18 @@ options:
     type: list
     elements: str
     required: false
+  return_format:
+    description:
+      - The shape of RV(device_type) in the result.
+      - 'V(flat) is what netbox.netbox 3.x returned: a related object as its ID, a choice as its value,
+        tags as a list of IDs.'
+      - 'V(nested) is what the NetBox API returns: related objects with C(id), C(name), C(slug) and C(display),
+        choices with C(value) and C(label).'
+    type: str
+    choices:
+      - flat
+      - nested
+    default: flat
 notes:
   - 'Run with C(connection: local) on C(localhost); the module talks to the NetBox API, not to a managed
     host.'
@@ -221,8 +233,11 @@ EXAMPLES = r"""
 """
 RETURN = r"""
 device_type:
-  description: The device type as NetBox returns it, after the change.
-  returned: when the object exists after the task, and when it was deleted
+  description:
+    - 'The device type after the change, as O(return_format) says: by default with related objects as
+      IDs and choices as values, as netbox.netbox 3.x returned it.'
+    - V(null) when the object was already absent.
+  returned: always
   type: dict
 msg:
   description: What was done.
@@ -275,6 +290,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 50},
         },
         'comments': {
             'api': 'comments',
@@ -292,6 +308,7 @@ MODEL = {
             'read_only': True,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_value': 9223372036854775807, 'min_value': -9223372036854775808},
         },
         'console_server_port_template_count': {
             'api': 'console_server_port_template_count',
@@ -300,6 +317,7 @@ MODEL = {
             'read_only': True,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_value': 9223372036854775807, 'min_value': -9223372036854775808},
         },
         'cooling_intake_template_count': {
             'api': 'cooling_intake_template_count',
@@ -308,6 +326,7 @@ MODEL = {
             'read_only': True,
             'required': False,
             'since': '4.7.0',
+            'validators': {'max_value': 9223372036854775807, 'min_value': -9223372036854775808},
         },
         'cooling_method': {
             'api': 'cooling_method',
@@ -322,6 +341,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.7.0',
+            'validators': {'max_length': 50},
         },
         'cooling_outflow_template_count': {
             'api': 'cooling_outflow_template_count',
@@ -330,6 +350,7 @@ MODEL = {
             'read_only': True,
             'required': False,
             'since': '4.7.0',
+            'validators': {'max_value': 9223372036854775807, 'min_value': -9223372036854775808},
         },
         'created': {
             'api': 'created',
@@ -366,6 +387,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 200},
         },
         'device_bay_template_count': {
             'api': 'device_bay_template_count',
@@ -374,6 +396,7 @@ MODEL = {
             'read_only': True,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_value': 9223372036854775807, 'min_value': -9223372036854775808},
         },
         'device_count': {
             'api': 'device_count',
@@ -382,6 +405,7 @@ MODEL = {
             'read_only': True,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_value': 9223372036854775807, 'min_value': -9223372036854775808},
         },
         'end_of_life': {
             'api': 'end_of_life',
@@ -407,6 +431,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 100},
         },
         'front_port_template_count': {
             'api': 'front_port_template_count',
@@ -415,6 +440,7 @@ MODEL = {
             'read_only': True,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_value': 9223372036854775807, 'min_value': -9223372036854775808},
         },
         'interface_template_count': {
             'api': 'interface_template_count',
@@ -423,6 +449,7 @@ MODEL = {
             'read_only': True,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_value': 9223372036854775807, 'min_value': -9223372036854775808},
         },
         'inventory_item_template_count': {
             'api': 'inventory_item_template_count',
@@ -431,6 +458,7 @@ MODEL = {
             'read_only': True,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_value': 9223372036854775807, 'min_value': -9223372036854775808},
         },
         'is_full_depth': {
             'api': 'is_full_depth',
@@ -466,6 +494,7 @@ MODEL = {
             'read_only': False,
             'required': True,
             'since': '4.6.0',
+            'validators': {'max_length': 100},
         },
         'module_bay_template_count': {
             'api': 'module_bay_template_count',
@@ -474,6 +503,7 @@ MODEL = {
             'read_only': True,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_value': 9223372036854775807, 'min_value': -9223372036854775808},
         },
         'owner': {
             'api': 'owner',
@@ -492,6 +522,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 50},
         },
         'power_outlet_template_count': {
             'api': 'power_outlet_template_count',
@@ -500,6 +531,7 @@ MODEL = {
             'read_only': True,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_value': 9223372036854775807, 'min_value': -9223372036854775808},
         },
         'power_port_template_count': {
             'api': 'power_port_template_count',
@@ -508,6 +540,7 @@ MODEL = {
             'read_only': True,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_value': 9223372036854775807, 'min_value': -9223372036854775808},
         },
         'rear_image': {
             'api': 'rear_image',
@@ -516,6 +549,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 100},
         },
         'rear_port_template_count': {
             'api': 'rear_port_template_count',
@@ -524,6 +558,7 @@ MODEL = {
             'read_only': True,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_value': 9223372036854775807, 'min_value': -9223372036854775808},
         },
         'slug': {
             'api': 'slug',
@@ -534,6 +569,7 @@ MODEL = {
             'required': True,
             'since': '4.6.0',
             'slug_source': 'model',
+            'validators': {'max_length': 100, 'patterns': ['^[-a-zA-Z0-9_]+$']},
         },
         'subdevice_role': {
             'api': 'subdevice_role',
@@ -548,6 +584,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 50},
         },
         'tags': {
             'api': 'tags',
@@ -587,6 +624,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 50},
         },
     },
     'filters': [
@@ -645,7 +683,7 @@ MODEL = {
         'weight',
         'weight_unit',
     ],
-    'identity': {'fields': ['model', 'manufacturer'], 'filters': {}, 'source': 'natural_key'},
+    'identity': {'fields': ['model', 'manufacturer'], 'filters': {}, 'namespaces': [], 'source': 'natural_key'},
     'immutable': [],
     'managed_in': None,
     'since': '4.6.0',

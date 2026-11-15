@@ -132,6 +132,23 @@ options:
           - When allocating, NetBox sets it from the source.
         type: raw
         required: false
+      family:
+        description:
+          - 'Deprecated and ignored: NetBox derives the address family from the address. Removed in 5.0.0.'
+        type: raw
+        required: false
+      interface:
+        description:
+          - 'Deprecated: the netbox.netbox 3.x form of C(assigned_object); write C(assigned_object: {type:
+            dcim.interface, name: ...}). Removed in 5.0.0.'
+        type: raw
+        required: false
+      prefix:
+        description:
+          - 'Deprecated: netbox.netbox 3.x''s way of allocating; use O(allocate_from.prefix). Removed
+            in 5.0.0.'
+        type: raw
+        required: false
   state:
     description:
       - Whether the object should exist.
@@ -149,6 +166,18 @@ options:
     type: list
     elements: str
     required: false
+  return_format:
+    description:
+      - The shape of RV(ip_address) in the result.
+      - 'V(flat) is what netbox.netbox 3.x returned: a related object as its ID, a choice as its value,
+        tags as a list of IDs.'
+      - 'V(nested) is what the NetBox API returns: related objects with C(id), C(name), C(slug) and C(display),
+        choices with C(value) and C(label).'
+    type: str
+    choices:
+      - flat
+      - nested
+    default: flat
   allocate_from:
     description:
       - 'Have NetBox choose C(address): the first free one in the given C(prefix) or C(ip_range). Give
@@ -199,8 +228,11 @@ EXAMPLES = r"""
 """
 RETURN = r"""
 ip_address:
-  description: The ip address as NetBox returns it, after the change.
-  returned: when the object exists after the task, and when it was deleted
+  description:
+    - 'The ip address after the change, as O(return_format) says: by default with related objects as IDs
+      and choices as values, as netbox.netbox 3.x returned it.'
+    - V(null) when the object was already absent.
+  returned: always
   type: dict
 msg:
   description: What was done.
@@ -266,6 +298,7 @@ MODEL = {
             'required': False,
             'set_with': 'assigned_object_type',
             'since': '4.6.0',
+            'validators': {'max_value': 9223372036854775807, 'min_value': 0},
         },
         'assigned_object_type': {
             'api': 'assigned_object_type',
@@ -312,6 +345,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 200},
         },
         'dns_name': {
             'api': 'dns_name',
@@ -321,6 +355,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 255, 'patterns': ['^([0-9A-Za-z_-]+|\\*)(\\.[0-9A-Za-z_-]+)*\\.?$']},
         },
         'family': {
             'api': 'family',
@@ -391,6 +426,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 50},
         },
         'status': {
             'api': 'status',
@@ -411,6 +447,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 50},
         },
         'tags': {
             'api': 'tags',
@@ -489,8 +526,13 @@ MODEL = {
         'vrf',
         'vrf_id',
     ],
-    'identity': {'fields': ['address', 'vrf'], 'filters': {}, 'source': 'declared'},
+    'identity': {'fields': ['address', 'vrf'], 'filters': {}, 'namespaces': ['vrf'], 'source': 'declared'},
     'immutable': [],
+    'legacy': {
+        'family': {'kind': 'dropped', 'reason': 'NetBox derives the address family from the address.'},
+        'interface': {'field': 'assigned_object', 'kind': 'polymorphic', 'type': 'dcim.interface', 'type_from': None},
+        'prefix': {'attribute': 'prefix', 'kind': 'allocate', 'when_option': None},
+    },
     'managed_in': None,
     'since': '4.6.0',
     'type_name': 'ip_address',
@@ -507,8 +549,11 @@ DATA_OPTIONS = {
     'custom_fields': {'required': False, 'type': 'raw'},
     'description': {'required': False, 'type': 'str'},
     'dns_name': {'required': False, 'type': 'str'},
+    'family': {'required': False, 'type': 'raw'},
+    'interface': {'required': False, 'type': 'raw'},
     'nat_inside': {'required': False, 'type': 'raw'},
     'owner': {'required': False, 'type': 'raw'},
+    'prefix': {'required': False, 'type': 'raw'},
     'role': {'required': False, 'type': 'raw'},
     'status': {'required': False, 'type': 'raw'},
     'tags': {'elements': 'raw', 'required': False, 'type': 'list'},

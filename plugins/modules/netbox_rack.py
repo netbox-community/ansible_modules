@@ -109,8 +109,11 @@ options:
           - NetBox copies this from the rack type's C(form_factor) whenever C(rack_type) is set, replacing
             a given value.
           - Set to V(null) to clear it.
+          - The netbox.netbox 3.x name C(type) still works, until 5.0.0.
         type: raw
         required: false
+        aliases:
+          - type
       group:
         description:
           - Physical grouping. A C(netbox_rack_group), by name, slug or ID, or a dict of filters.
@@ -121,8 +124,11 @@ options:
         description:
           - The C(netbox_location), by name, slug or ID, or a dict of filters that identifies it.
           - Set to V(null) to clear it.
+          - The netbox.netbox 3.x name C(rack_group) still works, until 5.0.0.
         type: raw
         required: false
+        aliases:
+          - rack_group
       max_weight:
         description:
           - Maximum load capacity for the rack.
@@ -200,8 +206,11 @@ options:
         description:
           - Functional role. A C(netbox_rack_role), by name, slug or ID, or a dict of filters.
           - Set to V(null) to clear it.
+          - The netbox.netbox 3.x name C(rack_role) still works, until 5.0.0.
         type: raw
         required: false
+        aliases:
+          - rack_role
       serial:
         description:
           - Serial number.
@@ -293,6 +302,18 @@ options:
     type: list
     elements: str
     required: false
+  return_format:
+    description:
+      - The shape of RV(rack) in the result.
+      - 'V(flat) is what netbox.netbox 3.x returned: a related object as its ID, a choice as its value,
+        tags as a list of IDs.'
+      - 'V(nested) is what the NetBox API returns: related objects with C(id), C(name), C(slug) and C(display),
+        choices with C(value) and C(label).'
+    type: str
+    choices:
+      - flat
+      - nested
+    default: flat
 notes:
   - 'Run with C(connection: local) on C(localhost); the module talks to the NetBox API, not to a managed
     host.'
@@ -329,8 +350,11 @@ EXAMPLES = r"""
 """
 RETURN = r"""
 rack:
-  description: The rack as NetBox returns it, after the change.
-  returned: when the object exists after the task, and when it was deleted
+  description:
+    - 'The rack after the change, as O(return_format) says: by default with related objects as IDs and
+      choices as values, as netbox.netbox 3.x returned it.'
+    - V(null) when the object was already absent.
+  returned: always
   type: dict
 msg:
   description: What was done.
@@ -361,6 +385,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 50},
         },
         'asset_tag': {
             'api': 'asset_tag',
@@ -370,6 +395,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 50},
         },
         'comments': {
             'api': 'comments',
@@ -394,6 +420,7 @@ MODEL = {
             'required': False,
             'server_filled': True,
             'since': '4.7.0',
+            'validators': {'max_length': 50},
         },
         'cooling_capacity': {
             'api': 'cooling_capacity',
@@ -403,6 +430,7 @@ MODEL = {
             'required': False,
             'server_filled': True,
             'since': '4.7.0',
+            'validators': {'min_value': 0},
         },
         'created': {
             'api': 'created',
@@ -439,6 +467,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 200},
         },
         'device_count': {
             'api': 'device_count',
@@ -457,6 +486,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 50},
         },
         'form_factor': {
             'api': 'form_factor',
@@ -488,6 +518,7 @@ MODEL = {
             'required': False,
             'server_filled': True,
             'since': '4.6.0',
+            'validators': {'max_length': 50},
         },
         'group': {
             'api': 'group',
@@ -524,6 +555,7 @@ MODEL = {
             'required': False,
             'server_filled': True,
             'since': '4.6.0',
+            'validators': {'max_value': 2147483647, 'min_value': 0},
         },
         'mounting_depth': {
             'api': 'mounting_depth',
@@ -533,6 +565,7 @@ MODEL = {
             'required': False,
             'server_filled': True,
             'since': '4.6.0',
+            'validators': {'max_value': 32767, 'min_value': 0},
         },
         'name': {
             'api': 'name',
@@ -542,6 +575,7 @@ MODEL = {
             'read_only': False,
             'required': True,
             'since': '4.6.0',
+            'validators': {'max_length': 100},
         },
         'outer_depth': {
             'api': 'outer_depth',
@@ -551,6 +585,7 @@ MODEL = {
             'required': False,
             'server_filled': True,
             'since': '4.6.0',
+            'validators': {'max_value': 32767, 'min_value': 0},
         },
         'outer_height': {
             'api': 'outer_height',
@@ -560,6 +595,7 @@ MODEL = {
             'required': False,
             'server_filled': True,
             'since': '4.6.0',
+            'validators': {'max_value': 32767, 'min_value': 0},
         },
         'outer_unit': {
             'api': 'outer_unit',
@@ -575,6 +611,7 @@ MODEL = {
             'required': False,
             'server_filled': True,
             'since': '4.6.0',
+            'validators': {'max_length': 50},
         },
         'outer_width': {
             'api': 'outer_width',
@@ -584,6 +621,7 @@ MODEL = {
             'required': False,
             'server_filled': True,
             'since': '4.6.0',
+            'validators': {'max_value': 32767, 'min_value': 0},
         },
         'owner': {
             'api': 'owner',
@@ -629,6 +667,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 50},
         },
         'site': {
             'api': 'site',
@@ -648,6 +687,7 @@ MODEL = {
             'required': False,
             'server_filled': True,
             'since': '4.6.0',
+            'validators': {'max_value': 32767, 'min_value': 1},
         },
         'status': {
             'api': 'status',
@@ -668,6 +708,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 50},
         },
         'tags': {
             'api': 'tags',
@@ -695,6 +736,7 @@ MODEL = {
             'required': False,
             'server_filled': True,
             'since': '4.6.0',
+            'validators': {'max_value': 100, 'min_value': 1},
         },
         'weight': {
             'api': 'weight',
@@ -719,6 +761,7 @@ MODEL = {
             'required': False,
             'server_filled': True,
             'since': '4.6.0',
+            'validators': {'max_length': 50},
         },
         'width': {
             'api': 'width',
@@ -734,6 +777,7 @@ MODEL = {
             'required': False,
             'server_filled': True,
             'since': '4.6.0',
+            'validators': {'max_value': 32767, 'min_value': 0},
         },
     },
     'filters': [
@@ -796,8 +840,13 @@ MODEL = {
         'weight_unit',
         'width',
     ],
-    'identity': {'fields': ['name', 'location'], 'filters': {}, 'source': 'natural_key'},
+    'identity': {'fields': ['name', 'location'], 'filters': {}, 'namespaces': ['location'], 'source': 'natural_key'},
     'immutable': [],
+    'legacy': {
+        'rack_group': {'field': 'location', 'kind': 'alias'},
+        'rack_role': {'field': 'role', 'kind': 'alias'},
+        'type': {'field': 'form_factor', 'kind': 'alias'},
+    },
     'managed_in': None,
     'since': '4.6.0',
     'type_name': 'rack',
@@ -815,9 +864,19 @@ DATA_OPTIONS = {
     'desc_units': {'required': False, 'type': 'bool'},
     'description': {'required': False, 'type': 'str'},
     'facility_id': {'required': False, 'type': 'str'},
-    'form_factor': {'required': False, 'type': 'raw'},
+    'form_factor': {
+        'aliases': ['type'],
+        'deprecated_aliases': [{'collection_name': 'netbox.netbox', 'name': 'type', 'version': '5.0.0'}],
+        'required': False,
+        'type': 'raw',
+    },
     'group': {'required': False, 'type': 'raw'},
-    'location': {'required': False, 'type': 'raw'},
+    'location': {
+        'aliases': ['rack_group'],
+        'deprecated_aliases': [{'collection_name': 'netbox.netbox', 'name': 'rack_group', 'version': '5.0.0'}],
+        'required': False,
+        'type': 'raw',
+    },
     'max_weight': {'required': False, 'type': 'int'},
     'mounting_depth': {'required': False, 'type': 'int'},
     'name': {'required': False, 'type': 'str'},
@@ -827,7 +886,12 @@ DATA_OPTIONS = {
     'outer_width': {'required': False, 'type': 'int'},
     'owner': {'required': False, 'type': 'raw'},
     'rack_type': {'required': False, 'type': 'raw'},
-    'role': {'required': False, 'type': 'raw'},
+    'role': {
+        'aliases': ['rack_role'],
+        'deprecated_aliases': [{'collection_name': 'netbox.netbox', 'name': 'rack_role', 'version': '5.0.0'}],
+        'required': False,
+        'type': 'raw',
+    },
     'serial': {'required': False, 'type': 'str'},
     'site': {'required': False, 'type': 'raw'},
     'starting_unit': {'required': False, 'type': 'int'},

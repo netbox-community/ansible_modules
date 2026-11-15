@@ -72,6 +72,39 @@ by address and VRF). When more than one object matches, the module says so
 and names the fields that would disambiguate. `query_params` remains for
 playbooks that address objects differently.
 
+An optional reference in the identity is read as a person reads it. `name:
+R1, site: X, tenant: T` where the only R1 at X has no tenant means that R1,
+now owned by T (3.x found devices by name alone, so this is also what 3.x
+did); a second R1 would almost never be meant. But `address: 10.0.0.1/24,
+vrf: blue` where the address exists only in the global table means a second
+address, because a VRF is a namespace. `identity_namespaces` in
+`schema/operations.yaml` lists the references that are namespaces, with the
+reasoning; everything else is ownership or hierarchy and is assigned.
+Removal (`state: absent`) always matches exactly.
+
+**The result is the 3.x shape unless asked otherwise.** NetBox returns
+related objects nested (`site: {id, name, slug, display, url}`) and choices
+as `{value, label}`; 3.x returned pynetbox's serialisation, with a related
+object as its ID and a choice as its value, and every 3.x playbook that
+reads a result was written against that. The module returns that shape by
+default; `return_format: nested` gives the API's. Both are documented in
+RETURN. The rule for the whole 3.x boundary: what a 3.x playbook sends is
+accepted and what it reads is returned, with a deprecation where the 3.x
+form is not the API's, so that migrating is an upgrade and the warnings
+are the to-do list.
+
+**3.x names are declared, not coded.** Every name the previous collection
+accepted that is not NetBox's own is listed in `schema/operations.yaml`
+under `legacy`, as one of ten shapes (an alias, a single value where the
+API takes a list, an object named beside its content type, 3.x's one cable
+end, and so on). `compile_ir.py` checks each against the data model;
+`generate.py` puts the plain aliases in the argument spec as
+`deprecated_aliases` and the rest as deprecated raw options; the runtime
+applies the shapes in one place before resolution. The table of them is
+generated into `docs/netbox-netbox-3.x-names.md`. How much of 3.x this
+covers is measured by running the 3.x collection's own integration suite
+against this one (`testing/compat3x/`), not estimated.
+
 **References by what a human would write.** `site: fra1` is looked up by
 slug, then name; `tenant: Acme Corp` by name; `device: 12` by ID; `device:
 {name: rtr1, site: fra1}` by filters. The lookup fields come from the data

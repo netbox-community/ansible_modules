@@ -86,11 +86,24 @@ def test_term_spellings(lookup, netbox):
     assert len(lookup("ipam/ip-addresses")) == 1
 
 
-def test_ambiguous_term_needs_app(lookup, netbox):
-    with pytest.raises(AnsibleError) as exc:
-        lookup("interfaces")
-    assert "dcim/interfaces" in str(exc.value) and "virtualization/interfaces" in str(exc.value)
-    assert lookup("virtualization/interfaces") == []
+def test_legacy_terms_still_work_and_are_deprecated(lookup, netbox, monkeypatch):
+    """3.x's `interfaces` meant device interfaces; the term is taken, and the caller told to qualify it."""
+    from ansible.utils.display import Display
+    seen = []
+    monkeypatch.setattr(Display, "deprecated", lambda self, msg, **kw: seen.append(msg))
+    netbox.add("NetBoxSite", name="A", slug="a")
+    netbox.add("NetBoxManufacturer", name="M", slug="m")
+    netbox.add("NetBoxDeviceType", model="T", slug="t", manufacturer=1)
+    netbox.add("NetBoxDeviceRole", name="R", slug="r")
+    netbox.add("NetBoxDevice", name="rtr1", site=1, device_type=1, role=1)
+    netbox.add("NetBoxInterface", name="eth0", device=1, type="1000base-t")
+    assert [r["value"]["name"] for r in lookup("interfaces")] == ["eth0"]
+    assert seen and "dcim/interfaces" in seen[0]
+    assert lookup("virtualization-interfaces") == [] and lookup("virtualization/interfaces") == []
+    assert lookup("circuit-providers") == []
+    seen[:] = []
+    assert [r["value"]["name"] for r in lookup("dcim/interfaces")] == ["eth0"]
+    assert not seen
 
 
 def test_unknown_term(lookup):

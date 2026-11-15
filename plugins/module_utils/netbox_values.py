@@ -65,6 +65,23 @@ def normalise(value, steps):
     return value
 
 
+def fit_case(value, validators):
+    """
+    A string whose only fault against the field's pattern is its case, in
+    the case the pattern wants: a colour given as 003EFF where NetBox takes
+    ^[0-9a-f]{6}$ (3.x lowercased colours for the same reason).
+    """
+    patterns = (validators or {}).get("patterns") or []
+    if not patterns or not isinstance(value, str):
+        return value
+    if any(re.match(p, value) for p in patterns):
+        return value
+    for candidate in (value.lower(), value.upper()):
+        if any(re.match(p, candidate) for p in patterns):
+            return candidate
+    return value
+
+
 def canonical(value, fmt):
     """A comparable form of a scalar, by the IR's format."""
     if value is None or value == "":
@@ -162,7 +179,18 @@ def equal(field, desired, current):
             return (desired is None and current is None) or float(desired) == float(current)
         except (TypeError, ValueError):
             return desired == current
-    if kind in ("ref_set", "tag_names", "string_set", "object_list"):
+    if kind == "object_list":
+        # Members compare on the keys the task gave; NetBox adds derived ones (a port mapping's position).
+        desired = sorted(desired or [], key=_sort_key)
+        current = sorted(current or [], key=_sort_key)
+        if len(desired) != len(current):
+            return False
+        return all(
+            isinstance(d, dict) and isinstance(c, dict) and all(c.get(k) == v for k, v in d.items())
+            if isinstance(d, dict) else d == c
+            for d, c in zip(desired, current)
+        )
+    if kind in ("ref_set", "tag_names", "string_set"):
         return sorted(desired or [], key=_sort_key) == sorted(current or [], key=_sort_key)
     if kind == "json":
         if isinstance(desired, dict) and isinstance(current, dict):
@@ -179,6 +207,29 @@ def equal(field, desired, current):
         except (TypeError, ValueError):
             return desired == current
     return desired == current
+
+
+def flatten_object(obj):
+    """
+    An object as netbox.netbox 3.x returned it: a related object becomes its
+    ID, a choice its value, a list of related objects their IDs; everything
+    else (custom fields, JSON, strings) stays as NetBox sent it.
+    """
+    if not isinstance(obj, dict):
+        return obj
+    return {key: _flat(key, value) for key, value in obj.items()}
+
+
+def _flat(key, value):
+    if isinstance(value, dict):
+        if "id" in value and key != "custom_fields":
+            return value["id"]
+        if "value" in value and "label" in value and len(value) <= 3:
+            return value["value"]
+        return {k: _flat(k, v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_flat(key, v) for v in value]
+    return value
 
 
 def display_value(value):

@@ -25,6 +25,9 @@ def inventory(monkeypatch, netbox, tmp_path):
         nb_inventory, "NetBoxClient",
         functools.partial(netbox_client.NetBoxClient, transport=netbox.transport),
     )
+    # Group names honour the user's force_valid_group_names setting, as in 3.x; these tests assume `always`.
+    import ansible.constants
+    monkeypatch.setattr(ansible.constants, "TRANSFORM_INVALID_GROUP_CHARS", "always")
 
     def build(**config):
         config.setdefault("plugin", "netbox.netbox.nb_inventory")
@@ -68,81 +71,79 @@ def seed(netbox):
     netbox.add("NetBoxVirtualMachine", name="vm1", cluster=1, site=1, role=2, status="active", tags=[1])
 
 
-def test_hosts_and_ansible_host(inventory, netbox):
+def test_hosts_and_host_variables_as_3x_set_them(inventory, netbox):
     seed(netbox)
     data = inventory()
     assert sorted(data.hosts) == ["sw1", "sw2", "vm1"]
     sw1 = data.hosts["sw1"].vars
-    assert sw1["ansible_host"] == "10.0.0.1"
-    assert sw1["site"] == "fra1"
-    assert sw1["site_id"] == 1
-    assert sw1["region"] == "germany"
-    assert sw1["site_group"] == "colo"
-    assert sw1["role"] == "core-switch"
-    assert sw1["device_type"] == "c9300"
-    assert sw1["manufacturer"] == "cisco"
-    assert sw1["platform"] == "ios-xe"
-    assert sw1["status"] == "active"
-    assert sw1["tag_slugs"] == ["prod"]
+    assert sw1["ansible_host"] == "10.0.0.1" and sw1["primary_ip4"] == "10.0.0.1"
+    # plurals is on by default, as in 3.x: one-element lists under plural names
+    assert sw1["sites"] == ["fra1"] and sw1["device_roles"] == ["core-switch"]
+    assert sw1["device_types"] == ["c9300"] and sw1["manufacturers"] == ["cisco"] and sw1["platforms"] == ["ios-xe"]
+    assert sw1["regions"] == ["germany", "europe"] and sw1["site_groups"] == ["colo"]
+    assert sw1["status"] == {"value": "active", "label": "Active"}
+    assert sw1["tags"] == ["prod"]
     assert sw1["custom_fields"] == {"owner": "alice", "inv_name": "SW-ONE"}
-    assert sw1["local_context_data"] == {"snmp": "public"}
-    assert sw1["is_virtual"] is False
-    assert data.hosts["vm1"].vars["is_virtual"] is True
-    assert data.hosts["vm1"].vars["cluster"] == "cl1"
-    assert data.hosts["vm1"].vars["cluster_type"] == "vmware"
-    assert "config_context" not in sw1
+    assert sw1["local_context_data"] == [{"snmp": "public"}]
+    assert "facility" not in sw1 and "time_zone" not in sw1  # only when grouped by, as in 3.x
+    sw1 = inventory(group_by=["facility", "time_zone", "utc_offset"]).hosts["sw1"].vars
+    assert sw1["facility"] == "F1" and sw1["time_zone"] == "Europe_Berlin" and sw1["utc_offset"].startswith("plus_")
+    assert sw1["is_virtual"] is False and sw1["services"] == []
+    assert "config_context" not in sw1 and "tenants" not in sw1
+    vm1 = data.hosts["vm1"].vars
+    assert vm1["is_virtual"] is True and vm1["cluster"] == "cl1" and vm1["cluster_type"] == "vmware" and vm1["cluster_group"] == "g"
 
 
-def test_group_by_fields_and_paths(inventory, netbox):
+def test_singular_shapes_without_plurals(inventory, netbox):
     seed(netbox)
-    data = inventory(group_by=["site", "role", "device_type.manufacturer", "status", "tags", "is_virtual", "cluster.type"])
+    sw1 = inventory(plurals=False).hosts["sw1"].vars
+    assert sw1["site"] == "fra1" and sw1["role"] == "core-switch" and sw1["manufacturer"] == "cisco"
+    assert sw1["local_context_data"] == {"snmp": "public"}
+    assert sw1["regions"] == ["germany", "europe"]  # hierarchies are always lists
+
+
+def test_group_by_as_3x_named_groups(inventory, netbox):
+    seed(netbox)
+    data = inventory(group_by=["sites", "device_roles", "manufacturers", "status", "tags", "is_virtual", "cluster_type", "region"])
     groups = {name: sorted(h.name for h in g.get_hosts()) for name, g in data.groups.items()}
-    assert groups["site_fra1"] == ["sw1", "vm1"]
-    assert groups["site_lon1"] == ["sw2"]
-    assert groups["role_core_switch"] == ["sw1", "vm1"]
-    assert groups["role_network"] == ["sw2"]
-    assert groups["manufacturer_cisco"] == ["sw1", "sw2"]
+    assert groups["sites_fra1"] == ["sw1", "vm1"] and groups["sites_lon1"] == ["sw2"]
+    assert groups["device_roles_core_switch"] == ["sw1", "vm1"] and groups["device_roles_network"] == ["sw2"]
+    assert groups["manufacturers_cisco"] == ["sw1", "sw2"]
     assert groups["status_active"] == ["sw1", "vm1"]
     assert groups["tags_prod"] == ["sw1", "vm1"]
-    assert groups["is_virtual_true"] == ["vm1"]
+    assert groups["is_virtual"] == ["vm1"] and "is_virtual_false" not in groups
     assert groups["cluster_type_vmware"] == ["vm1"]
-
-
-def test_legacy_group_by_names(inventory, netbox):
-    seed(netbox)
-    data = inventory(group_by=["sites", "region", "device_roles", "manufacturers", "site_group"])
-    names = set(data.groups)
-    assert {"site_fra1", "region_germany", "region_europe", "role_core_switch", "manufacturer_cisco", "site_group_colo"} <= names
-
-
-def test_region_hierarchy_rolls_up_by_default(inventory, netbox):
-    seed(netbox)
-    data = inventory(group_by=["region"])
-    groups = {name: sorted(h.name for h in g.get_hosts()) for name, g in data.groups.items()}
-    assert groups["region_germany"] == ["sw1", "vm1"]
-    assert groups["region_europe"] == ["sw1", "sw2", "vm1"]
+    # region groups hold site groups, which hold the hosts
+    assert data.groups["sites_fra1"] in data.groups["region_germany"].child_groups
     assert data.groups["region_germany"] in data.groups["region_europe"].child_groups
+    assert groups["region_europe"] == ["sw1", "sw2", "vm1"]
 
 
-def test_role_hierarchy_is_opt_in(inventory, netbox):
+def test_singular_group_names_without_plurals(inventory, netbox):
     seed(netbox)
-    data = inventory(group_by=["role"])
-    groups = {name: sorted(h.name for h in g.get_hosts()) for name, g in data.groups.items()}
-    assert groups["role_network"] == ["sw2"]
-    data = inventory(group_by=["role"], parent_groups=["role"])
-    groups = {name: sorted(h.name for h in g.get_hosts()) for name, g in data.groups.items()}
-    assert groups["role_network"] == ["sw1", "sw2", "vm1"]
-    assert groups["role_core_switch"] == ["sw1", "vm1"]
-
-
-def test_plurals_and_raw_group_names(inventory, netbox):
-    seed(netbox)
-    data = inventory(group_by=["site"], plurals=True)
-    assert "sites_fra1" in data.groups
-    assert data.hosts["sw1"].vars["site"] == ["fra1"]
-    assert data.hosts["sw1"].vars["ansible_host"] == "10.0.0.1"
-    data = inventory(group_by=["site"], group_names_raw=True)
+    data = inventory(group_by=["site", "role", "manufacturer"], plurals=False)
+    assert {"site_fra1", "role_core_switch", "manufacturer_cisco"} <= set(data.groups)
+    data = inventory(group_by=["site"], plurals=False, group_names_raw=True)
     assert "fra1" in data.groups
+
+
+def test_group_by_paths_are_an_extension(inventory, netbox):
+    seed(netbox)
+    data = inventory(group_by=["device_type.manufacturer", "cluster.type", "role"], plurals=False)
+    groups = {name: sorted(h.name for h in g.get_hosts()) for name, g in data.groups.items()}
+    assert groups["device_type_manufacturer_cisco"] == ["sw1", "sw2"]
+    assert groups["cluster_type_vmware"] == ["vm1"]
+    assert groups["role_network"] == ["sw2"]
+    data = inventory(group_by=["role"], parent_groups=["role"], plurals=False)
+    groups = {name: sorted(h.name for h in g.get_hosts()) for name, g in data.groups.items()}
+    assert groups["role_network"] == ["sw1", "sw2", "vm1"] and groups["role_core_switch"] == ["sw1", "vm1"]
+
+
+def test_unknown_group_by_fails(inventory, netbox):
+    seed(netbox)
+    with pytest.raises(AnsibleParserError) as exc:
+        inventory(group_by=["colour"])
+    assert "colour" in str(exc.value)
 
 
 def test_query_filters(inventory, netbox):
@@ -170,7 +171,8 @@ def test_config_context_excluded_unless_asked(inventory, netbox):
     netbox.requests[:] = []
     netbox.get("NetBoxDevice", 1)["config_context"] = {"ntp": ["a"]}
     data = inventory(config_context=True)
-    assert data.hosts["sw1"].vars["config_context"] == {"ntp": ["a"]}
+    assert data.hosts["sw1"].vars["config_context"] == [{"ntp": ["a"]}]  # wrapped, with plurals on
+    assert inventory(config_context=True, plurals=False).hosts["sw1"].vars["config_context"] == {"ntp": ["a"]}
     data = inventory(config_context=True, flatten_config_context=True, flatten_custom_fields=True,
                      flatten_local_context_data=True)
     assert data.hosts["sw1"].vars["ntp"] == ["a"]
@@ -200,7 +202,7 @@ def test_interfaces_and_services(inventory, netbox):
         assert sw1["interfaces"][0]["ip_addresses"][0]["address"] == "192.0.2.1/24"
         assert [s["name"] for s in sw1["services"]] == ["ssh"]
         assert data.hosts["sw2"].vars["services"] == []
-        assert sorted(h.name for h in data.groups["services_ssh"].get_hosts()) == ["sw1"]
+        assert sorted(h.name for h in data.groups["service_ssh"].get_hosts()) == ["sw1"]  # 3.x: service_<name>
 
 
 def test_batched_requests_respect_uri_length(inventory, netbox):
@@ -232,13 +234,15 @@ def test_virtual_chassis_name(inventory, netbox):
     data = inventory(virtual_chassis_name=True, virtual_machines=False)
     assert "stack1" in data.hosts
     assert "stack1-1" not in data.hosts and "stack1-2" not in data.hosts
-    assert data.hosts["stack1"].vars["id"] == 3
+    # Without the option, the chassis is one host named after its master; the other members are not hosts (as in 3.x).
+    data = inventory(virtual_machines=False)
+    assert "stack1-1" in data.hosts and "stack1-2" not in data.hosts
 
 
 def test_site_data_and_prefixes(inventory, netbox):
     seed(netbox)
     netbox.add("NetBoxPrefix", prefix="10.1.0.0/16", scope_type="dcim.site", scope_id=1)
-    data = inventory(prefixes=True, virtual_machines=False)
+    data = inventory(prefixes=True, virtual_machines=False, plurals=False)
     site = data.hosts["sw1"].vars["site"]
     assert site["slug"] == "fra1"
     assert [p["prefix"] for p in site["prefixes"]] == ["10.1.0.0/16"]
@@ -247,16 +251,20 @@ def test_site_data_and_prefixes(inventory, netbox):
 
 def test_compose_and_keyed_groups(inventory, netbox):
     seed(netbox)
-    data = inventory(compose={"ansible_network_os": "platform"},
-                     keyed_groups=[{"key": "tenant", "prefix": "tenant"}])
+    # compose, groups and keyed_groups read the object as NetBox returns it, as in 3.x
+    data = inventory(compose={"ansible_network_os": "platform.slug", "rack_id": "rack.id"},
+                     keyed_groups=[{"key": "site.slug", "prefix": "by_site"}],
+                     groups={"switches": "name.startswith('sw')"})
     assert data.hosts["sw1"].vars["ansible_network_os"] == "ios-xe"
+    assert sorted(h.name for h in data.groups["by_site_fra1"].get_hosts()) == ["sw1", "vm1"]
+    assert sorted(h.name for h in data.groups["switches"].get_hosts()) == ["sw1", "sw2"]
 
 
 def test_rename_variables(inventory, netbox):
     seed(netbox)
-    data = inventory(rename_variables=[{"pattern": "^site$", "repl": "netbox_site"}])
-    assert data.hosts["sw1"].vars["netbox_site"] == "fra1"
-    assert "site" not in data.hosts["sw1"].vars
+    data = inventory(rename_variables=[{"pattern": "^sites$", "repl": "netbox_sites"}])
+    assert data.hosts["sw1"].vars["netbox_sites"] == ["fra1"]
+    assert "sites" not in data.hosts["sw1"].vars
 
 
 def test_bad_group_by_path(inventory, netbox):

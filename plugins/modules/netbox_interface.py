@@ -149,8 +149,11 @@ options:
         description:
           - Parent interface. A C(netbox_interface), by name, slug or ID, or a dict of filters.
           - Set to V(null) to clear it.
+          - The netbox.netbox 3.x name C(parent_interface) still works, until 5.0.0.
         type: raw
         required: false
+        aliases:
+          - parent_interface
       poe_mode:
         description:
           - Poe mode.
@@ -239,8 +242,11 @@ options:
         description:
           - Type.
           - One of the values NetBox defines; the label, such as the NetBox UI shows, is accepted too.
+          - The netbox.netbox 3.x name C(form_factor) still works, until 5.0.0.
         type: raw
         required: false
+        aliases:
+          - form_factor
       untagged_vlan:
         description:
           - The C(netbox_vlan), by name, slug or ID, or a dict of filters that identifies it.
@@ -294,6 +300,24 @@ options:
       - Use it when a playbook addresses objects differently from NetBox's natural key.
     type: list
     elements: str
+    required: false
+  return_format:
+    description:
+      - The shape of RV(interface) in the result.
+      - 'V(flat) is what netbox.netbox 3.x returned: a related object as its ID, a choice as its value,
+        tags as a list of IDs.'
+      - 'V(nested) is what the NetBox API returns: related objects with C(id), C(name), C(slug) and C(display),
+        choices with C(value) and C(label).'
+    type: str
+    choices:
+      - flat
+      - nested
+    default: flat
+  update_vc_child:
+    description:
+      - 'Deprecated and ignored: the interface found by device and name is updated wherever it sits in
+        the virtual chassis. Removed in 5.0.0.'
+    type: bool
     required: false
 notes:
   - 'Run with C(connection: local) on C(localhost); the module talks to the NetBox API, not to a managed
@@ -371,8 +395,11 @@ EXAMPLES = r"""
 """
 RETURN = r"""
 interface:
-  description: The interface as NetBox returns it, after the change.
-  returned: when the object exists after the task, and when it was deleted
+  description:
+    - 'The interface after the change, as O(return_format) says: by default with related objects as IDs
+      and choices as values, as netbox.netbox 3.x returned it.'
+    - V(null) when the object was already absent.
+  returned: always
   type: dict
 msg:
   description: What was done.
@@ -435,6 +462,7 @@ MODEL = {
             'read_only': True,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 1},
         },
         'channel_id': {
             'api': 'channel_id',
@@ -443,6 +471,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.7.0',
+            'validators': {'max_value': 1024, 'min_value': 1},
         },
         'channels': {
             'api': 'channels',
@@ -451,6 +480,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.7.0',
+            'validators': {'max_value': 1024, 'min_value': 1},
         },
         'connected_endpoints': {
             'api': 'connected_endpoints',
@@ -523,6 +553,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 200},
         },
         'device': {
             'api': 'device',
@@ -546,6 +577,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 50},
         },
         'enabled': {
             'api': 'enabled',
@@ -573,6 +605,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 64},
         },
         'lag': {
             'api': 'lag',
@@ -664,6 +697,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 50},
         },
         'module': {
             'api': 'module',
@@ -681,6 +715,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_value': 65536, 'min_value': 1},
         },
         'name': {
             'api': 'name',
@@ -690,6 +725,7 @@ MODEL = {
             'read_only': False,
             'required': True,
             'since': '4.6.0',
+            'validators': {'max_length': 64},
         },
         'owner': {
             'api': 'owner',
@@ -722,6 +758,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 50},
         },
         'poe_type': {
             'api': 'poe_type',
@@ -754,6 +791,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 50},
         },
         'primary_mac_address': {
             'api': 'primary_mac_address',
@@ -1182,6 +1220,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 50},
         },
         'rf_channel_frequency': {
             'api': 'rf_channel_frequency',
@@ -1214,6 +1253,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 30},
         },
         'speed': {
             'api': 'speed',
@@ -1222,6 +1262,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_value': 9223372036854775807, 'min_value': 0},
         },
         'tagged_vlans': {
             'api': 'tagged_vlans',
@@ -1248,6 +1289,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_value': 127, 'min_value': -40},
         },
         'type': {
             'api': 'type',
@@ -1743,6 +1785,7 @@ MODEL = {
             'read_only': False,
             'required': True,
             'since': '4.6.0',
+            'validators': {'max_length': 50},
         },
         'untagged_vlan': {
             'api': 'untagged_vlan',
@@ -1899,8 +1942,15 @@ MODEL = {
         'wireless_link_id',
         'wwn',
     ],
-    'identity': {'fields': ['name', 'device'], 'filters': {}, 'source': 'natural_key'},
+    'identity': {'fields': ['name', 'device'], 'filters': {}, 'namespaces': [], 'source': 'natural_key'},
     'immutable': ['device'],
+    'legacy': {
+        'form_factor': {'field': 'type', 'kind': 'alias'},
+        'parent_interface': {'field': 'parent', 'kind': 'alias'},
+    },
+    'legacy_options': {
+        'update_vc_child': 'the interface found by device and name is updated wherever it sits in the virtual chassis',
+    },
     'managed_in': None,
     'since': '4.6.0',
     'type_name': 'interface',
@@ -1927,7 +1977,12 @@ DATA_OPTIONS = {
     'mtu': {'required': False, 'type': 'int'},
     'name': {'required': False, 'type': 'str'},
     'owner': {'required': False, 'type': 'raw'},
-    'parent': {'required': False, 'type': 'raw'},
+    'parent': {
+        'aliases': ['parent_interface'],
+        'deprecated_aliases': [{'collection_name': 'netbox.netbox', 'name': 'parent_interface', 'version': '5.0.0'}],
+        'required': False,
+        'type': 'raw',
+    },
     'poe_mode': {'required': False, 'type': 'raw'},
     'poe_type': {'required': False, 'type': 'raw'},
     'primary_mac_address': {'required': False, 'type': 'raw'},
@@ -1940,7 +1995,12 @@ DATA_OPTIONS = {
     'tagged_vlans': {'elements': 'raw', 'required': False, 'type': 'list'},
     'tags': {'elements': 'raw', 'required': False, 'type': 'list'},
     'tx_power': {'required': False, 'type': 'int'},
-    'type': {'required': False, 'type': 'raw'},
+    'type': {
+        'aliases': ['form_factor'],
+        'deprecated_aliases': [{'collection_name': 'netbox.netbox', 'name': 'form_factor', 'version': '5.0.0'}],
+        'required': False,
+        'type': 'raw',
+    },
     'untagged_vlan': {'required': False, 'type': 'raw'},
     'vdcs': {'elements': 'raw', 'required': False, 'type': 'list'},
     'vlan_translation_policy': {'required': False, 'type': 'raw'},
@@ -1953,6 +2013,7 @@ DATA_OPTIONS = {
 def main():
     argument_spec = module_argument_spec(states=['present', 'absent'])
     argument_spec["data"] = dict(type="dict", required=True, options=DATA_OPTIONS)
+    argument_spec["update_vc_child"] = dict(type="bool", required=False)
     module = AnsibleModule(argument_spec=argument_spec, supports_check_mode=True)
     NetBoxModuleRunner(module, MODEL, REGISTRY, raw_params=_load_params()).run()
 

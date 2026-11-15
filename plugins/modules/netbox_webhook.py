@@ -131,6 +131,42 @@ options:
           - Requires NetBox 4.7.0 or later.
         type: int
         required: false
+      conditions:
+        description:
+          - 'Deprecated and ignored: NetBox 3.7 moved what a webhook fires on to netbox_event_rule. Removed
+            in 5.0.0.'
+        type: raw
+        required: false
+      content_types:
+        description:
+          - 'Deprecated and ignored: NetBox 3.7 moved what a webhook fires on to netbox_event_rule. Removed
+            in 5.0.0.'
+        type: raw
+        required: false
+      enabled:
+        description:
+          - 'Deprecated and ignored: NetBox 3.7 moved what a webhook fires on to netbox_event_rule. Removed
+            in 5.0.0.'
+        type: raw
+        required: false
+      type_create:
+        description:
+          - 'Deprecated and ignored: NetBox 3.7 moved what a webhook fires on to netbox_event_rule. Removed
+            in 5.0.0.'
+        type: raw
+        required: false
+      type_delete:
+        description:
+          - 'Deprecated and ignored: NetBox 3.7 moved what a webhook fires on to netbox_event_rule. Removed
+            in 5.0.0.'
+        type: raw
+        required: false
+      type_update:
+        description:
+          - 'Deprecated and ignored: NetBox 3.7 moved what a webhook fires on to netbox_event_rule. Removed
+            in 5.0.0.'
+        type: raw
+        required: false
   state:
     description:
       - Whether the object should exist.
@@ -146,6 +182,18 @@ options:
     type: list
     elements: str
     required: false
+  return_format:
+    description:
+      - The shape of RV(webhook) in the result.
+      - 'V(flat) is what netbox.netbox 3.x returned: a related object as its ID, a choice as its value,
+        tags as a list of IDs.'
+      - 'V(nested) is what the NetBox API returns: related objects with C(id), C(name), C(slug) and C(display),
+        choices with C(value) and C(label).'
+    type: str
+    choices:
+      - flat
+      - nested
+    default: flat
 notes:
   - 'Run with C(connection: local) on C(localhost); the module talks to the NetBox API, not to a managed
     host.'
@@ -174,8 +222,11 @@ EXAMPLES = r"""
 """
 RETURN = r"""
 webhook:
-  description: The webhook as NetBox returns it, after the change.
-  returned: when the object exists after the task, and when it was deleted
+  description:
+    - 'The webhook after the change, as O(return_format) says: by default with related objects as IDs
+      and choices as values, as netbox.netbox 3.x returned it.'
+    - V(null) when the object was already absent.
+  returned: always
   type: dict
 msg:
   description: What was done.
@@ -219,6 +270,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 4096},
         },
         'created': {
             'api': 'created',
@@ -246,6 +298,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 200},
         },
         'http_content_type': {
             'api': 'http_content_type',
@@ -255,6 +308,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 100},
         },
         'http_method': {
             'api': 'http_method',
@@ -269,6 +323,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 30},
         },
         'last_updated': {
             'api': 'last_updated',
@@ -287,6 +342,7 @@ MODEL = {
             'read_only': False,
             'required': True,
             'since': '4.6.0',
+            'validators': {'max_length': 150},
         },
         'owner': {
             'api': 'owner',
@@ -305,6 +361,7 @@ MODEL = {
             'read_only': False,
             'required': True,
             'since': '4.6.0',
+            'validators': {'max_length': 500},
         },
         'secret': {
             'api': 'secret',
@@ -315,6 +372,7 @@ MODEL = {
             'required': False,
             'secret': True,
             'since': '4.6.0',
+            'validators': {'max_length': 255},
         },
         'ssl_verification': {
             'api': 'ssl_verification',
@@ -340,6 +398,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.7.0',
+            'validators': {'max_value': 3600, 'min_value': 1},
         },
     },
     'filters': [
@@ -366,8 +425,16 @@ MODEL = {
         'timeout',
         'updated_by_request',
     ],
-    'identity': {'fields': ['name'], 'filters': {}, 'source': 'natural_key'},
+    'identity': {'fields': ['name'], 'filters': {}, 'namespaces': [], 'source': 'natural_key'},
     'immutable': [],
+    'legacy': {
+        'conditions': {'kind': 'dropped', 'reason': 'NetBox 3.7 moved what a webhook fires on to netbox_event_rule.'},
+        'content_types': {'kind': 'dropped', 'reason': 'NetBox 3.7 moved what a webhook fires on to netbox_event_rule.'},
+        'enabled': {'kind': 'dropped', 'reason': 'NetBox 3.7 moved what a webhook fires on to netbox_event_rule.'},
+        'type_create': {'kind': 'dropped', 'reason': 'NetBox 3.7 moved what a webhook fires on to netbox_event_rule.'},
+        'type_delete': {'kind': 'dropped', 'reason': 'NetBox 3.7 moved what a webhook fires on to netbox_event_rule.'},
+        'type_update': {'kind': 'dropped', 'reason': 'NetBox 3.7 moved what a webhook fires on to netbox_event_rule.'},
+    },
     'managed_in': None,
     'since': '4.6.0',
     'type_name': 'webhook',
@@ -379,8 +446,11 @@ DATA_OPTIONS = {
     'additional_headers': {'required': False, 'type': 'str'},
     'body_template': {'required': False, 'type': 'str'},
     'ca_file_path': {'required': False, 'type': 'str'},
+    'conditions': {'required': False, 'type': 'raw'},
+    'content_types': {'required': False, 'type': 'raw'},
     'custom_fields': {'required': False, 'type': 'raw'},
     'description': {'required': False, 'type': 'str'},
+    'enabled': {'required': False, 'type': 'raw'},
     'http_content_type': {'required': False, 'type': 'str'},
     'http_method': {'required': False, 'type': 'raw'},
     'name': {'required': False, 'type': 'str'},
@@ -390,6 +460,9 @@ DATA_OPTIONS = {
     'ssl_verification': {'required': False, 'type': 'bool'},
     'tags': {'elements': 'raw', 'required': False, 'type': 'list'},
     'timeout': {'required': False, 'type': 'int'},
+    'type_create': {'required': False, 'type': 'raw'},
+    'type_delete': {'required': False, 'type': 'raw'},
+    'type_update': {'required': False, 'type': 'raw'},
 }
 
 

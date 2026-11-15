@@ -78,8 +78,11 @@ options:
         description:
           - The primary function of this prefix. A C(netbox_role), by name, slug or ID, or a dict of filters.
           - Set to V(null) to clear it.
+          - The netbox.netbox 3.x name C(prefix_role) still works, until 5.0.0.
         type: raw
         required: false
+        aliases:
+          - prefix_role
       scope:
         description:
           - 'The object this is assigned to: one of C(netbox_location), C(netbox_region), C(netbox_site),
@@ -135,6 +138,29 @@ options:
           - When allocating, NetBox sets it from the source.
         type: raw
         required: false
+      family:
+        description:
+          - 'Deprecated and ignored: NetBox derives the address family from the prefix. Removed in 5.0.0.'
+        type: raw
+        required: false
+      parent:
+        description:
+          - 'Deprecated: netbox.netbox 3.x''s way of allocating with O(first_available); use O(allocate_from.parent).
+            Removed in 5.0.0.'
+        type: raw
+        required: false
+      prefix_length:
+        description:
+          - 'Deprecated: netbox.netbox 3.x''s way of allocating with O(first_available); use O(allocate_from.prefix_length).
+            Removed in 5.0.0.'
+        type: raw
+        required: false
+      site:
+        description:
+          - 'Deprecated: the netbox.netbox 3.x form of C(scope); write C(scope: {type: dcim.site, name:
+            ...}). Removed in 5.0.0.'
+        type: raw
+        required: false
   state:
     description:
       - Whether the object should exist.
@@ -152,6 +178,18 @@ options:
     type: list
     elements: str
     required: false
+  return_format:
+    description:
+      - The shape of RV(prefix) in the result.
+      - 'V(flat) is what netbox.netbox 3.x returned: a related object as its ID, a choice as its value,
+        tags as a list of IDs.'
+      - 'V(nested) is what the NetBox API returns: related objects with C(id), C(name), C(slug) and C(display),
+        choices with C(value) and C(label).'
+    type: str
+    choices:
+      - flat
+      - nested
+    default: flat
   allocate_from:
     description:
       - 'Have NetBox choose C(prefix): the first free one in the given C(parent). Give this or C(prefix).
@@ -170,6 +208,12 @@ options:
           - Mask length of the prefix to allocate.
         type: int
         required: true
+  first_available:
+    description:
+      - 'Deprecated and ignored: without it, parent and prefix_length were ignored by 3.x as well. Removed
+        in 5.0.0.'
+    type: bool
+    required: false
 notes:
   - 'Run with C(connection: local) on C(localhost); the module talks to the NetBox API, not to a managed
     host.'
@@ -197,8 +241,11 @@ EXAMPLES = r"""
 """
 RETURN = r"""
 prefix:
-  description: The prefix as NetBox returns it, after the change.
-  returned: when the object exists after the task, and when it was deleted
+  description:
+    - 'The prefix after the change, as O(return_format) says: by default with related objects as IDs and
+      choices as values, as netbox.netbox 3.x returned it.'
+    - V(null) when the object was already absent.
+  returned: always
   type: dict
 msg:
   description: What was done.
@@ -275,6 +322,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 200},
         },
         'family': {
             'api': 'family',
@@ -328,6 +376,7 @@ MODEL = {
             'read_only': False,
             'required': True,
             'since': '4.6.0',
+            'validators': {'server_only': ['prefix_validator']},
         },
         'role': {
             'api': 'role',
@@ -356,6 +405,7 @@ MODEL = {
             'required': False,
             'set_with': 'scope_type',
             'since': '4.6.0',
+            'validators': {'max_value': 9223372036854775807, 'min_value': 0},
         },
         'scope_type': {
             'api': 'scope_type',
@@ -385,6 +435,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 50},
         },
         'tags': {
             'api': 'tags',
@@ -477,8 +528,16 @@ MODEL = {
         'within',
         'within_include',
     ],
-    'identity': {'fields': ['prefix', 'vrf'], 'filters': {}, 'source': 'declared'},
+    'identity': {'fields': ['prefix', 'vrf'], 'filters': {}, 'namespaces': ['vrf'], 'source': 'declared'},
     'immutable': [],
+    'legacy': {
+        'family': {'kind': 'dropped', 'reason': 'NetBox derives the address family from the prefix.'},
+        'parent': {'attribute': 'parent', 'kind': 'allocate', 'when_option': 'first_available'},
+        'prefix_length': {'attribute': 'prefix_length', 'kind': 'allocate', 'when_option': 'first_available'},
+        'prefix_role': {'field': 'role', 'kind': 'alias'},
+        'site': {'field': 'scope', 'kind': 'polymorphic', 'type': 'dcim.site', 'type_from': None},
+    },
+    'legacy_options': {'first_available': 'without it, parent and prefix_length were ignored by 3.x as well'},
     'managed_in': None,
     'since': '4.6.0',
     'type_name': 'prefix',
@@ -490,14 +549,23 @@ DATA_OPTIONS = {
     'comments': {'required': False, 'type': 'str'},
     'custom_fields': {'required': False, 'type': 'raw'},
     'description': {'required': False, 'type': 'str'},
+    'family': {'required': False, 'type': 'raw'},
     'is_pool': {'required': False, 'type': 'bool'},
     'mark_utilized': {'required': False, 'type': 'bool'},
     'owner': {'required': False, 'type': 'raw'},
+    'parent': {'required': False, 'type': 'raw'},
     'prefix': {'required': False, 'type': 'str'},
-    'role': {'required': False, 'type': 'raw'},
+    'prefix_length': {'required': False, 'type': 'raw'},
+    'role': {
+        'aliases': ['prefix_role'],
+        'deprecated_aliases': [{'collection_name': 'netbox.netbox', 'name': 'prefix_role', 'version': '5.0.0'}],
+        'required': False,
+        'type': 'raw',
+    },
     'scope': {'required': False, 'type': 'raw'},
     'scope_id': {'required': False, 'type': 'int'},
     'scope_type': {'required': False, 'type': 'str'},
+    'site': {'required': False, 'type': 'raw'},
     'status': {'required': False, 'type': 'raw'},
     'tags': {'elements': 'raw', 'required': False, 'type': 'list'},
     'tenant': {'required': False, 'type': 'raw'},
@@ -516,6 +584,7 @@ def main():
     argument_spec = module_argument_spec(states=['present', 'absent', 'new'])
     argument_spec["data"] = dict(type="dict", required=True, options=DATA_OPTIONS)
     argument_spec["allocate_from"] = ALLOCATE_FROM
+    argument_spec["first_available"] = dict(type="bool", required=False)
     module = AnsibleModule(argument_spec=argument_spec, supports_check_mode=True)
     NetBoxModuleRunner(module, MODEL, REGISTRY, raw_params=_load_params()).run()
 

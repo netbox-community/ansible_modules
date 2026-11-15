@@ -83,6 +83,18 @@ options:
     type: list
     elements: str
     required: false
+  return_format:
+    description:
+      - The shape of RV(l2vpn_termination) in the result.
+      - 'V(flat) is what netbox.netbox 3.x returned: a related object as its ID, a choice as its value,
+        tags as a list of IDs.'
+      - 'V(nested) is what the NetBox API returns: related objects with C(id), C(name), C(slug) and C(display),
+        choices with C(value) and C(label).'
+    type: str
+    choices:
+      - flat
+      - nested
+    default: flat
 notes:
   - 'Run with C(connection: local) on C(localhost); the module talks to the NetBox API, not to a managed
     host.'
@@ -132,8 +144,11 @@ EXAMPLES = r"""
 """
 RETURN = r"""
 l2vpn_termination:
-  description: The l2vpn termination as NetBox returns it, after the change.
-  returned: when the object exists after the task, and when it was deleted
+  description:
+    - 'The l2vpn termination after the change, as O(return_format) says: by default with related objects
+      as IDs and choices as values, as netbox.netbox 3.x returned it.'
+    - V(null) when the object was already absent.
+  returned: always
   type: dict
 msg:
   description: What was done.
@@ -168,6 +183,7 @@ MODEL = {
             'required': True,
             'set_with': 'assigned_object_type',
             'since': '4.6.0',
+            'validators': {'max_value': 9223372036854775807, 'min_value': 0},
         },
         'assigned_object_type': {
             'api': 'assigned_object_type',
@@ -256,7 +272,12 @@ MODEL = {
         'vminterface',
         'vminterface_id',
     ],
-    'identity': {'fields': ['assigned_object_id', 'assigned_object_type'], 'filters': {}, 'source': 'natural_key'},
+    'identity': {
+        'fields': ['assigned_object_id', 'assigned_object_type'],
+        'filters': {},
+        'namespaces': [],
+        'source': 'natural_key',
+    },
     'immutable': [],
     'managed_in': None,
     'since': '4.6.0',

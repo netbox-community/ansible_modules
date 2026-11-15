@@ -144,6 +144,18 @@ options:
     type: list
     elements: str
     required: false
+  return_format:
+    description:
+      - The shape of RV(wireless_link) in the result.
+      - 'V(flat) is what netbox.netbox 3.x returned: a related object as its ID, a choice as its value,
+        tags as a list of IDs.'
+      - 'V(nested) is what the NetBox API returns: related objects with C(id), C(name), C(slug) and C(display),
+        choices with C(value) and C(label).'
+    type: str
+    choices:
+      - flat
+      - nested
+    default: flat
 notes:
   - 'Run with C(connection: local) on C(localhost); the module talks to the NetBox API, not to a managed
     host.'
@@ -293,8 +305,11 @@ EXAMPLES = r"""
 """
 RETURN = r"""
 wireless_link:
-  description: The wireless link as NetBox returns it, after the change.
-  returned: when the object exists after the task, and when it was deleted
+  description:
+    - 'The wireless link after the change, as O(return_format) says: by default with related objects as
+      IDs and choices as values, as netbox.netbox 3.x returned it.'
+    - V(null) when the object was already absent.
+  returned: always
   type: dict
 msg:
   description: What was done.
@@ -325,6 +340,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 50},
         },
         'auth_psk': {
             'api': 'auth_psk',
@@ -335,6 +351,7 @@ MODEL = {
             'required': False,
             'secret': True,
             'since': '4.6.0',
+            'validators': {'max_length': 64},
         },
         'auth_type': {
             'api': 'auth_type',
@@ -354,6 +371,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 50},
         },
         'comments': {
             'api': 'comments',
@@ -390,6 +408,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 200},
         },
         'distance': {
             'api': 'distance',
@@ -412,6 +431,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 50},
         },
         'interface_a': {
             'api': 'interface_a',
@@ -457,6 +477,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 32},
         },
         'status': {
             'api': 'status',
@@ -471,6 +492,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 50},
         },
         'tags': {
             'api': 'tags',
@@ -520,7 +542,7 @@ MODEL = {
         'tenant_id',
         'updated_by_request',
     ],
-    'identity': {'fields': ['interface_a', 'interface_b'], 'filters': {}, 'source': 'natural_key'},
+    'identity': {'fields': ['interface_a', 'interface_b'], 'filters': {}, 'namespaces': [], 'source': 'natural_key'},
     'immutable': [],
     'managed_in': None,
     'since': '4.6.0',

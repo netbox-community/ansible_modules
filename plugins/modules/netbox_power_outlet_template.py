@@ -80,8 +80,11 @@ options:
           - The C(netbox_power_port_template), by name, slug or ID, or a dict of filters that identifies
             it.
           - Set to V(null) to clear it.
+          - The netbox.netbox 3.x name C(power_port_template) still works, until 5.0.0.
         type: raw
         required: false
+        aliases:
+          - power_port_template
       type:
         description:
           - Type.
@@ -104,6 +107,18 @@ options:
     type: list
     elements: str
     required: false
+  return_format:
+    description:
+      - The shape of RV(power_outlet_template) in the result.
+      - 'V(flat) is what netbox.netbox 3.x returned: a related object as its ID, a choice as its value,
+        tags as a list of IDs.'
+      - 'V(nested) is what the NetBox API returns: related objects with C(id), C(name), C(slug) and C(display),
+        choices with C(value) and C(label).'
+    type: str
+    choices:
+      - flat
+      - nested
+    default: flat
 notes:
   - 'Run with C(connection: local) on C(localhost); the module talks to the NetBox API, not to a managed
     host.'
@@ -154,8 +169,11 @@ EXAMPLES = r"""
 """
 RETURN = r"""
 power_outlet_template:
-  description: The power outlet template as NetBox returns it, after the change.
-  returned: when the object exists after the task, and when it was deleted
+  description:
+    - 'The power outlet template after the change, as O(return_format) says: by default with related objects
+      as IDs and choices as values, as netbox.netbox 3.x returned it.'
+    - V(null) when the object was already absent.
+  returned: always
   type: dict
 msg:
   description: What was done.
@@ -181,6 +199,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 6, 'patterns': ['^[0-9a-f]{6}$']},
         },
         'created': {
             'api': 'created',
@@ -199,6 +218,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 200},
         },
         'device_type': {
             'api': 'device_type',
@@ -222,6 +242,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 50},
         },
         'label': {
             'api': 'label',
@@ -231,6 +252,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 64},
         },
         'last_updated': {
             'api': 'last_updated',
@@ -258,6 +280,7 @@ MODEL = {
             'read_only': False,
             'required': True,
             'since': '4.6.0',
+            'validators': {'max_length': 64},
         },
         'power_port': {
             'api': 'power_port',
@@ -483,6 +506,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 50},
         },
     },
     'filters': [
@@ -503,8 +527,9 @@ MODEL = {
         'type',
         'updated_by_request',
     ],
-    'identity': {'fields': ['name', 'device_type'], 'filters': {}, 'source': 'natural_key'},
+    'identity': {'fields': ['name', 'device_type'], 'filters': {}, 'namespaces': ['device_type'], 'source': 'natural_key'},
     'immutable': ['device_type'],
+    'legacy': {'power_port_template': {'field': 'power_port', 'kind': 'alias'}},
     'managed_in': None,
     'since': '4.6.0',
     'type_name': 'power_outlet_template',
@@ -520,7 +545,12 @@ DATA_OPTIONS = {
     'label': {'required': False, 'type': 'str'},
     'module_type': {'required': False, 'type': 'raw'},
     'name': {'required': False, 'type': 'str'},
-    'power_port': {'required': False, 'type': 'raw'},
+    'power_port': {
+        'aliases': ['power_port_template'],
+        'deprecated_aliases': [{'collection_name': 'netbox.netbox', 'name': 'power_port_template', 'version': '5.0.0'}],
+        'required': False,
+        'type': 'raw',
+    },
     'type': {'required': False, 'type': 'raw'},
 }
 

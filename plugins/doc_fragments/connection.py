@@ -50,6 +50,7 @@ options:
   timeout:
     description:
       - Seconds to wait for each request to NetBox.
+      - Read from the E(NETBOX_TIMEOUT) environment variable when not given.
     type: int
     default: 60
 """

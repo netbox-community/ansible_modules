@@ -54,8 +54,11 @@ options:
         description:
           - The C(netbox_tenant_group), by name, slug or ID, or a dict of filters that identifies it.
           - Set to V(null) to clear it.
+          - The netbox.netbox 3.x name C(tenant_group) still works, until 5.0.0.
         type: raw
         required: false
+        aliases:
+          - tenant_group
       name:
         description:
           - Name of the object.
@@ -94,6 +97,18 @@ options:
     type: list
     elements: str
     required: false
+  return_format:
+    description:
+      - The shape of RV(tenant) in the result.
+      - 'V(flat) is what netbox.netbox 3.x returned: a related object as its ID, a choice as its value,
+        tags as a list of IDs.'
+      - 'V(nested) is what the NetBox API returns: related objects with C(id), C(name), C(slug) and C(display),
+        choices with C(value) and C(label).'
+    type: str
+    choices:
+      - flat
+      - nested
+    default: flat
 notes:
   - 'Run with C(connection: local) on C(localhost); the module talks to the NetBox API, not to a managed
     host.'
@@ -122,8 +137,11 @@ EXAMPLES = r"""
 """
 RETURN = r"""
 tenant:
-  description: The tenant as NetBox returns it, after the change.
-  returned: when the object exists after the task, and when it was deleted
+  description:
+    - 'The tenant after the change, as O(return_format) says: by default with related objects as IDs and
+      choices as values, as netbox.netbox 3.x returned it.'
+    - V(null) when the object was already absent.
+  returned: always
   type: dict
 msg:
   description: What was done.
@@ -194,6 +212,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 200},
         },
         'device_count': {
             'api': 'device_count',
@@ -239,6 +258,7 @@ MODEL = {
             'read_only': False,
             'required': True,
             'since': '4.6.0',
+            'validators': {'max_length': 100},
         },
         'owner': {
             'api': 'owner',
@@ -285,6 +305,7 @@ MODEL = {
             'required': True,
             'since': '4.6.0',
             'slug_source': 'name',
+            'validators': {'max_length': 100, 'patterns': ['^[-a-zA-Z0-9_]+$']},
         },
         'tags': {
             'api': 'tags',
@@ -346,8 +367,9 @@ MODEL = {
         'tag_id',
         'updated_by_request',
     ],
-    'identity': {'fields': ['name', 'group'], 'filters': {}, 'source': 'natural_key'},
+    'identity': {'fields': ['name', 'group'], 'filters': {}, 'namespaces': [], 'source': 'natural_key'},
     'immutable': [],
+    'legacy': {'tenant_group': {'field': 'group', 'kind': 'alias'}},
     'managed_in': None,
     'since': '4.6.0',
     'type_name': 'tenant',
@@ -359,7 +381,12 @@ DATA_OPTIONS = {
     'comments': {'required': False, 'type': 'str'},
     'custom_fields': {'required': False, 'type': 'raw'},
     'description': {'required': False, 'type': 'str'},
-    'group': {'required': False, 'type': 'raw'},
+    'group': {
+        'aliases': ['tenant_group'],
+        'deprecated_aliases': [{'collection_name': 'netbox.netbox', 'name': 'tenant_group', 'version': '5.0.0'}],
+        'required': False,
+        'type': 'raw',
+    },
     'name': {'required': False, 'type': 'str'},
     'owner': {'required': False, 'type': 'raw'},
     'slug': {'required': False, 'type': 'str'},

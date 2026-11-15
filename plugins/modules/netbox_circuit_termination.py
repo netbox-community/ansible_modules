@@ -115,6 +115,18 @@ options:
           - Set to an empty string to clear it.
         type: str
         required: false
+      provider_network:
+        description:
+          - 'Deprecated: the netbox.netbox 3.x form of C(termination); write C(termination: {type: circuits.providernetwork,
+            name: ...}). Removed in 5.0.0.'
+        type: raw
+        required: false
+      site:
+        description:
+          - 'Deprecated: the netbox.netbox 3.x form of C(termination); write C(termination: {type: dcim.site,
+            name: ...}). Removed in 5.0.0.'
+        type: raw
+        required: false
   state:
     description:
       - Whether the object should exist.
@@ -130,6 +142,18 @@ options:
     type: list
     elements: str
     required: false
+  return_format:
+    description:
+      - The shape of RV(circuit_termination) in the result.
+      - 'V(flat) is what netbox.netbox 3.x returned: a related object as its ID, a choice as its value,
+        tags as a list of IDs.'
+      - 'V(nested) is what the NetBox API returns: related objects with C(id), C(name), C(slug) and C(display),
+        choices with C(value) and C(label).'
+    type: str
+    choices:
+      - flat
+      - nested
+    default: flat
 notes:
   - 'Run with C(connection: local) on C(localhost); the module talks to the NetBox API, not to a managed
     host.'
@@ -209,8 +233,11 @@ EXAMPLES = r"""
 """
 RETURN = r"""
 circuit_termination:
-  description: The circuit termination as NetBox returns it, after the change.
-  returned: when the object exists after the task, and when it was deleted
+  description:
+    - 'The circuit termination after the change, as O(return_format) says: by default with related objects
+      as IDs and choices as values, as netbox.netbox 3.x returned it.'
+    - V(null) when the object was already absent.
+  returned: always
   type: dict
 msg:
   description: What was done.
@@ -254,6 +281,7 @@ MODEL = {
             'read_only': True,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 1},
         },
         'circuit': {
             'api': 'circuit',
@@ -290,6 +318,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 200},
         },
         'last_updated': {
             'api': 'last_updated',
@@ -333,6 +362,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_value': 2147483647, 'min_value': 0},
         },
         'pp_info': {
             'api': 'pp_info',
@@ -342,6 +372,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 100},
         },
         'tags': {
             'api': 'tags',
@@ -360,6 +391,7 @@ MODEL = {
             'read_only': False,
             'required': True,
             'since': '4.6.0',
+            'validators': {'max_length': 1},
         },
         'termination': {
             'api': 'termination',
@@ -379,6 +411,7 @@ MODEL = {
             'required': True,
             'set_with': 'termination_type',
             'since': '4.6.0',
+            'validators': {'max_value': 9223372036854775807, 'min_value': 0},
         },
         'termination_type': {
             'api': 'termination_type',
@@ -397,6 +430,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_value': 2147483647, 'min_value': 0},
         },
         'xconnect_id': {
             'api': 'xconnect_id',
@@ -406,6 +440,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 50},
         },
     },
     'filters': [
@@ -446,8 +481,12 @@ MODEL = {
         'upstream_speed',
         'xconnect_id',
     ],
-    'identity': {'fields': ['term_side', 'circuit'], 'filters': {}, 'source': 'natural_key'},
+    'identity': {'fields': ['term_side', 'circuit'], 'filters': {}, 'namespaces': [], 'source': 'natural_key'},
     'immutable': [],
+    'legacy': {
+        'provider_network': {'field': 'termination', 'kind': 'polymorphic', 'type': 'circuits.providernetwork', 'type_from': None},
+        'site': {'field': 'termination', 'kind': 'polymorphic', 'type': 'dcim.site', 'type_from': None},
+    },
     'managed_in': None,
     'since': '4.6.0',
     'type_name': 'circuit_termination',
@@ -462,6 +501,8 @@ DATA_OPTIONS = {
     'mark_connected': {'required': False, 'type': 'bool'},
     'port_speed': {'required': False, 'type': 'int'},
     'pp_info': {'required': False, 'type': 'str'},
+    'provider_network': {'required': False, 'type': 'raw'},
+    'site': {'required': False, 'type': 'raw'},
     'tags': {'elements': 'raw', 'required': False, 'type': 'list'},
     'term_side': {'required': False, 'type': 'raw'},
     'termination': {'required': False, 'type': 'raw'},

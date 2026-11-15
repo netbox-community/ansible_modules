@@ -130,8 +130,11 @@ options:
       type:
         description:
           - The C(netbox_circuit_type), by name, slug or ID, or a dict of filters that identifies it.
+          - The netbox.netbox 3.x name C(circuit_type) still works, until 5.0.0.
         type: raw
         required: false
+        aliases:
+          - circuit_type
   state:
     description:
       - Whether the object should exist.
@@ -147,6 +150,18 @@ options:
     type: list
     elements: str
     required: false
+  return_format:
+    description:
+      - The shape of RV(circuit) in the result.
+      - 'V(flat) is what netbox.netbox 3.x returned: a related object as its ID, a choice as its value,
+        tags as a list of IDs.'
+      - 'V(nested) is what the NetBox API returns: related objects with C(id), C(name), C(slug) and C(display),
+        choices with C(value) and C(label).'
+    type: str
+    choices:
+      - flat
+      - nested
+    default: flat
 notes:
   - 'Run with C(connection: local) on C(localhost); the module talks to the NetBox API, not to a managed
     host.'
@@ -193,8 +208,11 @@ EXAMPLES = r"""
 """
 RETURN = r"""
 circuit:
-  description: The circuit as NetBox returns it, after the change.
-  returned: when the object exists after the task, and when it was deleted
+  description:
+    - 'The circuit after the change, as O(return_format) says: by default with related objects as IDs
+      and choices as values, as netbox.netbox 3.x returned it.'
+    - V(null) when the object was already absent.
+  returned: always
   type: dict
 msg:
   description: What was done.
@@ -230,6 +248,7 @@ MODEL = {
             'read_only': False,
             'required': True,
             'since': '4.6.0',
+            'validators': {'max_length': 100},
         },
         'comments': {
             'api': 'comments',
@@ -247,6 +266,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_value': 2147483647, 'min_value': 0},
         },
         'created': {
             'api': 'created',
@@ -274,6 +294,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 200},
         },
         'distance': {
             'api': 'distance',
@@ -296,6 +317,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 50},
         },
         'install_date': {
             'api': 'install_date',
@@ -362,6 +384,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 50},
         },
         'tags': {
             'api': 'tags',
@@ -465,8 +488,9 @@ MODEL = {
         'type_id',
         'updated_by_request',
     ],
-    'identity': {'fields': ['cid', 'provider'], 'filters': {}, 'source': 'natural_key'},
+    'identity': {'fields': ['cid', 'provider'], 'filters': {}, 'namespaces': [], 'source': 'natural_key'},
     'immutable': [],
+    'legacy': {'circuit_type': {'field': 'type', 'kind': 'alias'}},
     'managed_in': None,
     'since': '4.6.0',
     'type_name': 'circuit',
@@ -490,7 +514,12 @@ DATA_OPTIONS = {
     'tags': {'elements': 'raw', 'required': False, 'type': 'list'},
     'tenant': {'required': False, 'type': 'raw'},
     'termination_date': {'required': False, 'type': 'str'},
-    'type': {'required': False, 'type': 'raw'},
+    'type': {
+        'aliases': ['circuit_type'],
+        'deprecated_aliases': [{'collection_name': 'netbox.netbox', 'name': 'circuit_type', 'version': '5.0.0'}],
+        'required': False,
+        'type': 'raw',
+    },
 }
 
 

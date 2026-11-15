@@ -97,9 +97,12 @@ options:
       object_types:
         description:
           - The object type(s) to which this template applies.
+          - The netbox.netbox 3.x name C(content_types) still works, until 5.0.0.
         type: list
         elements: str
         required: false
+        aliases:
+          - content_types
       owner:
         description:
           - The owner responsible for the object.
@@ -112,6 +115,12 @@ options:
           - NetBox replaces this with the content of the data file C(data_file) names whenever the object
             syncs.
         type: str
+        required: false
+      content_type:
+        description:
+          - 'Deprecated: the netbox.netbox 3.x form of C(object_types), which takes a list. Removed in
+            5.0.0.'
+        type: raw
         required: false
   state:
     description:
@@ -130,6 +139,18 @@ options:
     type: list
     elements: str
     required: false
+  return_format:
+    description:
+      - The shape of RV(export_template) in the result.
+      - 'V(flat) is what netbox.netbox 3.x returned: a related object as its ID, a choice as its value,
+        tags as a list of IDs.'
+      - 'V(nested) is what the NetBox API returns: related objects with C(id), C(name), C(slug) and C(display),
+        choices with C(value) and C(label).'
+    type: str
+    choices:
+      - flat
+      - nested
+    default: flat
 notes:
   - 'Run with C(connection: local) on C(localhost); the module talks to the NetBox API, not to a managed
     host.'
@@ -159,8 +180,11 @@ EXAMPLES = r"""
 """
 RETURN = r"""
 export_template:
-  description: The export template as NetBox returns it, after the change.
-  returned: when the object exists after the task, and when it was deleted
+  description:
+    - 'The export template after the change, as O(return_format) says: by default with related objects
+      as IDs and choices as values, as netbox.netbox 3.x returned it.'
+    - V(null) when the object was already absent.
+  returned: always
   type: dict
 msg:
   description: What was done.
@@ -239,6 +263,7 @@ MODEL = {
             'read_only': True,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 1000},
         },
         'data_source': {
             'api': 'data_source',
@@ -266,6 +291,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 200},
         },
         'environment_params': {
             'api': 'environment_params',
@@ -283,6 +309,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 15},
         },
         'file_name': {
             'api': 'file_name',
@@ -292,6 +319,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 200},
         },
         'last_updated': {
             'api': 'last_updated',
@@ -310,6 +338,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 50},
         },
         'name': {
             'api': 'name',
@@ -319,6 +348,7 @@ MODEL = {
             'read_only': False,
             'required': True,
             'since': '4.6.0',
+            'validators': {'max_length': 100},
         },
         'object_types': {
             'api': 'object_types',
@@ -374,8 +404,12 @@ MODEL = {
         'q',
         'updated_by_request',
     ],
-    'identity': {'fields': ['name'], 'filters': {}, 'source': 'declared'},
+    'identity': {'fields': ['name'], 'filters': {}, 'namespaces': [], 'source': 'declared'},
     'immutable': [],
+    'legacy': {
+        'content_type': {'field': 'object_types', 'kind': 'wrap'},
+        'content_types': {'field': 'object_types', 'kind': 'alias'},
+    },
     'managed_in': None,
     'since': '4.6.0',
     'type_name': 'export_template',
@@ -386,6 +420,7 @@ MODEL = {
 DATA_OPTIONS = {
     'as_attachment': {'required': False, 'type': 'bool'},
     'auto_sync_enabled': {'required': False, 'type': 'bool'},
+    'content_type': {'required': False, 'type': 'raw'},
     'data_file': {'required': False, 'type': 'raw'},
     'data_source': {'required': False, 'type': 'raw'},
     'description': {'required': False, 'type': 'str'},
@@ -394,7 +429,13 @@ DATA_OPTIONS = {
     'file_name': {'required': False, 'type': 'str'},
     'mime_type': {'required': False, 'type': 'str'},
     'name': {'required': False, 'type': 'str'},
-    'object_types': {'elements': 'str', 'required': False, 'type': 'list'},
+    'object_types': {
+        'aliases': ['content_types'],
+        'deprecated_aliases': [{'collection_name': 'netbox.netbox', 'name': 'content_types', 'version': '5.0.0'}],
+        'elements': 'str',
+        'required': False,
+        'type': 'list',
+    },
     'owner': {'required': False, 'type': 'raw'},
     'template_code': {'required': False, 'type': 'str'},
 }

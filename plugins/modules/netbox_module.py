@@ -129,6 +129,18 @@ options:
     type: list
     elements: str
     required: false
+  return_format:
+    description:
+      - The shape of RV(module) in the result.
+      - 'V(flat) is what netbox.netbox 3.x returned: a related object as its ID, a choice as its value,
+        tags as a list of IDs.'
+      - 'V(nested) is what the NetBox API returns: related objects with C(id), C(name), C(slug) and C(display),
+        choices with C(value) and C(label).'
+    type: str
+    choices:
+      - flat
+      - nested
+    default: flat
 notes:
   - 'Run with C(connection: local) on C(localhost); the module talks to the NetBox API, not to a managed
     host.'
@@ -280,8 +292,11 @@ EXAMPLES = r"""
 """
 RETURN = r"""
 module:
-  description: The module as NetBox returns it, after the change.
-  returned: when the object exists after the task, and when it was deleted
+  description:
+    - 'The module after the change, as O(return_format) says: by default with related objects as IDs and
+      choices as values, as netbox.netbox 3.x returned it.'
+    - V(null) when the object was already absent.
+  returned: always
   type: dict
 msg:
   description: What was done.
@@ -316,6 +331,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 50},
         },
         'comments': {
             'api': 'comments',
@@ -352,6 +368,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 200},
         },
         'device': {
             'api': 'device',
@@ -424,6 +441,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 50},
         },
         'status': {
             'api': 'status',
@@ -445,6 +463,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 50},
         },
         'tags': {
             'api': 'tags',
@@ -494,7 +513,7 @@ MODEL = {
         'tag_id',
         'updated_by_request',
     ],
-    'identity': {'fields': ['module_bay'], 'filters': {}, 'source': 'natural_key'},
+    'identity': {'fields': ['module_bay'], 'filters': {}, 'namespaces': [], 'source': 'natural_key'},
     'immutable': [],
     'managed_in': None,
     'since': '4.6.0',

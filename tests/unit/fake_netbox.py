@@ -471,6 +471,9 @@ class FakeNetBox(object):
                 out[key] = stored[key]
         if "manufacturer" in stored and model_name == "NetBoxDeviceType":
             out["manufacturer"] = self.nested("NetBoxManufacturer", stored["manufacturer"])
+        if model_name == "NetBoxVirtualChassis":
+            # NetBox's brief virtual chassis carries its master.
+            out["master"] = self.nested("NetBoxDevice", stored.get("master"))
         return out
 
     def display(self, stored):

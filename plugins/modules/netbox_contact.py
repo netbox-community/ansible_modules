@@ -65,9 +65,12 @@ options:
       groups:
         description:
           - C(netbox_contact_group) objects, each by name, slug or ID, or a dict of filters.
+          - The netbox.netbox 3.x name C(contact_groups) still works, until 5.0.0.
         type: list
         elements: raw
         required: false
+        aliases:
+          - contact_groups
       link:
         description:
           - Link.
@@ -103,6 +106,11 @@ options:
           - Set to an empty string to clear it.
         type: str
         required: false
+      contact_group:
+        description:
+          - 'Deprecated: the netbox.netbox 3.x form of C(groups), which takes a list. Removed in 5.0.0.'
+        type: raw
+        required: false
   state:
     description:
       - Whether the object should exist.
@@ -120,6 +128,18 @@ options:
     type: list
     elements: str
     required: false
+  return_format:
+    description:
+      - The shape of RV(contact) in the result.
+      - 'V(flat) is what netbox.netbox 3.x returned: a related object as its ID, a choice as its value,
+        tags as a list of IDs.'
+      - 'V(nested) is what the NetBox API returns: related objects with C(id), C(name), C(slug) and C(display),
+        choices with C(value) and C(label).'
+    type: str
+    choices:
+      - flat
+      - nested
+    default: flat
 notes:
   - 'Run with C(connection: local) on C(localhost); the module talks to the NetBox API, not to a managed
     host.'
@@ -147,8 +167,11 @@ EXAMPLES = r"""
 """
 RETURN = r"""
 contact:
-  description: The contact as NetBox returns it, after the change.
-  returned: when the object exists after the task, and when it was deleted
+  description:
+    - 'The contact after the change, as O(return_format) says: by default with related objects as IDs
+      and choices as values, as netbox.netbox 3.x returned it.'
+    - V(null) when the object was already absent.
+  returned: always
   type: dict
 msg:
   description: What was done.
@@ -174,6 +197,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 200},
         },
         'comments': {
             'api': 'comments',
@@ -210,6 +234,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 200},
         },
         'email': {
             'api': 'email',
@@ -219,6 +244,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 254, 'server_only': ['email']},
         },
         'groups': {
             'api': 'groups',
@@ -246,6 +272,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 200, 'server_only': ['uri']},
         },
         'name': {
             'api': 'name',
@@ -255,6 +282,7 @@ MODEL = {
             'read_only': False,
             'required': True,
             'since': '4.6.0',
+            'validators': {'max_length': 100},
         },
         'owner': {
             'api': 'owner',
@@ -273,6 +301,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 50},
         },
         'tags': {
             'api': 'tags',
@@ -291,6 +320,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 100},
         },
     },
     'filters': [
@@ -317,8 +347,12 @@ MODEL = {
         'title',
         'updated_by_request',
     ],
-    'identity': {'fields': ['name'], 'filters': {}, 'source': 'declared'},
+    'identity': {'fields': ['name'], 'filters': {}, 'namespaces': [], 'source': 'declared'},
     'immutable': [],
+    'legacy': {
+        'contact_group': {'field': 'groups', 'kind': 'wrap'},
+        'contact_groups': {'field': 'groups', 'kind': 'alias'},
+    },
     'managed_in': None,
     'since': '4.6.0',
     'type_name': 'contact',
@@ -329,10 +363,17 @@ MODEL = {
 DATA_OPTIONS = {
     'address': {'required': False, 'type': 'str'},
     'comments': {'required': False, 'type': 'str'},
+    'contact_group': {'required': False, 'type': 'raw'},
     'custom_fields': {'required': False, 'type': 'raw'},
     'description': {'required': False, 'type': 'str'},
     'email': {'required': False, 'type': 'str'},
-    'groups': {'elements': 'raw', 'required': False, 'type': 'list'},
+    'groups': {
+        'aliases': ['contact_groups'],
+        'deprecated_aliases': [{'collection_name': 'netbox.netbox', 'name': 'contact_groups', 'version': '5.0.0'}],
+        'elements': 'raw',
+        'required': False,
+        'type': 'list',
+    },
     'link': {'required': False, 'type': 'str'},
     'name': {'required': False, 'type': 'str'},
     'owner': {'required': False, 'type': 'raw'},

@@ -75,9 +75,12 @@ options:
       object_types:
         description:
           - The object type(s) to which this link applies.
+          - The netbox.netbox 3.x name C(content_types) still works, until 5.0.0.
         type: list
         elements: str
         required: false
+        aliases:
+          - content_types
       owner:
         description:
           - The owner responsible for the object.
@@ -89,6 +92,12 @@ options:
           - Weight.
           - Defaults to V(100) for a new object.
         type: int
+        required: false
+      content_type:
+        description:
+          - 'Deprecated: the netbox.netbox 3.x form of C(object_types), which takes a list. Removed in
+            5.0.0.'
+        type: raw
         required: false
   state:
     description:
@@ -105,6 +114,18 @@ options:
     type: list
     elements: str
     required: false
+  return_format:
+    description:
+      - The shape of RV(custom_link) in the result.
+      - 'V(flat) is what netbox.netbox 3.x returned: a related object as its ID, a choice as its value,
+        tags as a list of IDs.'
+      - 'V(nested) is what the NetBox API returns: related objects with C(id), C(name), C(slug) and C(display),
+        choices with C(value) and C(label).'
+    type: str
+    choices:
+      - flat
+      - nested
+    default: flat
 notes:
   - 'Run with C(connection: local) on C(localhost); the module talks to the NetBox API, not to a managed
     host.'
@@ -135,8 +156,11 @@ EXAMPLES = r"""
 """
 RETURN = r"""
 custom_link:
-  description: The custom link as NetBox returns it, after the change.
-  returned: when the object exists after the task, and when it was deleted
+  description:
+    - 'The custom link after the change, as O(return_format) says: by default with related objects as
+      IDs and choices as values, as netbox.netbox 3.x returned it.'
+    - V(null) when the object was already absent.
+  returned: always
   type: dict
 msg:
   description: What was done.
@@ -199,6 +223,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 30},
         },
         'created': {
             'api': 'created',
@@ -225,6 +250,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 50},
         },
         'last_updated': {
             'api': 'last_updated',
@@ -261,6 +287,7 @@ MODEL = {
             'read_only': False,
             'required': True,
             'since': '4.6.0',
+            'validators': {'max_length': 100},
         },
         'new_window': {
             'api': 'new_window',
@@ -295,6 +322,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_value': 32767, 'min_value': 0},
         },
     },
     'filters': [
@@ -320,8 +348,12 @@ MODEL = {
         'updated_by_request',
         'weight',
     ],
-    'identity': {'fields': ['name'], 'filters': {}, 'source': 'natural_key'},
+    'identity': {'fields': ['name'], 'filters': {}, 'namespaces': [], 'source': 'natural_key'},
     'immutable': [],
+    'legacy': {
+        'content_type': {'field': 'object_types', 'kind': 'wrap'},
+        'content_types': {'field': 'object_types', 'kind': 'alias'},
+    },
     'managed_in': None,
     'since': '4.6.0',
     'type_name': 'custom_link',
@@ -331,13 +363,20 @@ MODEL = {
 
 DATA_OPTIONS = {
     'button_class': {'required': False, 'type': 'raw'},
+    'content_type': {'required': False, 'type': 'raw'},
     'enabled': {'required': False, 'type': 'bool'},
     'group_name': {'required': False, 'type': 'str'},
     'link_text': {'required': False, 'type': 'str'},
     'link_url': {'required': False, 'type': 'str'},
     'name': {'required': False, 'type': 'str'},
     'new_window': {'required': False, 'type': 'bool'},
-    'object_types': {'elements': 'str', 'required': False, 'type': 'list'},
+    'object_types': {
+        'aliases': ['content_types'],
+        'deprecated_aliases': [{'collection_name': 'netbox.netbox', 'name': 'content_types', 'version': '5.0.0'}],
+        'elements': 'str',
+        'required': False,
+        'type': 'list',
+    },
     'owner': {'required': False, 'type': 'raw'},
     'weight': {'required': False, 'type': 'int'},
 }

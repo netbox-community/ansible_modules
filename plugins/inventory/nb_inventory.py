@@ -67,6 +67,8 @@ options:
     description: Seconds to wait for each request to NetBox.
     type: int
     default: 60
+    env:
+      - name: NETBOX_TIMEOUT
   follow_redirects:
     description: How redirects are followed; see C(ansible.module_utils.urls.open_url).
     type: str
@@ -111,33 +113,47 @@ options:
     default: []
   group_by:
     description:
-      - Fields to make groups from. A field of the device or virtual machine (V(site), V(role), V(tenant),
-        V(platform), V(status), V(cluster), V(tags)), or a path through a reference (V(site.region),
-        V(device_type.manufacturer), V(cluster.type), V(rack.location)).
-      - The names the previous plugin took (V(region), V(site_group), V(manufacturer), V(cluster_type),
-        V(cluster_group), V(rack_role), V(device_type), V(device_roles), V(is_virtual), V(services), and
-        their plurals) are accepted and mean the same.
+      - What to make groups from, as 3.x named them, V(sites), V(tenants), V(racks), V(tags), V(device_roles),
+        V(platforms), V(device_types), V(manufacturers) (or their singulars with O(plurals=false)), V(location),
+        V(rack_role), V(region), V(site_group), V(cluster), V(cluster_group), V(cluster_type), V(is_virtual),
+        V(services), V(status), V(time_zone), V(utc_offset), V(facility), V(disk), V(memory), V(vcpus),
+        V(serial), V(asset_tag). Groups are named C(<grouping>_<value>); region, site group and location
+        groups are nested, and hold site groups and hosts as 3.x arranged them.
+      - Or a path through a reference (V(site.region), V(device_type.manufacturer), V(cluster.type)), named
+        C(<path with underscores>_<value>), with O(parent_groups) nesting where the object has a parent.
     type: list
     elements: str
     default: []
   parent_groups:
     description:
-      - Which of the O(group_by) fields also put a host in the groups of its ancestors, where the referenced
-        object has a parent (regions, site groups, locations, tenant groups, device roles, platforms).
-      - Device roles are nested since NetBox 4.3; add V(role) to roll devices up into parent role groups.
+      - For a dotted O(group_by) path that ends in an object with a parent (V(role) since NetBox 4.3, V(tenant.group),
+        V(platform)), also put the host in the groups of the object's ancestors, nested under one another.
+      - Regions, site groups and locations are always nested, as 3.x nested them; this is for the others.
     type: list
     elements: str
-    default: [region, site_group, location]
+    default: []
   group_names_raw:
     description: Leave the field's name off the group name (V(dc1) rather than V(site_dc1)).
     type: bool
     default: false
-  plurals:
+  racks:
     description:
-      - Name groups in the plural (V(sites_dc1)) and wrap the derived host variables in single-element lists, as
-        early versions of this plugin did. Off by default.
+      - Fetch racks and locations, for the C(rack), C(rack_role) and C(locations) host variables and the
+        C(rack), C(rack_role) and C(location) groupings. Off, none of those are set.
+    type: bool
+    default: true
+  virtual_disks:
+    description: Add a virtual machine's disks as C(virtual_disks).
     type: bool
     default: false
+  plurals:
+    description:
+      - Name the group_by options, the groups and the derived host variables in the plural (V(sites),
+        V(sites_dc1), a C(sites) host variable) and wrap each derived host variable in a one-element list, as
+        3.x did by default. V(false) gives the singular (V(site_dc1), a C(site) host variable).
+      - The default stays V(true) in 4.x, so an inventory written for 3.x is unchanged.
+    type: bool
+    default: true
   hostname_field:
     description: A custom field whose value names the host instead of the device or virtual machine name.
     type: str
@@ -175,9 +191,9 @@ options:
     type: bool
     default: false
   services:
-    description: Add the host's services as C(services).
+    description: Add the host's services as C(services), and allow grouping by them. On by default, as in 3.x.
     type: bool
-    default: false
+    default: true
   dns_name:
     description: Add the primary IP's DNS name as C(dns_name).
     type: bool
@@ -233,6 +249,7 @@ keyed_groups:
     prefix: tenant
 """
 
+import datetime
 import json
 import re
 from concurrent.futures import ThreadPoolExecutor
@@ -251,36 +268,34 @@ display = Display()
 
 HOST_MODELS = {"devices": "NetBoxDevice", "virtual_machines": "NetBoxVirtualMachine"}
 
-# What the previous plugin's group_by names mean as paths.
-LEGACY_GROUP_BY = {
-    "sites": "site", "tenants": "tenant", "racks": "rack", "tags": "tags", "tag": "tags",
-    "device_roles": "role", "device_role": "role", "device_types": "device_type",
-    "manufacturers": "device_type.manufacturer", "manufacturer": "device_type.manufacturer",
-    "platforms": "platform", "region": "site.region", "regions": "site.region",
-    "site_group": "site.group", "site_groups": "site.group",
-    "rack_group": "rack.location", "rack_role": "rack.role",
-    "cluster_type": "cluster.type", "cluster_group": "cluster.group",
-    "time_zone": "site.time_zone", "utc_offset": "site.time_zone", "facility": "site.facility",
+# The group_by names that have a plural form, as 3.x named them: with
+# `plurals`, the host variable and the group prefix are the plural.
+PLURAL_OF = {
+    "site": "sites", "tenant": "tenants", "rack": "racks", "tag": "tags", "role": "device_roles",
+    "platform": "platforms", "device_type": "device_types", "manufacturer": "manufacturers",
 }
-# Paths that mean the same for grouping; the group name uses the key.
-GROUP_PREFIX = {
-    "site.region": "region", "site.group": "site_group", "device_type.manufacturer": "manufacturer",
-    "cluster.type": "cluster_type", "cluster.group": "cluster_group", "rack.location": "rack_group",
-    "rack.role": "rack_role", "site.time_zone": "time_zone", "site.facility": "facility",
+SINGULAR_OF = {v: k for k, v in PLURAL_OF.items()}
+# 3.x names that mean the same thing.
+GROUP_BY_SYNONYMS = {"device_role": "role", "rack_group": "location", "rack_groups": "location"}
+# The group_by names whose groups hold other groups rather than hosts: a
+# region group holds site groups, a site group holds location groups, and a
+# host sits in its location's group or, without one, its site's.
+HIERARCHIES = {"region", "site_group", "location"}
+# Groupings whose object has a parent in NetBox, for `parent_groups`: the host field and the model.
+PARENT_FIELDS = {"role": ("role", "NetBoxDeviceRole"), "tenant": ("tenant", "NetBoxTenant"), "platform": ("platform", "NetBoxPlatform")}
+# Every group_by name 3.x knew, besides the plural-capable ones above and the hierarchies.
+PLAIN_GROUP_BY = {
+    "status", "cluster", "cluster_group", "cluster_type", "is_virtual", "services", "rack_role",
+    "time_zone", "utc_offset", "facility", "disk", "memory", "vcpus", "serial", "asset_tag",
 }
-PLURALS = {
-    "site": "sites", "tenant": "tenants", "rack": "racks", "role": "device_roles", "device_type": "device_types",
-    "platform": "platforms", "manufacturer": "manufacturers", "tags": "tags", "region": "regions",
-    "site_group": "site_groups", "cluster": "clusters", "cluster_type": "cluster_types",
-    "cluster_group": "cluster_groups", "location": "locations", "status": "statuses",
-}
-# Reference fields of a host copied to host variables, with the key the value is read from.
-HOST_REFS = {"site", "tenant", "role", "device_type", "platform", "rack", "location", "cluster", "virtual_chassis"}
 
 
 def filter_items(raw):
     """Filters as (name, value) pairs from the list form the options take."""
     pairs = []
+    if isinstance(raw, string_types):
+        # 3.x configurations wrote `query_filters: ""` for none.
+        raw = [raw] if raw.strip() else []
     for item in raw or []:
         if isinstance(item, dict):
             for key, value in item.items():
@@ -328,15 +343,26 @@ class InventoryModule(BaseInventoryPlugin, Constructable, Cacheable):
     NAME = "netbox.netbox.nb_inventory"
 
     def verify_file(self, path):
-        if super(InventoryModule, self).verify_file(path):
-            return path.endswith(("netbox.yml", "netbox.yaml", "nb_inventory.yml", "nb_inventory.yaml",
-                                  "netbox_inventory.yml", "netbox_inventory.yaml"))
-        return False
+        # Any YAML file naming this plugin, as 3.x took it; the auto plugin
+        # reads the `plugin` key, so no file name convention is forced.
+        return super(InventoryModule, self).verify_file(path) and path.endswith((".yml", ".yaml"))
 
     # -- fetching ------------------------------------------------------------
 
+    def templated(self, name):
+        """
+        An option with any Jinja in it rendered, including inside a dict or
+        list (a token given as C({type, value}) with lookups in both, filters
+        built from variables), as 3.x rendered these.
+        """
+        value = self.get_option(name)
+        if self.templar is None or value is None:
+            return value
+        self.templar.available_variables = self._vars
+        return self.templar.template(value, fail_on_undefined=False)
+
     def _client(self):
-        token = self.get_option("token")
+        token = self.templated("token")
         headers = self.get_option("headers") or {}
         if isinstance(headers, string_types):
             headers = json.loads(headers)
@@ -452,167 +478,257 @@ class InventoryModule(BaseInventoryPlugin, Constructable, Cacheable):
             current = table.get(ref_id(parent))
         return chain
 
-    # -- groups --------------------------------------------------------------
+    # -- what the previous plugin exposed --------------------------------------
 
-    def group_paths(self):
-        paths = []
+    def plural(self):
+        return bool(self.get_option("plurals"))
+
+    def pluralised(self, value):
+        """A single-valued host variable, wrapped in a list when `plurals` is on, as 3.x did."""
+        return [value] if self.plural() else value
+
+    def var_name(self, singular):
+        return PLURAL_OF.get(singular, singular) if self.plural() else singular
+
+    def group_prefix(self, grouping):
+        """The prefix a group_by name puts on its groups: the plural with `plurals`, as 3.x named them."""
+        singular = SINGULAR_OF.get(grouping, grouping)
+        return PLURAL_OF.get(singular, singular) if self.plural() else singular
+
+    def group_name(self, grouping, value):
+        """
+        A group's name as 3.x made it: C(<grouping>_<value>); a true boolean
+        is the grouping alone and a false one no group; a service is named
+        C(service_<name>); a status its value.
+        """
+        if isinstance(value, bool):
+            return self.group_prefix(grouping) if value else None
+        if grouping == "services":
+            value, grouping = value.get("name"), "service"
+        if grouping == "status" and isinstance(value, dict):
+            value = value.get("value")
+        if value in (None, ""):
+            return None
+        if isinstance(value, dict):
+            value = value.get("slug") or value.get("name") or value.get("display") or value.get("id")
+        if self.get_option("group_names_raw"):
+            return to_text(value)
+        return "%s_%s" % (self.group_prefix(grouping), to_text(value))
+
+    def group_by_names(self):
+        """The group_by entries, each as (name as given, canonical singular name or dotted path)."""
+        out = []
         for raw in self.get_option("group_by") or []:
             name = to_text(raw)
-            path = LEGACY_GROUP_BY.get(name, name)
-            if name in ("is_virtual", "services"):
-                path = name
-            paths.append((name, path))
-        return paths
+            canonical = GROUP_BY_SYNONYMS.get(name, SINGULAR_OF.get(name, name))
+            if "." not in canonical and canonical not in PLURAL_OF and canonical not in HIERARCHIES \
+                    and canonical not in PLAIN_GROUP_BY:
+                raise AnsibleParserError(
+                    "group_by %r is not a host attribute (%s) or a path through one (site.region)"
+                    % (name, ", ".join(sorted(set(PLURAL_OF) | HIERARCHIES | PLAIN_GROUP_BY))))
+            out.append((name, canonical))
+        return out
 
-    def group_name_for(self, path, key):
-        prefix = GROUP_PREFIX.get(path, path.replace(".", "_"))
-        if self.get_option("plurals"):
-            prefix = PLURALS.get(prefix, prefix)
-        if self.get_option("group_names_raw"):
-            return self._sanitize_group_name(key)
-        return self._sanitize_group_name("%s_%s" % (prefix, key))
+    def chain_of(self, model_name, obj):
+        """Slugs of an object and its parents, nearest first, following the model's parent field."""
+        return [item.get("slug") or item.get("name") for item in self.ancestors(model_name, obj) if isinstance(item, dict)]
 
-    def wants_parents(self, name, path):
-        wanted = set(self.get_option("parent_groups") or [])
-        aliases = {name, path, GROUP_PREFIX.get(path, ""), path.split(".")[-1]}
-        return bool(wanted & aliases)
+    def site_of(self, host):
+        site = host.get("site")
+        return self.lookup("NetBoxSite").get(ref_id(site)) if isinstance(site, dict) else None
 
-    def add_groups(self, hostname, host_model, host):
-        for name, path in self.group_paths():
-            if path == "is_virtual":
-                key = "true" if host_model == "NetBoxVirtualMachine" else "false"
-                self.add_host_to_group(hostname, self.group_name_for("is_virtual", key))
-                continue
-            if path == "services":
-                for service in self.services.get((host_model, host["id"]), []):
-                    self.add_host_to_group(hostname, self.group_name_for("services", group_key(service)))
-                continue
-            value, target = self.follow(host_model, host, path)
-            if value is None:
-                continue
-            values = value if isinstance(value, list) else [value]
-            for item in values:
-                if isinstance(item, dict) and target in self.hierarchical and self.wants_parents(name, path):
-                    chain = self.ancestors(target, item)
-                    for ancestor in chain:
-                        self.add_host_to_group(hostname, self.group_name_for(path, group_key(ancestor)))
-                    # the ancestors nest: the host's group is a child of its parent's
-                    for child, parent in zip(chain, chain[1:]):
-                        self.inventory.add_child(self.group_name_for(path, group_key(parent)),
-                                                 self.group_name_for(path, group_key(child)))
-                else:
-                    key = group_key(item)
-                    if key is not None:
-                        self.add_host_to_group(hostname, self.group_name_for(path, key))
+    def rack_of(self, host):
+        rack = host.get("rack")
+        if not isinstance(rack, dict) or not self.get_option("racks"):
+            return None
+        return self.lookup("NetBoxRack").get(ref_id(rack), rack)
 
-    def add_host_to_group(self, hostname, group):
-        if group not in self.groups_made:
-            self.inventory.add_group(group)
-            self.groups_made.add(group)
-        self.inventory.add_child(group, hostname)
+    def cluster_of(self, host):
+        cluster = host.get("cluster")
+        return self.lookup("NetBoxCluster").get(ref_id(cluster), cluster) if isinstance(cluster, dict) else None
 
-    # -- host variables --------------------------------------------------------
+    def device_type_of(self, host):
+        device_type = host.get("device_type")
+        if not isinstance(device_type, dict):
+            return None
+        if not isinstance(device_type.get("manufacturer"), dict):
+            device_type = self.lookup("NetBoxDeviceType").get(ref_id(device_type), device_type)
+        return device_type
+
+    def utc_offset_of(self, site):
+        """A site's UTC offset as 3.x named it: V(plus_2), V(minus_5)."""
+        zone = site.get("time_zone") if site else None
+        if isinstance(zone, dict):
+            zone = zone.get("value")
+        if not zone:
+            return None
+        try:
+            from zoneinfo import ZoneInfo
+            seconds = datetime.datetime.now(ZoneInfo(zone)).utcoffset().total_seconds()
+        except Exception:  # pylint: disable=broad-except
+            return None
+        hours = round(seconds / 3600)
+        return "minus_%d" % -hours if hours < 0 else "plus_%d" % hours
+
+    def attribute(self, name, host_model, host):
+        """
+        A host attribute by its singular group_by name, as 3.x computed it:
+        slugs for references, lists of slugs up a hierarchy, the raw value
+        otherwise. None when the host has none.
+        """
+        virtual = host_model == "NetBoxVirtualMachine"
+        if name == "site":
+            site = host.get("site")
+            if not isinstance(site, dict):
+                return None
+            if self.get_option("site_data") or self.get_option("prefixes"):
+                full = dict(self.site_of(host) or site)
+                if self.get_option("prefixes"):
+                    full["prefixes"] = self.site_prefixes.get(site["id"], [])
+                return full
+            return site.get("slug")
+        if name in ("tenant", "platform", "role"):
+            value = host.get(name)
+            return value.get("slug") if isinstance(value, dict) else None
+        if name == "device_type":
+            value = host.get("device_type")
+            return value.get("slug") if isinstance(value, dict) else None
+        if name == "manufacturer":
+            device_type = self.device_type_of(host)
+            manufacturer = device_type.get("manufacturer") if device_type else None
+            return manufacturer.get("slug") if isinstance(manufacturer, dict) else None
+        if name == "tag":
+            return [t.get("slug") if isinstance(t, dict) else t for t in host.get("tags") or []]
+        if name == "rack":
+            rack = host.get("rack")
+            return rack.get("name") if isinstance(rack, dict) and self.get_option("racks") else None
+        if name == "rack_role":
+            rack = self.rack_of(host)
+            role = rack.get("role") if rack else None
+            return role.get("slug") if isinstance(role, dict) else None
+        if name == "region":
+            site = self.site_of(host)
+            return self.chain_of("NetBoxRegion", site.get("region")) if site and site.get("region") else []
+        if name == "site_group":
+            site = self.site_of(host)
+            return self.chain_of("NetBoxSiteGroup", site.get("group")) if site and site.get("group") else []
+        if name == "location":
+            location = host.get("location")
+            if not self.get_option("racks"):
+                return None
+            return self.chain_of("NetBoxLocation", location) if isinstance(location, dict) else []
+        if name == "status":
+            return host.get("status")
+        if name == "cluster":
+            cluster = host.get("cluster")
+            return cluster.get("name") if isinstance(cluster, dict) else None
+        if name in ("cluster_type", "cluster_group"):
+            cluster = self.cluster_of(host)
+            value = cluster.get(name.split("_")[1]) if cluster else None
+            return value.get("slug") if isinstance(value, dict) else None
+        if name == "is_virtual":
+            return virtual
+        if name == "services":
+            return self.services.get((host_model, host["id"])) if self.get_option("services") else None
+        if name in ("time_zone", "facility"):
+            site = self.site_of(host)
+            value = site.get(name) if site else None
+            if isinstance(value, dict):
+                value = value.get("value")
+            return value.replace("/", "_") if name == "time_zone" and isinstance(value, string_types) else value
+        if name == "utc_offset":
+            return self.utc_offset_of(self.site_of(host))
+        if name in ("disk", "memory", "vcpus", "serial", "asset_tag"):
+            return host.get(name)
+        return None
 
     def host_vars(self, host_model, host):
         """
-        The host variables: the object as NetBox returns it, with the
-        conveniences the previous plugin provided (names for references,
-        ansible_host from the primary IP, flattened contexts).
+        The host variables the previous plugin set, in the shapes it set
+        them: references as slugs (lists of one with `plurals`), the
+        hierarchies as lists of slugs, status as NetBox returns it.
         """
         hv = {}
-        plural = self.get_option("plurals")
-        for key, value in host.items():
-            if key in ("config_context", "local_context_data", "custom_fields"):
-                continue
-            if key in HOST_REFS and isinstance(value, dict):
-                if key == "site" and (self.get_option("site_data") or self.get_option("prefixes")):
-                    site = dict(self.lookup("NetBoxSite").get(value["id"], value))
-                    if self.get_option("prefixes"):
-                        site["prefixes"] = self.site_prefixes.get(value["id"], [])
-                    hv["site"] = site
-                else:
-                    hv[key] = value.get("slug") or value.get("model") or value.get("name") or value.get("display")
-                hv[key + "_id"] = value.get("id")
-                if key == "device_type":
-                    manufacturer = value.get("manufacturer")
-                    if manufacturer is None:
-                        manufacturer = (self.lookup("NetBoxDeviceType").get(value["id"]) or {}).get("manufacturer")
-                    if manufacturer:
-                        hv["manufacturer"] = group_key(manufacturer)
-                continue
-            if key in ("status", "face", "airflow") and isinstance(value, dict):
-                hv[key] = value.get("value")
-                continue
-            if key == "tags":
-                hv["tags"] = value
-                hv["tag_slugs"] = [t.get("slug") for t in value or [] if isinstance(t, dict)]
-                continue
-            if key in ("primary_ip", "primary_ip4", "primary_ip6", "oob_ip") and isinstance(value, dict):
-                hv[key] = value.get("address", "").split("/")[0] or None
-                continue
-            hv[key] = value
-        # the objects the host's site refers to, as the previous plugin exposed them
-        site = host.get("site")
-        if isinstance(site, dict):
-            full = self.lookup("NetBoxSite").get(site["id"]) if self.needs_full_site else site
-            if full:
-                for key in ("region", "group", "facility", "time_zone"):
-                    if full.get(key) is not None:
-                        hv["site_group" if key == "group" else key] = group_key(full[key]) if isinstance(full[key], dict) else full[key]
-        cluster = host.get("cluster")
-        if isinstance(cluster, dict):
-            full = self.lookup("NetBoxCluster").get(cluster["id"]) if self.needs_full_cluster else cluster
-            if full:
-                for key, name in (("type", "cluster_type"), ("group", "cluster_group")):
-                    if full.get(key):
-                        hv[name] = group_key(full[key])
-        hv["is_virtual"] = host_model == "NetBoxVirtualMachine"
+        virtual = host_model == "NetBoxVirtualMachine"
+        primary = host.get("primary_ip")
+        if isinstance(primary, dict) and primary.get("address"):
+            hv["ansible_host"] = primary["address"].split("/")[0]
+        dns = self.dns_name_of(host_model, host)
+        if self.get_option("ansible_host_dns_name") and dns:
+            hv["ansible_host"] = dns
+        for key in ("primary_ip4", "primary_ip6", "oob_ip"):
+            value = host.get(key)
+            if isinstance(value, dict) and value.get("address"):
+                hv[key] = value["address"].split("/")[0]
+        if hv.get("oob_ip") and self.get_option("oob_ip_as_primary_ip"):
+            hv["ansible_host"] = hv["oob_ip"]
 
-        custom = host.get("custom_fields") or {}
+        for key in ("disk", "memory", "vcpus", "status", "serial", "asset_tag"):
+            value = host.get(key) if key != "status" else host.get("status")
+            if key in host and (value is not None or key == "status"):
+                hv[key] = value
+        # As in 3.x, a null context is a host variable only with plurals on (as [null]).
+        if self.get_option("config_context") and "config_context" in host:
+            context = host.get("config_context")
+            if self.get_option("flatten_config_context") and isinstance(context, dict):
+                hv.update(context)
+            elif context is not None or self.plural():
+                hv["config_context"] = self.pluralised(context)
+        if "local_context_data" in host:
+            local = host.get("local_context_data")
+            if self.get_option("flatten_local_context_data") and isinstance(local, dict):
+                hv.update(local)
+            elif local is not None or self.plural():
+                hv["local_context_data"] = self.pluralised(local)
+        custom = {k: v for k, v in (host.get("custom_fields") or {}).items() if v is not None}
         if self.get_option("flatten_custom_fields"):
             hv.update(custom)
         else:
             hv["custom_fields"] = custom
-        local = host.get("local_context_data")
-        if local is not None:
-            if self.get_option("flatten_local_context_data") and isinstance(local, dict):
-                hv.update(local)
-            else:
-                hv["local_context_data"] = local
-        if self.get_option("config_context"):
-            context = host.get("config_context") or {}
-            if self.get_option("flatten_config_context") and isinstance(context, dict):
-                hv.update(context)
-            else:
-                hv["config_context"] = context
-
-        self.add_addresses(hv, host_model, host)
-        if plural:
-            hv = {k: ([v] if k not in ("ansible_host",) else v) for k, v in hv.items()}
-        return hv
-
-    def add_addresses(self, hv, host_model, host):
-        primary = host.get("oob_ip") if self.get_option("oob_ip_as_primary_ip") and host.get("oob_ip") else \
-            host.get("primary_ip") or host.get("primary_ip4") or host.get("primary_ip6")
-        if isinstance(primary, dict) and primary.get("address"):
-            address = primary["address"].split("/")[0]
-            dns = None
-            if self.ip_lookup:
-                full = self.ip_lookup.get(primary.get("id"))
-                dns = full.get("dns_name") if full else None
-            if dns:
-                hv["dns_name"] = dns
-            hv["ansible_host"] = dns if self.get_option("ansible_host_dns_name") and dns else address
+        for singular in ("site", "tenant", "role", "platform", "device_type", "manufacturer", "rack"):
+            value = self.attribute(singular, host_model, host)
+            if value is not None:
+                hv[self.var_name(singular)] = self.pluralised(value)
+        hv["tags"] = self.attribute("tag", host_model, host)
+        hv["regions"] = self.attribute("region", host_model, host)
+        hv["site_groups"] = self.attribute("site_group", host_model, host)
+        groupings = {canonical for _name, canonical in self.group_by_names()}
+        for name in ("rack_role", "cluster", "cluster_group", "cluster_type", "time_zone", "utc_offset", "facility"):
+            if name in ("time_zone", "utc_offset", "facility") and name not in groupings:
+                continue  # 3.x computed these only when grouping by them
+            value = self.attribute(name, host_model, host)
+            if value is not None:
+                hv[name] = value
+        if virtual and host.get("device") is not None:
+            hv["cluster_device"] = host.get("device")
+        if self.get_option("racks"):
+            locations = self.attribute("location", host_model, host)
+            if locations is not None:
+                hv["locations"] = locations
+        hv["is_virtual"] = virtual
+        if self.get_option("services"):
+            hv["services"] = self.services.get((host_model, host["id"]), [])
+        if self.get_option("virtual_disks") and virtual:
+            hv["virtual_disks"] = self.virtual_disks.get(host["id"], [])
         if self.get_option("interfaces"):
-            key = "interfaces"
-            hv[key] = []
-            interface_model = "NetBoxInterface" if host_model == "NetBoxDevice" else "NetBoxVMInterface"
+            interface_model = "NetBoxInterface" if not virtual else "NetBoxVMInterface"
+            interfaces = []
             for interface in self.interfaces.get((interface_model, host["id"]), []):
                 interface = dict(interface)
                 interface["ip_addresses"] = self.interface_ips.get((interface_model, interface["id"]), [])
-                hv[key].append(interface)
-        if self.get_option("services"):
-            hv["services"] = self.services.get((host_model, host["id"]), [])
+                interface["tags"] = [t.get("slug") if isinstance(t, dict) else t for t in interface.get("tags") or []]
+                interfaces.append(interface)
+            hv["interfaces"] = interfaces
+        if dns and (self.get_option("interfaces") or self.get_option("dns_name") or self.get_option("ansible_host_dns_name")):
+            hv["dns_name"] = dns
+        return hv
+
+    def dns_name_of(self, host_model, host):
+        primary = host.get("primary_ip")
+        if not isinstance(primary, dict) or not self.ip_lookup:
+            return None
+        address = self.ip_lookup.get(primary.get("id"))
+        return (address or {}).get("dns_name") or None
 
     def rename(self, hv):
         rules = self.get_option("rename_variables") or []
@@ -627,6 +743,115 @@ class InventoryModule(BaseInventoryPlugin, Constructable, Cacheable):
             out[key] = value
         return out
 
+    # -- groups --------------------------------------------------------------
+
+    def add_group_once(self, name):
+        if name not in self.groups_made:
+            self.groups_made[name] = self.inventory.add_group(name)
+        return self.groups_made[name]
+
+    def add_hierarchy_groups(self, hosts):
+        """
+        The site, location, region and site group groups 3.x made before any
+        host: every site has a group; a location's group is a child of its
+        parent's or of its site's; a region's or site group's is a child of
+        its parent's and holds the groups of its sites.
+        """
+        groupings = {canonical for _name, canonical in self.group_by_names()}
+        wanted = groupings & (HIERARCHIES | {"site"})
+        if not wanted:
+            return
+        self.site_groups_made = {}
+        for site_id, site in self.lookup("NetBoxSite").items():
+            self.site_groups_made[site_id] = self.add_group_once(self.group_name("site", site.get("slug")))
+        if "location" in groupings and self.get_option("racks"):
+            self.location_groups_made = self.nested_groups("location", "NetBoxLocation")
+            for location_id, location in self.lookup("NetBoxLocation").items():
+                if location.get("parent"):
+                    continue
+                site_group = self.site_groups_made.get(ref_id(location.get("site")))
+                if site_group:
+                    self.inventory.add_child(site_group, self.location_groups_made[location_id])
+        for grouping, model_name, site_key in (("region", "NetBoxRegion", "region"), ("site_group", "NetBoxSiteGroup", "group")):
+            if grouping not in groupings:
+                continue
+            made = self.nested_groups(grouping, model_name)
+            for site_id, site in self.lookup("NetBoxSite").items():
+                parent = ref_id(site.get(site_key))
+                if parent in made:
+                    self.inventory.add_child(made[parent], self.site_groups_made[site_id])
+
+    def nested_groups(self, grouping, model_name):
+        made = {}
+        table = self.lookup(model_name)
+        for object_id, obj in table.items():
+            made[object_id] = self.add_group_once(self.group_name(grouping, obj.get("slug") or obj.get("name")))
+        for object_id, obj in table.items():
+            parent = ref_id(obj.get("parent"))
+            if parent in made:
+                self.inventory.add_child(made[parent], made[object_id])
+        return made
+
+    def add_groups(self, hostname, host_model, host):
+        for name, canonical in self.group_by_names():
+            if canonical in HIERARCHIES or canonical == "site":
+                continue  # made and filled by the hierarchy
+            if "." in canonical:
+                self.add_path_groups(hostname, host_model, host, name, canonical)
+                continue
+            if canonical in PARENT_FIELDS and set(self.get_option("parent_groups") or []) & {name, canonical, PARENT_FIELDS[canonical][1]}:
+                self.add_rolled_up_groups(hostname, host, canonical)
+                continue
+            values = self.attribute(canonical, host_model, host)
+            if values is None or values == []:
+                continue
+            for value in values if isinstance(values, list) else [values]:
+                group = self.group_name(canonical, value)
+                if group:
+                    self.inventory.add_child(self.add_group_once(group), hostname)
+        location = host.get("location")
+        if getattr(self, "location_groups_made", None) and isinstance(location, dict) and ref_id(location) in self.location_groups_made:
+            self.inventory.add_child(self.location_groups_made[ref_id(location)], hostname)
+        elif getattr(self, "site_groups_made", None) and isinstance(host.get("site"), dict):
+            site_group = self.site_groups_made.get(ref_id(host["site"]))
+            if site_group:
+                self.inventory.add_child(site_group, hostname)
+
+    def add_rolled_up_groups(self, hostname, host, canonical):
+        """A grouping whose object has a parent (a device role since NetBox 4.3), with the host in every ancestor's group."""
+        field, model_name = PARENT_FIELDS[canonical]
+        value = host.get(field)
+        if not isinstance(value, dict):
+            return
+        chain = self.ancestors(model_name, value)
+        names = [self.group_name(canonical, item) for item in chain]
+        for group in names:
+            if group:
+                self.inventory.add_child(self.add_group_once(group), hostname)
+        for child, parent in zip(names, names[1:]):
+            if child and parent:
+                self.inventory.add_child(self.add_group_once(parent), self.add_group_once(child))
+
+    def add_path_groups(self, hostname, host_model, host, name, path):
+        """Groups from a dotted path (site.region, device_type.manufacturer), this collection's extension."""
+        value, target = self.follow(host_model, host, path)
+        if value is None:
+            return
+        prefix = path.replace(".", "_")
+        roll_up = set(self.get_option("parent_groups") or []) & {name, path, path.split(".")[-1]}
+        for item in value if isinstance(value, list) else [value]:
+            if isinstance(item, dict) and target in self.hierarchical and roll_up:
+                chain = self.ancestors(target, item)
+                names = [self.group_name(prefix, group_key(a)) for a in chain]
+                for group in names:
+                    self.inventory.add_child(self.add_group_once(group), hostname)
+                for child, parent in zip(names, names[1:]):
+                    self.inventory.add_child(self.add_group_once(parent), self.add_group_once(child))
+            else:
+                group = self.group_name(prefix, group_key(item))
+                if group:
+                    self.inventory.add_child(self.add_group_once(group), hostname)
+
     # -- the inventory -------------------------------------------------------
 
     def hostname_for(self, host_model, host):
@@ -637,15 +862,17 @@ class InventoryModule(BaseInventoryPlugin, Constructable, Cacheable):
                 return to_text(value)
         if host_model == "NetBoxDevice" and self.get_option("virtual_chassis_name") and host.get("virtual_chassis"):
             chassis = host["virtual_chassis"]
-            return chassis.get("name") or host.get("name")
+            if chassis.get("name"):
+                return chassis["name"]
         name = host.get("name")
         if not name:
+            # 3.x gave an unnamed device a random UUID each run; a stable name serves better.
             return "%s_%s" % (REGISTRY["models"][host_model]["type_name"], host["id"])
         return name
 
     def filters_for(self, kind):
-        params = filter_items(self.get_option("query_filters"))
-        params.update(filter_items(self.get_option("device_query_filters" if kind == "devices" else "vm_query_filters")))
+        params = filter_items(self.templated("query_filters"))
+        params.update(filter_items(self.templated("device_query_filters" if kind == "devices" else "vm_query_filters")))
         if not self.get_option("config_context"):
             params["exclude"] = "config_context"
         model = REGISTRY["models"][HOST_MODELS[kind]]
@@ -669,26 +896,36 @@ class InventoryModule(BaseInventoryPlugin, Constructable, Cacheable):
         self.hierarchical = {
             name for name, model in REGISTRY["models"].items() if model["refs"].get("parent") == name
         }
-        # Hosts carry a summary of their site and cluster; the region, site
-        # group, cluster type and group host variables need the whole object.
-        self.needs_full_site = True
-        self.needs_full_cluster = True
+        # Hosts carry a summary of their site, cluster, rack and location; the
+        # region, site group, cluster type, rack role and location hierarchy
+        # host variables need the whole objects, as 3.x fetched them.
         self.lookup("NetBoxSite")
+        self.lookup("NetBoxRegion")
+        self.lookup("NetBoxSiteGroup")
         if hosts.get("NetBoxVirtualMachine") or any(h.get("cluster") for h in hosts.get("NetBoxDevice", [])):
             self.lookup("NetBoxCluster")
         else:
             self.lookups["NetBoxCluster"] = {}
-        for name, path in self.group_paths():
-            if path in ("is_virtual", "services"):
-                continue
-            for host_model, objects in hosts.items():
-                for host in objects[:1]:
-                    self.follow(host_model, host, path)  # fetch the lookups a path needs, and validate it
+        if self.get_option("racks"):
+            self.lookup("NetBoxLocation")
+            if any(h.get("rack") for h in hosts.get("NetBoxDevice", [])):
+                self.lookup("NetBoxRack")
+            else:
+                self.lookups["NetBoxRack"] = {}
+        if any(not isinstance((h.get("device_type") or {}).get("manufacturer"), dict) for h in hosts.get("NetBoxDevice", [])):
+            self.lookup("NetBoxDeviceType")
+        if any(isinstance(h.get("virtual_chassis"), dict) and "master" not in h["virtual_chassis"] for h in hosts.get("NetBoxDevice", [])):
+            self.lookup("NetBoxVirtualChassis")  # a NetBox whose brief chassis lacks the master
+        for name, canonical in self.group_by_names():
+            if "." in canonical:
+                for host_model, objects in hosts.items():
+                    for host in objects[:1]:
+                        self.follow(host_model, host, canonical)  # fetch the lookups a path needs, and validate it
 
         device_ids = {h["id"] for h in hosts.get("NetBoxDevice", [])}
         vm_ids = {h["id"] for h in hosts.get("NetBoxVirtualMachine", [])}
         self.interfaces, self.interface_ips, self.services, self.site_prefixes = {}, {}, {}, {}
-        self.ip_lookup = {}
+        self.ip_lookup, self.virtual_disks = {}, {}
         if self.get_option("interfaces"):
             if device_ids:
                 for interface in self.fetch_for_hosts("NetBoxInterface", "device_id", device_ids):
@@ -718,6 +955,10 @@ class InventoryModule(BaseInventoryPlugin, Constructable, Cacheable):
                 parent_model = REGISTRY["content_types"].get(service.get("parent_object_type"))
                 if parent_model in HOST_MODELS.values():
                     self.services.setdefault((parent_model, service.get("parent_object_id")), []).append(service)
+        if self.get_option("virtual_disks") and vm_ids:
+            for disk in self.fetch("NetBoxVirtualDisk") if self.get_option("fetch_all") else \
+                    self.fetch_for_hosts("NetBoxVirtualDisk", "virtual_machine_id", vm_ids):
+                self.virtual_disks.setdefault(ref_id(disk.get("virtual_machine")), []).append(disk)
         if self.get_option("prefixes"):
             for prefix in self.fetch("NetBoxPrefix"):
                 scope_id = prefix.get("scope_id") if prefix.get("scope_type") == "dcim.site" else None
@@ -734,6 +975,7 @@ class InventoryModule(BaseInventoryPlugin, Constructable, Cacheable):
             "services": {"%s:%s" % k: v for k, v in self.services.items()},
             "site_prefixes": self.site_prefixes,
             "ip_lookup": self.ip_lookup,
+            "virtual_disks": self.virtual_disks,
         }
 
     def restore(self, data):
@@ -750,37 +992,39 @@ class InventoryModule(BaseInventoryPlugin, Constructable, Cacheable):
         self.services = unkey(data["services"])
         self.site_prefixes = {int(k): v for k, v in data["site_prefixes"].items()}
         self.ip_lookup = {int(k): v for k, v in data["ip_lookup"].items()}
+        self.virtual_disks = {int(k): v for k, v in (data.get("virtual_disks") or {}).items()}
         self.hierarchical = {
             name for name, model in REGISTRY["models"].items() if model["refs"].get("parent") == name
         }
-        self.needs_full_site = "NetBoxSite" in self.lookups
-        self.needs_full_cluster = "NetBoxCluster" in self.lookups
         return data["hosts"]
 
     def populate(self, hosts):
-        self.groups_made = set()
+        self.groups_made = {}
+        self.site_groups_made = {}
+        self.location_groups_made = {}
         strict = self.get_option("strict")
-        chassis_done = set()
+        self.add_hierarchy_groups(hosts)
         for host_model, objects in hosts.items():
             for host in objects:
-                hostname = self.hostname_for(host_model, host)
                 chassis = host.get("virtual_chassis") if host_model == "NetBoxDevice" else None
-                if chassis and self.get_option("virtual_chassis_name"):
-                    # One host per chassis, from its master where the master is in the inventory.
+                if isinstance(chassis, dict):
+                    # A virtual chassis is one host, its master; the other members are not hosts (as in 3.x).
                     master = ref_id(chassis.get("master"))
-                    members = [h for h in objects if ref_id((h.get("virtual_chassis") or {}).get("id")) == chassis.get("id")]
-                    representative = next((h for h in members if h["id"] == master), members[0])
-                    if chassis.get("id") in chassis_done or host["id"] != representative["id"]:
+                    if master is None:
+                        full = self.lookup("NetBoxVirtualChassis").get(ref_id(chassis))
+                        master = ref_id((full or {}).get("master"))
+                    if master is not None and master != host["id"]:
                         continue
-                    chassis_done.add(chassis.get("id"))
+                hostname = self.hostname_for(host_model, host)
                 self.inventory.add_host(hostname)
                 hv = self.rename(self.host_vars(host_model, host))
                 for key, value in hv.items():
                     self.inventory.set_variable(hostname, key, value)
+                # compose, groups and keyed_groups read the object as NetBox returns it, as in 3.x
+                self._set_composite_vars(self.get_option("compose"), host, hostname, strict=strict)
+                self._add_host_to_composed_groups(self.get_option("groups"), host, hostname, strict=strict)
+                self._add_host_to_keyed_groups(self.get_option("keyed_groups"), host, hostname, strict=strict)
                 self.add_groups(hostname, host_model, host)
-                self._set_composite_vars(self.get_option("compose"), hv, hostname, strict=strict)
-                self._add_host_to_composed_groups(self.get_option("groups"), hv, hostname, strict=strict)
-                self._add_host_to_keyed_groups(self.get_option("keyed_groups"), hv, hostname, strict=strict)
 
     def parse(self, inventory, loader, path, cache=True):
         super(InventoryModule, self).parse(inventory, loader, path)

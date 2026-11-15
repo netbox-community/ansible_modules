@@ -36,8 +36,11 @@ options:
         description:
           - Bridge interface. A C(netbox_vm_interface), by name, slug or ID, or a dict of filters.
           - Set to V(null) to clear it.
+          - The netbox.netbox 3.x name C(vm_bridge) still works, until 5.0.0.
         type: raw
         required: false
+        aliases:
+          - vm_bridge
       custom_fields:
         description:
           - Custom field values, keyed by custom field name. Only the keys given are compared and set.
@@ -92,8 +95,11 @@ options:
         description:
           - Parent interface. A C(netbox_vm_interface), by name, slug or ID, or a dict of filters.
           - Set to V(null) to clear it.
+          - The netbox.netbox 3.x name C(parent_vm_interface) still works, until 5.0.0.
         type: raw
         required: false
+        aliases:
+          - parent_vm_interface
       primary_mac_address:
         description:
           - The C(netbox_mac_address), by name, slug or ID, or a dict of filters that identifies it.
@@ -158,6 +164,18 @@ options:
     type: list
     elements: str
     required: false
+  return_format:
+    description:
+      - The shape of RV(vm_interface) in the result.
+      - 'V(flat) is what netbox.netbox 3.x returned: a related object as its ID, a choice as its value,
+        tags as a list of IDs.'
+      - 'V(nested) is what the NetBox API returns: related objects with C(id), C(name), C(slug) and C(display),
+        choices with C(value) and C(label).'
+    type: str
+    choices:
+      - flat
+      - nested
+    default: flat
 notes:
   - 'Run with C(connection: local) on C(localhost); the module talks to the NetBox API, not to a managed
     host.'
@@ -203,13 +221,21 @@ EXAMPLES = r"""
 """
 RETURN = r"""
 vm_interface:
-  description: The vm interface as NetBox returns it, after the change.
-  returned: when the object exists after the task, and when it was deleted
+  description:
+    - 'The vm interface after the change, as O(return_format) says: by default with related objects as
+      IDs and choices as values, as netbox.netbox 3.x returned it.'
+    - V(null) when the object was already absent.
+  returned: always
   type: dict
 msg:
   description: What was done.
   returned: always
   type: str
+interface:
+  description:
+    - The same as RV(vm_interface), under the key netbox.netbox 3.x used. Removed in 5.0.0.
+  returned: always
+  type: dict
 """
 from ansible.module_utils.basic import AnsibleModule, _load_params
 from ansible_collections.netbox.netbox.plugins.module_utils.netbox_runtime import (
@@ -275,6 +301,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 200},
         },
         'enabled': {
             'api': 'enabled',
@@ -341,6 +368,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 50},
         },
         'mtu': {
             'api': 'mtu',
@@ -349,6 +377,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_value': 65536, 'min_value': 1},
         },
         'name': {
             'api': 'name',
@@ -358,6 +387,7 @@ MODEL = {
             'read_only': False,
             'required': True,
             'since': '4.6.0',
+            'validators': {'max_length': 64},
         },
         'owner': {
             'api': 'owner',
@@ -487,9 +517,14 @@ MODEL = {
         'vrf',
         'vrf_id',
     ],
-    'identity': {'fields': ['name', 'virtual_machine'], 'filters': {}, 'source': 'natural_key'},
+    'identity': {'fields': ['name', 'virtual_machine'], 'filters': {}, 'namespaces': [], 'source': 'natural_key'},
     'immutable': [],
+    'legacy': {
+        'parent_vm_interface': {'field': 'parent', 'kind': 'alias'},
+        'vm_bridge': {'field': 'bridge', 'kind': 'alias'},
+    },
     'managed_in': None,
+    'result_alias': 'interface',
     'since': '4.6.0',
     'type_name': 'vm_interface',
     'until': None,
@@ -497,7 +532,12 @@ MODEL = {
 }
 
 DATA_OPTIONS = {
-    'bridge': {'required': False, 'type': 'raw'},
+    'bridge': {
+        'aliases': ['vm_bridge'],
+        'deprecated_aliases': [{'collection_name': 'netbox.netbox', 'name': 'vm_bridge', 'version': '5.0.0'}],
+        'required': False,
+        'type': 'raw',
+    },
     'custom_fields': {'required': False, 'type': 'raw'},
     'description': {'required': False, 'type': 'str'},
     'enabled': {'required': False, 'type': 'bool'},
@@ -506,7 +546,12 @@ DATA_OPTIONS = {
     'mtu': {'required': False, 'type': 'int'},
     'name': {'required': False, 'type': 'str'},
     'owner': {'required': False, 'type': 'raw'},
-    'parent': {'required': False, 'type': 'raw'},
+    'parent': {
+        'aliases': ['parent_vm_interface'],
+        'deprecated_aliases': [{'collection_name': 'netbox.netbox', 'name': 'parent_vm_interface', 'version': '5.0.0'}],
+        'required': False,
+        'type': 'raw',
+    },
     'primary_mac_address': {'required': False, 'type': 'raw'},
     'qinq_svlan': {'required': False, 'type': 'raw'},
     'tagged_vlans': {'elements': 'raw', 'required': False, 'type': 'list'},

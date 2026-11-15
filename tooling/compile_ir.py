@@ -960,6 +960,10 @@ def compile_ir(versions, root=DEFAULT_MODELS_ROOT):
             'immutable': sorted(fixed_at_create),
             'update_requires': [],
             'fixture_needs': None,
+            'legacy': {},
+            'legacy_options': {},
+            'legacy_empty_name': None,
+            'result_alias': None,
             'docs_url': f'{DOCS_BASE}/{app}/{short}/' if app and short else None,
             'fields': fields,
         }
@@ -975,6 +979,7 @@ def compile_ir(versions, root=DEFAULT_MODELS_ROOT):
         'models': ir_models,
         'module_aliases': operations['aliases'],
         'module_tombstones': operations['tombstones'],
+        'lookup_term_aliases': operations['lookup_aliases'],
         'not_secrets': operations['not_secrets'],
     }
 
@@ -1010,6 +1015,22 @@ def apply_operations(ir_models, type_names, list_names):
             if model['filters'] is not None and query not in model['filters']:
                 raise SystemExit(f'schema/operations.yaml {where}: {query} is not a filter of {model_name}')
         model['identity'] = {'fields': list(names), 'source': 'declared', 'filters': filters}
+
+    for model_name, names in (ops.get('identity_namespaces') or {}).items():
+        where = f'identity_namespaces.{model_name}'
+        model = ir_models.get(model_name)
+        if not model or not model['resource'] or not model['identity']:
+            raise SystemExit(f'schema/operations.yaml {where}: not a managed model with an identity')
+        for name in names:
+            field = field_of(model_name, name, where)[1]
+            if name not in model['identity']['fields']:
+                raise SystemExit(f'schema/operations.yaml {where}: {name} is not in the identity {model["identity"]["fields"]}')
+            if field['kind'] != 'ref' or field['required']:
+                raise SystemExit(f'schema/operations.yaml {where}: {name} is not an optional reference')
+        model['identity']['namespaces'] = list(names)
+    for model in ir_models.values():
+        if model['identity'] is not None:
+            model['identity'].setdefault('namespaces', [])
 
     missing = sorted(n for n, m in ir_models.items() if m['resource'] and not m['identity'])
     if missing:
@@ -1069,6 +1090,20 @@ def apply_operations(ir_models, type_names, list_names):
         for f in inherits:
             f['description'].append('When allocating, NetBox sets it from the source.')
 
+    apply_legacy(ir_models, ops.get('legacy') or {}, ops.get('legacy_options') or {})
+    for model_name, key in (ops.get('result_aliases') or {}).items():
+        model = ir_models.get(model_name)
+        if not model or not model['resource']:
+            raise SystemExit(f'schema/operations.yaml result_aliases.{model_name}: not a managed model')
+        if key == model['type_name']:
+            raise SystemExit(f'schema/operations.yaml result_aliases.{model_name}: {key} is the type name already')
+        model['result_alias'] = str(key)
+    for model_name, rule in (ops.get('legacy_empty_name') or {}).items():
+        model = field_of(model_name, 'name', f'legacy_empty_name.{model_name}')[0]
+        if rule != 'uuid':
+            raise SystemExit(f'schema/operations.yaml legacy_empty_name.{model_name}: only uuid is known')
+        model['legacy_empty_name'] = rule
+
     for model_name, spec in (ops.get('fixture_needs') or {}).items():
         model = ir_models.get(model_name)
         if not model or not model['resource']:
@@ -1095,8 +1130,85 @@ def apply_operations(ir_models, type_names, list_names):
         if name in {m['module'] for m in ir_models.values()} or name in aliases:
             raise SystemExit(f'schema/operations.yaml module_tombstones.{name}: that is a module or alias name')
 
+    endpoints = {m['endpoint'] for m in ir_models.values() if m.get('endpoint')}
+    lookup_aliases = {}
+    for term, endpoint in (ops.get('lookup_term_aliases') or {}).items():
+        if endpoint not in endpoints:
+            raise SystemExit(f'schema/operations.yaml lookup_term_aliases.{term}: {endpoint} is not an endpoint')
+        lookup_aliases[term] = endpoint
+
     not_secrets = apply_secrets(ir_models, ops.get('secrets') or {}, ops.get('not_secrets') or {})
-    return {'aliases': aliases, 'tombstones': tombstones, 'not_secrets': not_secrets}
+    return {'aliases': aliases, 'tombstones': tombstones, 'not_secrets': not_secrets, 'lookup_aliases': lookup_aliases}
+
+
+LEGACY_KINDS = ('alias', 'wrap', 'polymorphic', 'terminations', 'member', 'range', 'values', 'allocate', 'dropped', 'consumed')
+
+
+def apply_legacy(ir_models, legacy, legacy_options):
+    """
+    The 3.x names and shapes under `data` that each model accepts, checked
+    against the model: the field an entry maps to must exist, and an old
+    name must not be a field name itself.
+    """
+    for model_name, entries in legacy.items():
+        model = ir_models.get(model_name)
+        if not model or not model['resource']:
+            raise SystemExit(f'schema/operations.yaml legacy.{model_name}: not a managed model')
+        by_api = {f['api']: f for f in model['fields'].values()}
+        compiled = {}
+        for old, spec in entries.items():
+            where = f'legacy.{model_name}.{old}'
+            if old in by_api and not (by_api[old]['read_only'] and isinstance(spec, dict) and 'dropped' in spec):
+                raise SystemExit(f'schema/operations.yaml {where}: {old} is a field of the API; nothing to alias')
+            if isinstance(spec, str):
+                entry = {'kind': 'alias', 'field': spec}
+            elif 'dropped' in spec:
+                entry = {'kind': 'dropped', 'reason': str(spec['dropped'])}
+            elif 'values' in spec:
+                entry = {'kind': 'values', 'values': {str(k): dict(v) for k, v in spec['values'].items()}}
+                for mapping in entry['values'].values():
+                    for api in mapping:
+                        if api not in by_api:
+                            raise SystemExit(f'schema/operations.yaml {where}: {model_name} has no field {api}')
+            elif 'allocate' in spec:
+                allocation = model.get('allocate_from') or {}
+                attributes = {s['attribute'] for s in allocation.get('sources') or []} | {o['attribute'] for o in allocation.get('options') or []}
+                if spec['allocate'] not in attributes:
+                    raise SystemExit(f'schema/operations.yaml {where}: {model_name} allocate_from has no {spec["allocate"]}')
+                entry = {'kind': 'allocate', 'attribute': spec['allocate'], 'when_option': spec.get('when_option')}
+            elif 'terminations' in spec:
+                entry = {'kind': 'terminations', 'field': spec['terminations'], 'type_from': spec['type_from']}
+            elif 'member' in spec:
+                entry = {'kind': 'member', 'field': spec['member'], 'key': spec['key']}
+            elif 'range' in spec:
+                entry = {'kind': 'range', 'field': spec['range'], 'end': spec['end'], 'default': spec['default']}
+            elif 'field' in spec and 'wrap' in spec:
+                entry = {'kind': 'wrap', 'field': spec['field']}
+            elif 'field' in spec and ('type' in spec or 'type_from' in spec):
+                entry = {'kind': 'polymorphic', 'field': spec['field'], 'type': spec.get('type'), 'type_from': spec.get('type_from')}
+            else:
+                raise SystemExit(f'schema/operations.yaml {where}: not a legacy entry the compiler knows')
+            if 'field' in entry and entry['field'] not in by_api:
+                raise SystemExit(f'schema/operations.yaml {where}: {model_name} has no field {entry["field"]}')
+            if entry['kind'] == 'member' and by_api[entry['field']]['kind'] != 'object_list':
+                raise SystemExit(f'schema/operations.yaml {where}: {entry["field"]} is not a list of objects')
+            if entry['kind'] == 'polymorphic' and by_api[entry['field']]['kind'] != 'polymorphic':
+                raise SystemExit(f'schema/operations.yaml {where}: {entry["field"]} is not a generic reference')
+            compiled[old] = entry
+        # A key another entry reads its content type from is taken in too.
+        for entry in list(compiled.values()):
+            source = entry.get('type_from')
+            if source and source not in compiled and source not in by_api:
+                compiled[source] = {'kind': 'consumed'}
+        model['legacy'] = compiled
+    for model_name, options in legacy_options.items():
+        model = ir_models.get(model_name)
+        if not model or not model['resource']:
+            raise SystemExit(f'schema/operations.yaml legacy_options.{model_name}: not a managed model')
+        for name, spec in options.items():
+            if 'kind' not in spec or 'ignored' not in spec:
+                raise SystemExit(f'schema/operations.yaml legacy_options.{model_name}.{name}: give kind and ignored')
+        model['legacy_options'] = {name: {'kind': spec['kind'], 'ignored': str(spec['ignored'])} for name, spec in options.items()}
 
 
 def apply_secrets(ir_models, secrets, not_secrets):

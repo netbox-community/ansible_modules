@@ -35,8 +35,11 @@ options:
       group:
         description:
           - The C(netbox_fhrp_group), by name, slug or ID, or a dict of filters that identifies it.
+          - The netbox.netbox 3.x name C(fhrp_group) still works, until 5.0.0.
         type: raw
         required: false
+        aliases:
+          - fhrp_group
       interface:
         description:
           - 'The object this is assigned to: any NetBox object. Give a dict of filters that identifies
@@ -76,6 +79,18 @@ options:
     type: list
     elements: str
     required: false
+  return_format:
+    description:
+      - The shape of RV(fhrp_group_assignment) in the result.
+      - 'V(flat) is what netbox.netbox 3.x returned: a related object as its ID, a choice as its value,
+        tags as a list of IDs.'
+      - 'V(nested) is what the NetBox API returns: related objects with C(id), C(name), C(slug) and C(display),
+        choices with C(value) and C(label).'
+    type: str
+    choices:
+      - flat
+      - nested
+    default: flat
 notes:
   - 'Run with C(connection: local) on C(localhost); the module talks to the NetBox API, not to a managed
     host.'
@@ -130,8 +145,11 @@ EXAMPLES = r"""
 """
 RETURN = r"""
 fhrp_group_assignment:
-  description: The fhrp group assignment as NetBox returns it, after the change.
-  returned: when the object exists after the task, and when it was deleted
+  description:
+    - 'The fhrp group assignment after the change, as O(return_format) says: by default with related objects
+      as IDs and choices as values, as netbox.netbox 3.x returned it.'
+    - V(null) when the object was already absent.
+  returned: always
   type: dict
 msg:
   description: What was done.
@@ -184,6 +202,7 @@ MODEL = {
             'required': True,
             'set_with': 'interface_type',
             'since': '4.6.0',
+            'validators': {'max_value': 9223372036854775807, 'min_value': 0},
         },
         'interface_type': {
             'api': 'interface_type',
@@ -211,6 +230,7 @@ MODEL = {
             'read_only': False,
             'required': True,
             'since': '4.6.0',
+            'validators': {'max_value': 255, 'min_value': 0},
         },
     },
     'filters': [
@@ -229,8 +249,14 @@ MODEL = {
         'virtual_machine',
         'virtual_machine_id',
     ],
-    'identity': {'fields': ['interface_id', 'interface_type', 'group'], 'filters': {}, 'source': 'natural_key'},
+    'identity': {
+        'fields': ['interface_id', 'interface_type', 'group'],
+        'filters': {},
+        'namespaces': [],
+        'source': 'natural_key',
+    },
     'immutable': [],
+    'legacy': {'fhrp_group': {'field': 'group', 'kind': 'alias'}},
     'managed_in': None,
     'since': '4.6.0',
     'type_name': 'fhrp_group_assignment',
@@ -239,7 +265,12 @@ MODEL = {
 }
 
 DATA_OPTIONS = {
-    'group': {'required': False, 'type': 'raw'},
+    'group': {
+        'aliases': ['fhrp_group'],
+        'deprecated_aliases': [{'collection_name': 'netbox.netbox', 'name': 'fhrp_group', 'version': '5.0.0'}],
+        'required': False,
+        'type': 'raw',
+    },
     'interface': {'required': False, 'type': 'raw'},
     'interface_id': {'required': False, 'type': 'int'},
     'interface_type': {'required': False, 'type': 'str'},

@@ -15,8 +15,8 @@ module: netbox_vrf
 short_description: Create, update or delete a vrf in NetBox
 description:
   - Creates, updates or deletes a vrf in NetBox (C(ipam.vrf)).
-  - With I(state=present), the vrf identified by C(name) is created if it does not exist, and updated
-    where the fields given differ from NetBox.
+  - With I(state=present), the vrf identified by C(name) and C(tenant) is created if it does not exist,
+    and updated where the fields given differ from NetBox.
   - Fields not given are left as they are; a field set to V(null) is cleared where NetBox allows it.
   - References are given by name or slug (or ID, or a dict of filters), and choices by value or label.
   - Generated from NetBox's data model for NetBox 4.6.0 to 4.7.5; fields the connected version does not
@@ -110,11 +110,23 @@ options:
     default: present
   query_params:
     description:
-      - The fields of O(data) that identify the object, in place of the default (C(name)).
+      - The fields of O(data) that identify the object, in place of the default (C(name), C(tenant)).
       - Use it when a playbook addresses objects differently from NetBox's natural key.
     type: list
     elements: str
     required: false
+  return_format:
+    description:
+      - The shape of RV(vrf) in the result.
+      - 'V(flat) is what netbox.netbox 3.x returned: a related object as its ID, a choice as its value,
+        tags as a list of IDs.'
+      - 'V(nested) is what the NetBox API returns: related objects with C(id), C(name), C(slug) and C(display),
+        choices with C(value) and C(label).'
+    type: str
+    choices:
+      - flat
+      - nested
+    default: flat
 notes:
   - 'Run with C(connection: local) on C(localhost); the module talks to the NetBox API, not to a managed
     host.'
@@ -142,8 +154,11 @@ EXAMPLES = r"""
 """
 RETURN = r"""
 vrf:
-  description: The vrf as NetBox returns it, after the change.
-  returned: when the object exists after the task, and when it was deleted
+  description:
+    - 'The vrf after the change, as O(return_format) says: by default with related objects as IDs and
+      choices as values, as netbox.netbox 3.x returned it.'
+    - V(null) when the object was already absent.
+  returned: always
   type: dict
 msg:
   description: What was done.
@@ -196,6 +211,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 200},
         },
         'enforce_unique': {
             'api': 'enforce_unique',
@@ -249,6 +265,7 @@ MODEL = {
             'read_only': False,
             'required': True,
             'since': '4.6.0',
+            'validators': {'max_length': 100},
         },
         'owner': {
             'api': 'owner',
@@ -276,6 +293,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'validators': {'max_length': 21},
         },
         'tags': {
             'api': 'tags',
@@ -323,7 +341,7 @@ MODEL = {
         'tenant_id',
         'updated_by_request',
     ],
-    'identity': {'fields': ['name'], 'filters': {}, 'source': 'declared'},
+    'identity': {'fields': ['name', 'tenant'], 'filters': {}, 'namespaces': ['tenant'], 'source': 'declared'},
     'immutable': [],
     'managed_in': None,
     'since': '4.6.0',

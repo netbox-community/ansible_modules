@@ -22,6 +22,9 @@ from pathlib import Path
 
 import yaml
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import release_notes  # noqa: E402  (a sibling module of the tooling)
+
 ROOT = Path(__file__).resolve().parent.parent
 IR_PATH = ROOT / 'ir' / 'ir.json'
 GALAXY = ROOT / 'galaxy.yml'
@@ -86,6 +89,7 @@ FIELD_KEYS = (
     'api', 'kind', 'target', 'enum', 'required', 'required_in', 'read_only', 'write_only', 'writable_in',
     'clear', 'clear_by_version', 'normalisation', 'since', 'until', 'polymorphic', 'set_with', 'items', 'format',
     'slug_source', 'secret', 'server_filled', 'read_only_on_update', 'response_only', 'refused_unset_in',
+    'validators',
 )
 
 
@@ -198,6 +202,7 @@ def registry_entry(model):
         'content_type': model['content_type'],
         'app': model['app'],
         'list_name': model['list_name'],
+        'legacy_aliases': {old: e['field'] for old, e in sorted((model.get('legacy') or {}).items()) if e['kind'] == 'alias'},
         'readable': model['readable'],
         'lookup': lookup_fields(model),
         'kinds': kinds,
@@ -217,6 +222,7 @@ def render_registry(ir):
         'netbox_versions': ir['netbox_versions'],
         'models': models,
         'content_types': {m['content_type']: name for name, m in models.items() if m['content_type']},
+        'lookup_term_aliases': ir.get('lookup_term_aliases') or {},
     }
     body = (
         MODULE_UTILS_HEADER
@@ -250,6 +256,86 @@ def option_spec(field):
     elif any(h in field['api'] for h in NO_LOG_HINTS):
         spec['no_log'] = False
     return spec
+
+
+# The release the 3.x names and shapes go in.
+LEGACY_REMOVED_IN = '5.0.0'
+
+
+def legacy_text(model, old, entry):
+    """What a task author reads about a 3.x name: what it was, what to write now."""
+    kind = entry['kind']
+    tail = f' Removed in {LEGACY_REMOVED_IN}.'
+    if kind == 'alias':
+        return f"Deprecated: the netbox.netbox 3.x name of C({entry['field']}).{tail}"
+    if kind == 'wrap':
+        return f"Deprecated: the netbox.netbox 3.x form of C({entry['field']}), which takes a list.{tail}"
+    if kind == 'polymorphic':
+        if entry.get('type'):
+            return (f"Deprecated: the netbox.netbox 3.x form of C({entry['field']}); write "
+                    f"C({entry['field']}: {{type: {entry['type']}, name: ...}}).{tail}")
+        return (f"Deprecated: the netbox.netbox 3.x form of C({entry['field']}), with the content type in "
+                f"C({entry['type_from']}); write C({entry['field']}: {{type: ..., name: ...}}).{tail}")
+    if kind == 'terminations':
+        return (f"Deprecated: netbox.netbox 3.x's one cable end; write C({entry['field']}) as a list of "
+                f"C({{type: ..., ...}}) dicts.{tail}")
+    if kind == 'member':
+        return f"Deprecated: the netbox.netbox 3.x form of C({entry['key']}) in the one member of C({entry['field']}).{tail}"
+    if kind == 'range':
+        return f"Deprecated: the netbox.netbox 3.x {entry['end']} of the one range in C({entry['field']}).{tail}"
+    if kind == 'values':
+        fields = sorted({f for m in entry['values'].values() for f in m})
+        return f"Deprecated: a netbox.netbox 3.x choice that NetBox split into {' and '.join('C(%s)' % f for f in fields)}.{tail}"
+    if kind == 'allocate':
+        when = f" with O({entry['when_option']})" if entry.get('when_option') else ''
+        return f"Deprecated: netbox.netbox 3.x's way of allocating{when}; use O(allocate_from.{entry['attribute']}).{tail}"
+    if kind == 'dropped':
+        return f"Deprecated and ignored: {entry['reason']}{tail}"
+    if kind == 'consumed':
+        return f"Deprecated: read with the netbox.netbox 3.x cable end it belongs to.{tail}"
+    raise ValueError(kind)
+
+
+def legacy_aliases(model):
+    """API field name -> the 3.x names that are plain aliases of it."""
+    out = {}
+    for old, entry in (model.get('legacy') or {}).items():
+        if entry['kind'] == 'alias':
+            out.setdefault(entry['field'], []).append(old)
+    return out
+
+
+def legacy_docs(model):
+    """Documentation for the 3.x keys that are not plain aliases."""
+    return {
+        old: {'description': [legacy_text(model, old, entry)], 'type': 'raw', 'required': False}
+        for old, entry in sorted((model.get('legacy') or {}).items())
+        if entry['kind'] != 'alias'
+    }
+
+
+def legacy_specs(model):
+    """Argument spec entries for the 3.x keys that are not plain aliases."""
+    out = {}
+    for old, entry in sorted((model.get('legacy') or {}).items()):
+        if entry['kind'] == 'alias':
+            continue
+        spec = {'type': 'raw', 'required': False}
+        if any(h in old for h in NO_LOG_HINTS):
+            spec['no_log'] = False
+        out[old] = spec
+    return out
+
+
+def legacy_option_docs(model):
+    return {
+        name: {
+            'description': [f"Deprecated and ignored: {spec['ignored']}. Removed in {LEGACY_REMOVED_IN}."],
+            'type': spec['kind'],
+            'required': False,
+        }
+        for name, spec in sorted((model.get('legacy_options') or {}).items())
+    }
 
 
 def writable_fields(model):
@@ -304,6 +390,38 @@ def identity_names(model):
     return names
 
 
+def suboption_docs(model, fields):
+    aliases = legacy_aliases(model)
+    docs = {}
+    for f in fields.values():
+        doc = option_doc(f)
+        if f['api'] in aliases:
+            doc['aliases'] = sorted(aliases[f['api']])
+            names = sorted(aliases[f['api']])
+            doc['description'].append(
+                f"The netbox.netbox 3.x name{'s' if len(names) > 1 else ''} {', '.join('C(%s)' % a for a in names)} "
+                f"still {'work' if len(names) > 1 else 'works'}, until {LEGACY_REMOVED_IN}."
+            )
+        docs[f['api']] = doc
+    docs.update(legacy_docs(model))
+    return docs
+
+
+def data_argspec(model, fields, g):
+    aliases = legacy_aliases(model)
+    spec = {}
+    for f in fields.values():
+        entry = option_spec(f)
+        if f['api'] in aliases:
+            entry['aliases'] = sorted(aliases[f['api']])
+            entry['deprecated_aliases'] = [
+                {'name': a, 'version': LEGACY_REMOVED_IN, 'collection_name': fqcn(g)} for a in sorted(aliases[f['api']])
+            ]
+        spec[f['api']] = entry
+    spec.update(legacy_specs(model))
+    return spec
+
+
 def documentation(model, g, versions):
     fields = writable_fields(model)
     description = [
@@ -323,7 +441,7 @@ def documentation(model, g, versions):
             'description': [f"The {humanise(model['type_name'])}'s fields, as the NetBox API names them."],
             'type': 'dict',
             'required': True,
-            'suboptions': {f['api']: option_doc(f) for f in fields.values()},
+            'suboptions': suboption_docs(model, fields),
         },
         'state': {
             'description': [
@@ -347,9 +465,22 @@ def documentation(model, g, versions):
             'elements': 'str',
             'required': False,
         },
+        'return_format': {
+            'description': [
+                f"The shape of RV({model['type_name']}) in the result.",
+                'V(flat) is what netbox.netbox 3.x returned: a related object as its ID, a choice as its value, '
+                'tags as a list of IDs.',
+                'V(nested) is what the NetBox API returns: related objects with C(id), C(name), C(slug) and '
+                'C(display), choices with C(value) and C(label).',
+            ],
+            'type': 'str',
+            'choices': ['flat', 'nested'],
+            'default': 'flat',
+        },
     }
     if model.get('allocate_from'):
         options['allocate_from'] = allocate_doc(model['allocate_from'], model)
+    options.update(legacy_option_docs(model))
     secrets = write_only_secrets(model)
     if secrets:
         names = ', '.join(f'C({n})' for n in secrets)
@@ -511,14 +642,25 @@ def fixture_examples(model, g, fixture):
 
 
 def returns(model):
-    return {
+    out = {
         model['type_name']: {
-            'description': f"The {humanise(model['type_name'])} as NetBox returns it, after the change.",
-            'returned': 'when the object exists after the task, and when it was deleted',
+            'description': [
+                f"The {humanise(model['type_name'])} after the change, as O(return_format) says: by default with "
+                'related objects as IDs and choices as values, as netbox.netbox 3.x returned it.',
+                'V(null) when the object was already absent.',
+            ],
+            'returned': 'always',
             'type': 'dict',
         },
         'msg': {'description': 'What was done.', 'returned': 'always', 'type': 'str'},
     }
+    if model.get('result_alias'):
+        out[model['result_alias']] = {
+            'description': [f"The same as RV({model['type_name']}), under the key netbox.netbox 3.x used. Removed in {LEGACY_REMOVED_IN}."],
+            'returned': 'always',
+            'type': 'dict',
+        }
+    return out
 
 
 def model_spec(model):
@@ -547,6 +689,7 @@ def model_spec(model):
     identity = {
         'fields': [api(n) for n in model['identity']['fields']],
         'filters': model['identity'].get('filters') or {},
+        'namespaces': [api(n) for n in model['identity'].get('namespaces') or []],
         'source': model['identity']['source'],
     }
     spec = {
@@ -562,6 +705,14 @@ def model_spec(model):
         'filters': sorted(model['filters'] or {}),
         'fields': fields,
     }
+    if model.get('legacy'):
+        spec['legacy'] = model['legacy']
+    if model.get('legacy_options'):
+        spec['legacy_options'] = {name: o['ignored'] for name, o in model['legacy_options'].items()}
+    if model.get('legacy_empty_name'):
+        spec['legacy_empty_name'] = model['legacy_empty_name']
+    if model.get('result_alias'):
+        spec['result_alias'] = model['result_alias']
     if model.get('allocate_from'):
         a = model['allocate_from']
         spec['allocate_from'] = {
@@ -577,7 +728,7 @@ def render_module(model, ir, g, fixture):
     fields = writable_fields(model)
     doc = documentation(model, g, ir['netbox_versions'])
     examples = fixture_examples(model, g, fixture) if fixture else synthetic_examples(model, g)
-    argspec = {f['api']: option_spec(f) for f in fields.values()}
+    argspec = data_argspec(model, fields, g)
     lines = [HEADER]
     lines.append('DOCUMENTATION = r"""\n---\n' + yaml_block(doc) + '"""\n')
     lines.append('EXAMPLES = r"""\n' + yaml_block(examples) + '"""\n')
@@ -602,6 +753,8 @@ def render_module(model, ir, g, fixture):
         main.append('    argument_spec["allocate_from"] = ALLOCATE_FROM')
     if write_only_secrets(model):
         main.append('    argument_spec["update_secrets"] = dict(type="str", default="on_create", choices=["on_create", "always"])')
+    for name, spec in sorted((model.get('legacy_options') or {}).items()):
+        main.append(f'    argument_spec["{name}"] = dict(type="{spec["kind"]}", required=False)')
     main += [
         '    module = AnsibleModule(argument_spec=argument_spec, supports_check_mode=True)',
         '    NetBoxModuleRunner(module, MODEL, REGISTRY, raw_params=_load_params()).run()',
@@ -792,6 +945,34 @@ def render_target(model, g, fixture, ir):
     return header + yaml_block(tasks), name
 
 
+def render_legacy_names(ir):
+    """docs/netbox-netbox-3.x-names.md: every 3.x name under `data` that still works, and what to write now."""
+    lines = [
+        '# netbox.netbox 3.x names that still work',
+        '',
+        'Generated by `tooling/generate.py` from `schema/operations.yaml` (`legacy`); do not edit. The previous',
+        'collection accepted these keys under `data`, and module options, that are not names in NetBox\'s API.',
+        f'Each still works in 4.x, with a deprecation warning saying what to write instead, and is removed in',
+        f'{LEGACY_REMOVED_IN}. A task that uses only the names in the right-hand column gets no warning.',
+        '',
+        '| Module | 3.x | Write now |',
+        '| --- | --- | --- |',
+    ]
+    for model in sorted(ir['models'].values(), key=lambda m: m['module'] or ''):
+        if not model['resource']:
+            continue
+        for old, entry in sorted((model.get('legacy') or {}).items()):
+            text = legacy_text(model, old, entry)
+            text = text.replace('Deprecated: ', '').replace('Deprecated and ignored: ', 'Ignored: ')
+            text = text.replace(f' Removed in {LEGACY_REMOVED_IN}.', '')
+            text = text.replace('the netbox.netbox 3.x name of ', '').replace('the netbox.netbox 3.x form of ', '')
+            text = text.replace("netbox.netbox 3.x's ", '')
+            lines.append(f"| `{model['module']}` | `data.{old}` | {release_notes._plain(text)} |")
+        for name, option in sorted((model.get('legacy_options') or {}).items()):
+            lines.append(f"| `{model['module']}` | `{name}` | Ignored: {option['ignored']}. |")
+    return '\n'.join(lines) + '\n'
+
+
 def load_fixture(model, series):
     """
     The recorded fixture for the latest series; failing that, one written by
@@ -859,6 +1040,8 @@ def main(argv=None):
                 path.unlink()
 
     write(ROOT / 'meta' / 'runtime.yml', render_runtime(ir, g), args.check, changed)
+    write(ROOT / 'docs' / 'netbox-versions.md', release_notes.markdown(ir) + '\n', args.check, changed)
+    write(ROOT / 'docs' / 'netbox-netbox-3.x-names.md', render_legacy_names(ir), args.check, changed)
 
     if args.check and changed:
         print('generated files out of date:')
