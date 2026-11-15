@@ -18,7 +18,18 @@ the report.
 NetBox 4.7.5, suite `v4.5`, collection at the commit this file was last
 updated in:
 
-RESULTS_TABLE
+| | Passed | Of |
+| --- | --- | --- |
+| Module tasks, as 3.x wrote them | 527 | 528 (99.8%) |
+| Assertions 3.x made about the results | 450 | 496 (90.7%) |
+| Inventory configurations whose output matches 3.x's, apart from the test data and the API (below) | 10 | 10 |
+
+The one module task that fails is `netbox_prefix` allocating from a parent
+that does not exist: 3.x reported `changed: false` with a message, 4.x
+fails the task (see below). Five tasks the suite expects to fail do fail,
+and count as passing.
+
+The per-file table is in the report the run writes (`build/compat/report.md`).
 
 A module task counts as passing when the 3.x task ran and did what the 3.x
 suite then asserted about it, or when the suite expected it to fail and it
@@ -42,24 +53,44 @@ name in 3.x and `device_<id>` here.
 `port_mappings`, and `display` strings and IDs differ; the inventory
 comparison sees these as changes in the verbatim objects it includes.
 
+**Message wording.** 32 of the 46 failing assertions compare `msg` with a
+3.x string for an object 3.x named in a way of its own: a contact
+assignment as `contact -> object`, a circuit termination as `cid_side`, an
+FHRP group assignment as `fhrp_group 1 > dcim.interface 1`, a wireless link
+as `A ifaceA <> B ifaceB`, a journal entry with no name, an address by the
+text given rather than as NetBox stores it. 4.x names an object by its own
+name or address (the first naming field of its identity), the same way in
+every module. `msg` is for people; nothing is documented as parsing it.
+
 **Where 4.x is deliberately different.** Each is in the migration guide:
 
 - An allocation whose source does not exist fails the task; 3.x reported
   `changed: false` with a message and carried on.
 - `netbox_user` does not resend the password on every run.
-- An interface on a virtual chassis member is updated without
-  `update_vc_child`; 3.x refused.
+- A name alone finds the one object with that name, so `netbox_service`
+  with neither `device` nor `virtual_machine` finds the service by name
+  where 3.x refused the arguments; `state: absent` on a VRF by name alone,
+  where one VRF of that name has a tenant and one has not, removes the one
+  without, where 3.x refused ("more than one result").
+- An interface named by its chassis master without `update_vc_child` is
+  created on the master; 3.x refused.
 - 3.x error texts for options it refused (`contact_group is not available
-  in Netbox 4.5`) are not reproduced, because the option is accepted.
-- The `msg` of a few modules names the object differently (a contact
-  assignment is named by its contact, not `contact -> object`).
+  in Netbox 4.5`) and for things it found ambiguous are not reproduced;
+  the option is accepted, and the message names what would tell the
+  objects apart.
+- A wireless LAN's or link's `auth_psk` is a secret, so Ansible masks it
+  in the result (`no_log`); 3.x returned it in clear.
 - 3.x set `virtual_disks` on a device whose ID matched a virtual machine's;
-  the collection sets it on virtual machines only.
+  the collection sets it on virtual machines only. The order of a user's
+  permissions in the result is NetBox's, which differs between 4.5 and 4.7.
 
 ## What the suite found, and what changed because of it
 
-The suite was run before any compatibility work and after each change.
-It found, in order:
+Reading the suite's inputs against the collection's argument specs found
+23 names under `data` that 3.x accepted and the API does not have, in 19
+modules, before anything was run. The first measured run, with those names
+aliased but nothing else, passed 88.6% of module tasks and 56.5% of
+assertions. The runs after each change found, in order:
 
 - 23 names under `data` that 3.x accepted and the API does not have, used
   by 19 modules (`device_role`, `vlan_group`, `scope_type` beside a named

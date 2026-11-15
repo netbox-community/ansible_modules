@@ -169,6 +169,7 @@ MODEL = {
             'read_only': False,
             'required': True,
             'since': '4.6.0',
+            'unordered': True,
         },
         'constraints': {
             'api': 'constraints',

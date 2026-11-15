@@ -201,6 +201,7 @@ MODEL = {
             'read_only': False,
             'required': False,
             'since': '4.6.0',
+            'unordered': True,
         },
         'created': {
             'api': 'created',

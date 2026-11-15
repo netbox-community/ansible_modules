@@ -29,15 +29,19 @@ def classify(entry):
 
 
 def expected_failures(entries):
-    """Module tasks the suite expects to fail: a later assertion says `<register> is failed` and holds."""
+    """
+    Module tasks the suite expects to fail: a later assertion says
+    `<register> is failed`. The assertion itself may still fail on the
+    wording of the message, which is counted under assertions.
+    """
     expected = set()
     for index, entry in enumerate(entries):
         if entry["status"] != "failed" or classify(entry) != "module" or not entry.get("register"):
             continue
-        wanted = "%s is failed" % entry["register"]
+        wanted = ("%s is failed" % entry["register"], "%s.failed" % entry["register"], "%s['failed']" % entry["register"])
         for later in entries[index + 1:index + 4]:
             that = later.get("that") or []
-            if later["status"] == "ok" and any(wanted in str(t) for t in (that if isinstance(that, list) else [that])):
+            if any(w in str(t) for t in (that if isinstance(that, list) else [that]) for w in wanted):
                 expected.add(index)
                 break
     return expected

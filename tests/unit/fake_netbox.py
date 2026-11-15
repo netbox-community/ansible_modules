@@ -189,6 +189,20 @@ class FakeNetBox(object):
                 if not any(v.lower() in text for v in values):
                     return False
                 continue
+            if base == "virtual_chassis_member_or_master_id":
+                # NetBox: the device's interfaces and, if it is a chassis master, its members' too.
+                wanted = set()
+                for device_id in values:
+                    device = self.get("NetBoxDevice", int(device_id))
+                    if not device:
+                        continue
+                    wanted.add(device["id"])
+                    chassis = self.get("NetBoxVirtualChassis", device.get("virtual_chassis")) if device.get("virtual_chassis") else None
+                    if chassis and chassis.get("master") == device["id"]:
+                        wanted.update(d["id"] for d in self.all("NetBoxDevice") if d.get("virtual_chassis") == chassis["id"])
+                if stored.get("device") not in wanted:
+                    return False
+                continue
             if base in ("parent", "within", "within_include"):
                 container = ipaddress.ip_network(values[0], strict=False)
                 own = stored.get("address") or stored.get("prefix") or stored.get("start_address")

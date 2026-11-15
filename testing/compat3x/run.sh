@@ -38,6 +38,11 @@ if [[ ! -x "$TOOLS_VENV/bin/python" ]]; then
   "$TOOLS_VENV/bin/pip" install --quiet pynetbox packaging deepdiff
 fi
 
+# The suite's lookup tests use community.general's json_query, which needs jmespath.
+if ! "$VENV/bin/python" -c 'import jmespath' 2>/dev/null; then
+  if command -v uv >/dev/null; then uv pip install --python "$VENV/bin/python" --quiet jmespath
+  else "$VENV/bin/python" -m pip install --quiet jmespath; fi
+fi
 mkdir -p "$OUT/collections"
 if [[ ! -d "$OUT/collections/ansible_collections/community/general" ]]; then
   "$VENV/bin/ansible-galaxy" collection install community.general -p "$OUT/collections"

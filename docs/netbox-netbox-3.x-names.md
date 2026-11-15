@@ -36,7 +36,7 @@ Each still works in 4.x, with a deprecation warning saying what to write instead
 | `netbox_front_port_template` | `data.rear_port_template_position` | `rear_port_position` in the one member of `rear_ports`. |
 | `netbox_interface` | `data.form_factor` | `type`. |
 | `netbox_interface` | `data.parent_interface` | `parent`. |
-| `netbox_interface` | `update_vc_child` | Ignored: the interface found by device and name is updated wherever it sits in the virtual chassis. |
+| `netbox_interface` | `update_vc_child` | Deprecated: the interface is looked up across the virtual chassis and updated where it is; write device as the member that has it. |
 | `netbox_inventory_item` | `data.inventory_item_role` | `role`. |
 | `netbox_inventory_item` | `data.parent_inventory_item` | `parent`. |
 | `netbox_ip_address` | `data.family` | Ignored: NetBox derives the address family from the address. |

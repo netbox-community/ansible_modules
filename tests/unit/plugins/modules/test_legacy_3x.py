@@ -160,7 +160,7 @@ def test_dropped_field_is_warned_about_not_sent(run_module, netbox):
     assert any("napalm_driver" in d for d in deprecations(result))
 
 
-def test_ignored_legacy_option(run_module, netbox):
+def test_legacy_option_is_deprecated(run_module, netbox):
     seed_device(netbox)
     result = run_module("netbox_interface", data={"device": "R1", "name": "eth0", "type": "1000base-t"}, update_vc_child=True)
     assert result["changed"]
@@ -201,3 +201,19 @@ def test_component_filters_beside_their_type(run_module, netbox):
     })
     stored = netbox.get("NetBoxInventoryItem", 1)
     assert result["changed"] and (stored["component_type"], stored["component_id"]) == ("dcim.interface", 1)
+
+
+def test_update_vc_child_finds_the_interface_across_the_chassis(run_module, netbox):
+    seed_device(netbox)  # R1 is device 1
+    netbox.add("NetBoxVirtualChassis", name="stack", master=1)
+    netbox.get("NetBoxDevice", 1)["virtual_chassis"] = 1
+    netbox.add("NetBoxDevice", name="R1-member", site=1, device_type=1, role=1, virtual_chassis=1)
+    netbox.add("NetBoxInterface", name="Ethernet2/2", device=2, type="1000base-t")
+    result = run_module("netbox_interface", data={"device": "R1", "name": "Ethernet2/2", "description": "from the master"}, update_vc_child=True)
+    assert result["changed"] and result["msg"] == "interface Ethernet2/2 updated"
+    stored = netbox.get("NetBoxInterface", 1)
+    assert stored["description"] == "from the master" and stored["device"] == 2  # it stays on the member
+    assert any("update_vc_child" in d for d in deprecations(result))
+    # Without the option, the master gets an interface of its own, as asked.
+    created = run_module("netbox_interface", data={"device": "R1", "name": "Ethernet2/2", "type": "1000base-t"})
+    assert created["msg"] == "interface Ethernet2/2 created" and netbox.get("NetBoxInterface", 2)["device"] == 1

@@ -453,9 +453,9 @@ class NetBoxModuleRunner(object):
             self._deprecate(
                 "%s: an empty name is given a UUID, as 3.x did; name the object, or leave name out for an unnamed one."
                 % type_name)
-        for name, reason in (self.model.get("legacy_options") or {}).items():
+        for name, option in (self.model.get("legacy_options") or {}).items():
             if self.params.get(name) is not None:
-                self._deprecate("%s: %s is ignored: %s." % (type_name, name, reason))
+                self._deprecate("%s: %s is deprecated: %s." % (type_name, name, option["ignored"]))
         # Ansible hands every option over, given or not; only the given ones matter.
         values = {old: self.data.pop(old) for old in legacy if old in self.data}
         given = [old for old, value in values.items() if value is not None]
@@ -739,6 +739,12 @@ class NetBoxModuleRunner(object):
             value = _path_value(self.payload, path)
             if value is not None:
                 params[query] = value
+        for name, option in (self.model.get("legacy_options") or {}).items():
+            # update_vc_child: an interface named by its chassis master is looked up across the chassis.
+            if self.params.get(name) and option.get("identity_filter"):
+                for old, new in option["identity_filter"].items():
+                    if old in params:
+                        params[new] = params.pop(old)
         return params, post, missing
 
     def _find(self):
@@ -748,7 +754,7 @@ class NetBoxModuleRunner(object):
         params, post, missing = self._identity_params(names, declared)
         if not params and not post:
             # None of the identity given: the other fields the task gave say
-            # which object it means, as 3.x read a VLAN by its name.
+            # which object it means, as 3.x read a device or a VLAN by its name.
             found = self._find_by_given_fields(exclude=set())
             if len(found) > 1:
                 raise TaskError(
@@ -912,6 +918,10 @@ class NetBoxModuleRunner(object):
                 return display_value(value)
         return display_value(self.current) if self.current else ""
 
+    def _noun(self):
+        """What messages call the object: the key 3.x used where there is one (services, tags), else the type name."""
+        return self.model.get("result_alias") or self.model["type_name"]
+
     def _report(self, obj):
         """The object in the result, in the shape the task asked for (3.x's flat one unless told otherwise)."""
         shaped = obj if self.params.get("return_format", "flat") == "nested" else flatten_object(obj)
@@ -923,7 +933,7 @@ class NetBoxModuleRunner(object):
         self.current = self._find()
         label = self._label()
         if self.current is None:
-            self.result["msg"] = "%s %s already absent" % (self.model["type_name"], label)
+            self.result["msg"] = "%s %s already absent" % (self._noun(), label)
             self.result[self.model["type_name"]] = None  # as 3.x reported it
             if self.model.get("result_alias"):
                 self.result[self.model["result_alias"]] = None
@@ -932,7 +942,7 @@ class NetBoxModuleRunner(object):
             self.client.delete(self.model["endpoint"], self.current["id"])
         self.result.update(
             changed=True,
-            msg="%s %s deleted" % (self.model["type_name"], label),
+            msg="%s %s deleted" % (self._noun(), label),
             diff={"before": {"state": "present"}, "after": {"state": "absent"}},
         )
         self._report(self.current)
@@ -971,7 +981,7 @@ class NetBoxModuleRunner(object):
             label = to_text(allocated) if allocated else label
         self.result.update(
             changed=True,
-            msg="%s %s created" % (self.model["type_name"], label or display_value(created)),
+            msg="%s %s created" % (self._noun(), label or display_value(created)),
             diff={"before": {"state": "absent"}, "after": self._diff_after(payload)},
         )
         self._report(created)
@@ -988,6 +998,13 @@ class NetBoxModuleRunner(object):
     def _update(self):
         label = self._label()
         fields = self.model["fields"]
+        for name, option in (self.model.get("legacy_options") or {}).items():
+            parent = option.get("keep_parent")
+            if self.params.get(name) and parent and parent in self.payload:
+                # The object was found on another chassis member; it stays there.
+                current_parent = current_wire(fields_by_api(fields)[parent], self.current.get(parent))
+                if current_parent != self.payload[parent]:
+                    self.payload.pop(parent)
         before, after, send = {}, {}, {}
         for field in fields.values():
             api = field["api"]
@@ -1038,14 +1055,14 @@ class NetBoxModuleRunner(object):
                     after[api] = filename
                     send[api] = filename
         if not send:
-            self.result["msg"] = "%s %s already exists" % (self.model["type_name"], label)
+            self.result["msg"] = "%s %s already exists" % (self._noun(), label)
             self._report(self.current)
             return
         for api in self.model.get("update_requires", []):
             # NetBox's serializer reads these on every write, changed or not.
             if api not in send:
                 send[api] = self.payload.get(api, current_wire(fields_by_api(fields)[api], self.current.get(api)))
-        updated = self.current
+        updated = dict(self.current, **send)  # in check mode, the object as it would be
         if not self.check_mode:
             files = {k: v for k, v in self.files.items() if k in send} or None
             body = {k: v for k, v in send.items() if k not in self.files}
@@ -1057,7 +1074,7 @@ class NetBoxModuleRunner(object):
                 before.setdefault(field["api"], before.get(poly["id_field"]))
         self.result.update(
             changed=True,
-            msg="%s %s updated" % (self.model["type_name"], label),
+            msg="%s %s updated" % (self._noun(), label),
             diff={"before": before, "after": after},
         )
         self._report(updated)

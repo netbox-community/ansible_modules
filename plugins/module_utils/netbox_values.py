@@ -190,7 +190,7 @@ def equal(field, desired, current):
             if isinstance(d, dict) else d == c
             for d, c in zip(desired, current)
         )
-    if kind in ("ref_set", "tag_names", "string_set"):
+    if kind in ("ref_set", "tag_names", "string_set") or field.get("unordered"):
         return sorted(desired or [], key=_sort_key) == sorted(current or [], key=_sort_key)
     if kind == "json":
         if isinstance(desired, dict) and isinstance(current, dict):

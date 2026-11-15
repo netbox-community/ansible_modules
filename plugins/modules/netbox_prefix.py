@@ -537,7 +537,7 @@ MODEL = {
         'prefix_role': {'field': 'role', 'kind': 'alias'},
         'site': {'field': 'scope', 'kind': 'polymorphic', 'type': 'dcim.site', 'type_from': None},
     },
-    'legacy_options': {'first_available': 'without it, parent and prefix_length were ignored by 3.x as well'},
+    'legacy_options': {'first_available': {'ignored': 'without it, parent and prefix_length were ignored by 3.x as well'}},
     'managed_in': None,
     'since': '4.6.0',
     'type_name': 'prefix',

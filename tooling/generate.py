@@ -89,7 +89,7 @@ FIELD_KEYS = (
     'api', 'kind', 'target', 'enum', 'required', 'required_in', 'read_only', 'write_only', 'writable_in',
     'clear', 'clear_by_version', 'normalisation', 'since', 'until', 'polymorphic', 'set_with', 'items', 'format',
     'slug_source', 'secret', 'server_filled', 'read_only_on_update', 'response_only', 'refused_unset_in',
-    'validators',
+    'validators', 'unordered',
 )
 
 
@@ -330,7 +330,10 @@ def legacy_specs(model):
 def legacy_option_docs(model):
     return {
         name: {
-            'description': [f"Deprecated and ignored: {spec['ignored']}. Removed in {LEGACY_REMOVED_IN}."],
+            'description': [
+                f"{'Deprecated' if spec.get('identity_filter') else 'Deprecated and ignored'}: {spec['ignored']}. "
+                f"Removed in {LEGACY_REMOVED_IN}."
+            ],
             'type': spec['kind'],
             'required': False,
         }
@@ -708,7 +711,10 @@ def model_spec(model):
     if model.get('legacy'):
         spec['legacy'] = model['legacy']
     if model.get('legacy_options'):
-        spec['legacy_options'] = {name: o['ignored'] for name, o in model['legacy_options'].items()}
+        spec['legacy_options'] = {
+            name: {k: o[k] for k in ('ignored', 'identity_filter', 'keep_parent') if k in o}
+            for name, o in model['legacy_options'].items()
+        }
     if model.get('legacy_empty_name'):
         spec['legacy_empty_name'] = model['legacy_empty_name']
     if model.get('result_alias'):
@@ -969,7 +975,8 @@ def render_legacy_names(ir):
             text = text.replace("netbox.netbox 3.x's ", '')
             lines.append(f"| `{model['module']}` | `data.{old}` | {release_notes._plain(text)} |")
         for name, option in sorted((model.get('legacy_options') or {}).items()):
-            lines.append(f"| `{model['module']}` | `{name}` | Ignored: {option['ignored']}. |")
+            how = 'Deprecated' if option.get('identity_filter') else 'Ignored'
+            lines.append(f"| `{model['module']}` | `{name}` | {how}: {option['ignored']}. |")
     return '\n'.join(lines) + '\n'
 
 

@@ -533,3 +533,28 @@ def test_diff_shows_ids_and_the_generic_reference(run_module, netbox):
     updated = run_module("netbox_prefix", data={"prefix": "10.9.0.0/24", "scope": {"type": "dcim.site", "name": "B"}, "tenant": "T"})
     assert updated["diff"]["before"]["scope"] == 1 and updated["diff"]["after"]["scope"] == 2
     assert updated["diff"]["after"]["tenant"] == 1 and updated["diff"]["before"]["tenant"] is None
+
+
+def test_service_identity_includes_protocol(run_module, netbox):
+    """DNS on TCP and DNS on UDP are two services on one device."""
+    netbox.add("NetBoxSite", name="A", slug="a")
+    netbox.add("NetBoxManufacturer", name="M", slug="m")
+    netbox.add("NetBoxDeviceType", model="T", slug="t", manufacturer=1)
+    netbox.add("NetBoxDeviceRole", name="R", slug="r")
+    netbox.add("NetBoxDevice", name="rtr1", site=1, device_type=1, role=1)
+    parent = {"type": "dcim.device", "name": "rtr1"}
+    assert run_module("netbox_service", data={"name": "dns", "parent": parent, "protocol": "tcp", "ports": [53]})["changed"]
+    second = run_module("netbox_service", data={"name": "dns", "parent": parent, "protocol": "udp", "ports": [53]})
+    assert second["msg"] == "services dns created" and len(netbox.all("NetBoxService")) == 2
+    # the same ports in another order are not a change
+    assert not run_module("netbox_service", data={"name": "dns", "parent": parent, "protocol": "tcp", "ports": [53]})["changed"]
+    three = run_module("netbox_service", data={"name": "dns", "parent": parent, "protocol": "tcp", "ports": [853, 53]})
+    assert three["changed"]
+    assert not run_module("netbox_service", data={"name": "dns", "parent": parent, "protocol": "tcp", "ports": [53, 853]})["changed"]
+
+
+def test_check_mode_update_reports_the_object_as_it_would_be(run_module, netbox):
+    netbox.add("NetBoxRouteTarget", name="65000:1", description="old")
+    result = run_module("netbox_route_target", data={"name": "65000:1", "description": "NEW"}, check_mode=True)
+    assert result["changed"] and result["route_target"]["description"] == "NEW"
+    assert netbox.get("NetBoxRouteTarget", 1)["description"] == "old"

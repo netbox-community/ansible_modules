@@ -52,6 +52,22 @@ identity:
   NetBoxVRF: [name, tenant]
   NetBoxWirelessLAN: [ssid]
 
+# Fields added to a model's natural key, where NetBox's key is narrower than
+# what a playbook means by "the same object".
+identity_also:
+  # A service is its name, its parent and its protocol: DNS on TCP and DNS on
+  # UDP are two services on one device (3.x found services by protocol too).
+  NetBoxService: [protocol]
+
+# List fields NetBox stores in the order given but that mean a set, so the
+# same values in another order are not a change (3.x compared them as sets).
+unordered:
+  NetBoxObjectPermission: [actions]
+  NetBoxEventRule: [event_types]
+  NetBoxToken: [allowed_ips]
+  NetBoxService: [ports, port_mappings]
+  NetBoxRackReservation: [units]
+
 # An optional reference in an identity is read two ways. `name: R1, site: X,
 # tenant: T` where the only R1 at X has no tenant means that R1, now owned by
 # T (3.x found devices by name alone and did the same); a second R1 would
@@ -311,13 +327,18 @@ legacy:
 legacy_empty_name:
   NetBoxDevice: uuid
 
-# Module options (beside `data`) 3.x had that this collection does not need.
-# Each is accepted, deprecated, and does what the comment says.
+# Module options (beside `data`) 3.x had. Each is accepted and deprecated;
+# `ignored` says what happens instead, `identity_filter` swaps a filter in
+# the identity lookup while the option is set.
 legacy_options:
   NetBoxInterface:
+    # 3.x: name an interface by the virtual chassis master and find it on
+    # whichever member has it. NetBox 4.7 has a filter for exactly that.
     update_vc_child:
       kind: bool
-      ignored: the interface found by device and name is updated wherever it sits in the virtual chassis
+      identity_filter: {device_id: virtual_chassis_member_or_master_id}
+      keep_parent: device
+      ignored: the interface is looked up across the virtual chassis and updated where it is; write device as the member that has it
   NetBoxPrefix:
     first_available:
       kind: bool

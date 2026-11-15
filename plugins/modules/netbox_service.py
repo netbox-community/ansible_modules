@@ -15,8 +15,8 @@ module: netbox_service
 short_description: Create, update or delete a service in NetBox
 description:
   - Creates, updates or deletes a service in NetBox (C(ipam.service)).
-  - With I(state=present), the service identified by C(name) and C(parent) is created if it does not exist,
-    and updated where the fields given differ from NetBox.
+  - With I(state=present), the service identified by C(name) and C(parent) and C(protocol) is created
+    if it does not exist, and updated where the fields given differ from NetBox.
   - Fields not given are left as they are; a field set to V(null) is cleared where NetBox allows it.
   - References are given by name or slug (or ID, or a dict of filters), and choices by value or label.
   - Generated from NetBox's data model for NetBox 4.6.0 to 4.7.5; fields the connected version does not
@@ -148,7 +148,7 @@ options:
     default: present
   query_params:
     description:
-      - The fields of O(data) that identify the object, in place of the default (C(name), C(parent)).
+      - The fields of O(data) that identify the object, in place of the default (C(name), C(parent), C(protocol)).
       - Use it when a playbook addresses objects differently from NetBox's natural key.
     type: list
     elements: str
@@ -384,6 +384,7 @@ MODEL = {
             'required': False,
             'server_filled': True,
             'since': '4.7.0',
+            'unordered': True,
         },
         'ports': {
             'api': 'ports',
@@ -406,6 +407,7 @@ MODEL = {
             ],
             'server_filled': True,
             'since': '4.6.0',
+            'unordered': True,
         },
         'protocol': {
             'api': 'protocol',
@@ -479,10 +481,10 @@ MODEL = {
         'virtual_machine_id',
     ],
     'identity': {
-        'fields': ['name', 'parent_object_type', 'parent_object_id'],
+        'fields': ['name', 'parent_object_type', 'parent_object_id', 'protocol'],
         'filters': {},
         'namespaces': [],
-        'source': 'declared',
+        'source': 'declared+declared',
     },
     'immutable': [],
     'legacy': {

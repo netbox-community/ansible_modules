@@ -149,7 +149,14 @@ A field not mentioned is never touched.
 
 ### Finding the object
 
-Each module finds the object by its natural identity: a site by `slug` (or `name`), a device by `name` and `site` (and `tenant`), an interface by `device` and `name`, an IP address by `address` and `vrf`, a prefix by `prefix` and `vrf`. `query_params` overrides this as before. When more than one object matches, the module fails and says what would disambiguate, instead of updating the first one it found.
+Each module finds the object by its natural identity: a site by `slug` (or `name`), a device by `name` and `site` (and `tenant`), an interface by `device` and `name`, an IP address by `address` and `vrf`, a prefix by `prefix` and `vrf`, a service by `name`, parent and `protocol`, a VRF by `name` and `tenant`. `query_params` overrides this as before. What 3.x did where it matters is kept:
+
+- A name alone finds the one object with that name (`name: R1` with no site), as 3.x looked everything up by name. With an optional owner given that the only match lacks (`tenant: T` on an untenanted R1), the object is updated with it rather than duplicated; a VRF, address or prefix in another VRF or tenant is another object.
+- `name: test manufacturer two` finds the object whose slug is `test-manufacturer-two` and renames it; a reference `manufacturer: Test Manufacturer` finds the slug `test-manufacturer` even where the name is spelt differently.
+- When more than one object matches, the other naming fields given (a VLAN's `name` beside its `group`) tell them apart; if they still do not, the module fails and says what would, instead of updating the first one it found.
+- `state: absent` with an optional identity field left out (a VRF by name where one of that name has a tenant and one has not) removes the one without; 3.x refused as ambiguous.
+
+Allocating from a parent that does not exist fails the task; 3.x reported `changed: false` with a message and carried on.
 
 ### Choices
 

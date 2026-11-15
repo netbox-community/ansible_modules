@@ -315,8 +315,8 @@ options:
     default: flat
   update_vc_child:
     description:
-      - 'Deprecated and ignored: the interface found by device and name is updated wherever it sits in
-        the virtual chassis. Removed in 5.0.0.'
+      - 'Deprecated: the interface is looked up across the virtual chassis and updated where it is; write
+        device as the member that has it. Removed in 5.0.0.'
     type: bool
     required: false
 notes:
@@ -1949,7 +1949,11 @@ MODEL = {
         'parent_interface': {'field': 'parent', 'kind': 'alias'},
     },
     'legacy_options': {
-        'update_vc_child': 'the interface found by device and name is updated wherever it sits in the virtual chassis',
+        'update_vc_child': {
+            'identity_filter': {'device_id': 'virtual_chassis_member_or_master_id'},
+            'ignored': 'the interface is looked up across the virtual chassis and updated where it is; write device as the member that has it',
+            'keep_parent': 'device',
+        },
     },
     'managed_in': None,
     'since': '4.6.0',

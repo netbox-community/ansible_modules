@@ -1016,6 +1016,26 @@ def apply_operations(ir_models, type_names, list_names):
                 raise SystemExit(f'schema/operations.yaml {where}: {query} is not a filter of {model_name}')
         model['identity'] = {'fields': list(names), 'source': 'declared', 'filters': filters}
 
+    for model_name, names in (ops.get('identity_also') or {}).items():
+        where = f'identity_also.{model_name}'
+        model = ir_models.get(model_name)
+        if not model or not model['resource'] or not model['identity']:
+            raise SystemExit(f'schema/operations.yaml {where}: not a managed model with an identity')
+        for name in names:
+            field_of(model_name, name, where)
+            if name in model['identity']['fields']:
+                raise SystemExit(f'schema/operations.yaml {where}: {name} is in the identity already')
+            model['identity']['fields'].append(name)
+        model['identity']['source'] = model['identity']['source'] + '+declared'
+
+    for model_name, names in (ops.get('unordered') or {}).items():
+        where = f'unordered.{model_name}'
+        for name in names:
+            field = field_of(model_name, name, where)[1]
+            if field['kind'] not in ('string_list', 'int_list', 'json_list'):
+                raise SystemExit(f'schema/operations.yaml {where}: {name} is not a list field')
+            field['unordered'] = True
+
     for model_name, names in (ops.get('identity_namespaces') or {}).items():
         where = f'identity_namespaces.{model_name}'
         model = ir_models.get(model_name)
@@ -1205,10 +1225,21 @@ def apply_legacy(ir_models, legacy, legacy_options):
         model = ir_models.get(model_name)
         if not model or not model['resource']:
             raise SystemExit(f'schema/operations.yaml legacy_options.{model_name}: not a managed model')
+        compiled_options = {}
         for name, spec in options.items():
             if 'kind' not in spec or 'ignored' not in spec:
                 raise SystemExit(f'schema/operations.yaml legacy_options.{model_name}.{name}: give kind and ignored')
-        model['legacy_options'] = {name: {'kind': spec['kind'], 'ignored': str(spec['ignored'])} for name, spec in options.items()}
+            entry = {'kind': spec['kind'], 'ignored': str(spec['ignored'])}
+            for old, new in (spec.get('identity_filter') or {}).items():
+                if model['filters'] is not None and (old not in model['filters'] or new not in model['filters']):
+                    raise SystemExit(f'schema/operations.yaml legacy_options.{model_name}.{name}: {old} and {new} must be filters')
+                entry['identity_filter'] = {old: new}
+            if spec.get('keep_parent'):
+                if spec['keep_parent'] not in {f['api'] for f in model['fields'].values()}:
+                    raise SystemExit(f'schema/operations.yaml legacy_options.{model_name}.{name}: {spec["keep_parent"]} is not a field')
+                entry['keep_parent'] = spec['keep_parent']
+            compiled_options[name] = entry
+        model['legacy_options'] = compiled_options
 
 
 def apply_secrets(ir_models, secrets, not_secrets):
