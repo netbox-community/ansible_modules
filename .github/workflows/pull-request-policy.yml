@@ -1,0 +1,63 @@
+---
+name: Pull request policy
+
+# A pull request needs an issue a maintainer has labelled `accepted`
+# (CONTRIBUTING.md). One without is closed with a note; one from a maintainer
+# or the repository's own automation is let through.
+
+permissions:
+  pull-requests: write
+  issues: read
+
+on:  # yamllint disable-line rule:truthy
+  pull_request_target:
+    types: [opened, edited, reopened]
+
+jobs:
+  accepted-issue:
+    name: Refers to an accepted issue
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            const association = pr.author_association;
+            if (["OWNER", "MEMBER", "COLLABORATOR"].includes(association) || pr.user.type === "Bot") {
+              core.info(`${pr.user.login} (${association}) may open pull requests directly`);
+              return;
+            }
+            const text = `${pr.title}\n${pr.body || ""}`;
+            const numbers = new Set();
+            for (const match of text.matchAll(/(?:^|[\s(])#(\d+)\b/g)) numbers.add(Number(match[1]));
+            for (const match of text.matchAll(/github\.com\/[\w.-]+\/[\w.-]+\/issues\/(\d+)/g)) numbers.add(Number(match[1]));
+            let accepted = null;
+            for (const number of numbers) {
+              try {
+                const { data: issue } = await github.rest.issues.get({ ...context.repo, issue_number: number });
+                if (issue.pull_request) continue;
+                if (issue.labels.some((l) => l.name === "accepted")) { accepted = number; break; }
+              } catch (error) {
+                core.info(`#${number}: ${error.message}`);
+              }
+            }
+            if (accepted !== null) {
+              core.info(`refers to accepted issue #${accepted}`);
+              return;
+            }
+            const body = [
+              "Thank you for the pull request. This repository takes changes through issues first: a pull",
+              "request needs an issue that a maintainer has labelled `accepted`, so that the behaviour is",
+              "agreed before the code is written (most of the code here is generated, so the change often",
+              "belongs in `schema/operations.yaml` or the generator rather than where it first appears).",
+              "",
+              numbers.size
+                ? `The issue(s) referenced here (${[...numbers].map((n) => `#${n}`).join(", ")}) are not labelled \`accepted\` yet.`
+                : "No issue is referenced here.",
+              "",
+              "Please open an issue describing the behaviour (or wait for the referenced one to be accepted),",
+              "then reopen this pull request with `Closes #<number>` in its description. See CONTRIBUTING.md.",
+            ].join("\n");
+            await github.rest.issues.createComment({ ...context.repo, issue_number: pr.number, body });
+            await github.rest.pulls.update({ ...context.repo, pull_number: pr.number, state: "closed" });
+            core.setFailed("no accepted issue referenced");

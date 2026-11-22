@@ -1,0 +1,91 @@
+---
+name: Bug report
+description: A module or plugin does something other than its documentation says.
+title: "[Bug]: "
+labels: ["bug", "needs triage"]
+body:
+  - type: markdown
+    attributes:
+      value: >
+        Thank you. A report with a task we can run is usually fixed within days; one without it
+        starts with us asking for one. A first-responder agent reads every new issue, adds what it
+        can find (the documentation, a reproduction against a test NetBox, related issues) and asks
+        for anything missing; a maintainer then decides what happens next.
+
+        If you are looking for help rather than reporting a bug, please start a
+        [discussion](https://github.com/netbox-community/ansible_modules/discussions).
+
+  - type: input
+    attributes:
+      label: Collection version
+      description: The output of `ansible-galaxy collection list netbox.netbox`.
+      placeholder: 4.0.0
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: ansible-core version
+      description: The first line of `ansible --version`.
+      placeholder: ansible [core 2.16.14]
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: NetBox version
+      description: Shown at the bottom of every NetBox page, or by `GET /api/status/`.
+      placeholder: 4.7.5
+    validations:
+      required: true
+  - type: dropdown
+    attributes:
+      label: Python version on the control node
+      options:
+        - "3.9"
+        - "3.10"
+        - "3.11"
+        - "3.12"
+        - "3.13"
+        - "3.14"
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Module or plugin
+      placeholder: netbox.netbox.netbox_device
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: The task
+      description: >
+        The task, inventory configuration or lookup as you ran it, with anything secret removed.
+        Values matter: the names, the fields and their shapes are what we need to reproduce it.
+      render: yaml
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: What happened
+      description: >
+        The full output of the task with `-vvv`, including any warnings and deprecation messages.
+        For an inventory, the relevant part of `ansible-inventory --list` and any warnings.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: dropdown
+    attributes:
+      label: Did this work with netbox.netbox 3.x?
+      description: >
+        Every 3.x name and shape is meant to keep working in 4.x, with a deprecation message.
+        If this task worked in 3.x, say so: it is a compatibility bug and goes to the front of the queue.
+      options:
+        - "I don't know / never used 3.x"
+        - "Yes, the same task worked in 3.x"
+        - "No, it did not work in 3.x either"
+    validations:
+      required: true

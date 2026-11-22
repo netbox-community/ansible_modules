@@ -1,6 +1,6 @@
 # Written by hand: the fixture factory cannot record a file upload. Same
-# shape as a recorded fixture; the image paths are relative to the playbook
-# (tests/integration/run.yml).
+# shape as a recorded fixture; the images are made by the setup_netbox role
+# at test time, in netbox_files_dir (a collection may carry no binary files).
 model: NetBoxImageAttachment
 module: netbox_image_attachment
 netbox_version: 4.7.5
@@ -19,7 +19,7 @@ steps:
         type: dcim.site
         name: zzhandwritten-image-site
       name: zzhandwritten-front
-      image: '{{ playbook_dir }}/files/front.png'
+      image: '{{ netbox_files_dir }}/front.png'
     identity:
       parent:
         type: dcim.site
@@ -30,5 +30,5 @@ update:
     type: dcim.site
     name: zzhandwritten-image-site
   name: zzhandwritten-front
-  image: '{{ playbook_dir }}/files/rear.png'
+  image: '{{ netbox_files_dir }}/rear.png'
   description: The rear of the building

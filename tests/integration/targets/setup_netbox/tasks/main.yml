@@ -22,3 +22,23 @@
   ansible.builtin.set_fact:
     # Without a build suffix (4.7.5-Docker-3.5.0), so version tests compare numbers only.
     netbox_version: "{{ netbox_status.json['netbox-version'] | regex_search('^[0-9.]+') }}"
+
+- name: Make a directory for the files some targets upload
+  ansible.builtin.tempfile:
+    state: directory
+    prefix: netbox-ansible-
+  register: netbox_files
+  run_once: true
+
+- name: Make the test images (a certified collection carries no binary files, so they are made here)
+  ansible.builtin.command:
+    argv:
+      - "{{ ansible_playbook_python }}"
+      - "{{ role_path }}/files/make_test_images.py"
+      - "{{ netbox_files.path }}"
+  changed_when: false
+  run_once: true
+
+- name: Record where the files are
+  ansible.builtin.set_fact:
+    netbox_files_dir: "{{ netbox_files.path }}"

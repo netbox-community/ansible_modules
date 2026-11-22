@@ -1,0 +1,23 @@
+---
+name: Documentation
+description: Something in the documentation is wrong, missing or unclear.
+title: "[Docs]: "
+labels: ["documentation", "needs triage"]
+body:
+  - type: markdown
+    attributes:
+      value: >
+        Module documentation is generated from NetBox's data model and `schema/operations.yaml`;
+        a fix there fixes every module at once. The guides under `docs/` are written by hand.
+  - type: input
+    attributes:
+      label: Where
+      description: The module, plugin or page.
+      placeholder: netbox_ip_address, or docs/migrating-from-3.x.md
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: What is wrong, and what it should say
+    validations:
+      required: true

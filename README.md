@@ -180,7 +180,7 @@ Known limitations:
 
 ## Contributing
 
-Issues and pull requests are welcome at [netbox-community/ansible_modules](https://github.com/netbox-community/ansible_modules). The modules are generated: change the data model, `schema/operations.yaml` or the generator rather than a module file. [AGENTS.md](https://github.com/netbox-community/ansible_modules/blob/main/AGENTS.md) describes the layout and the workflow.
+Changes start as issues at [netbox-community/ansible_modules](https://github.com/netbox-community/ansible_modules/issues): a bug report, a feature request or a documentation issue, using the templates. Every new issue gets a first response from an agent that gathers what it can (the documentation that applies, a reproduction, related issues) and asks for anything missing; a maintainer then accepts it or says why not. Pull requests are welcome for accepted issues, and need one. The modules are generated, so a change is usually to `schema/operations.yaml` or the generator rather than a module file; [CONTRIBUTING.md](https://github.com/netbox-community/ansible_modules/blob/main/CONTRIBUTING.md) and [AGENTS.md](https://github.com/netbox-community/ansible_modules/blob/main/AGENTS.md) describe the process and the layout.
 
 Discussion happens on the [NetBox community Slack](https://netdev.chat/) in `#ansible`, and on the [Ansible Forum](https://forum.ansible.com/tag/netbox) under the `netbox` tag.
 

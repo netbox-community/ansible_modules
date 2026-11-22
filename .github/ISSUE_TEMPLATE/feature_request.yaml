@@ -1,0 +1,44 @@
+---
+name: Feature request
+description: Something the collection should do that it does not.
+title: "[Feature]: "
+labels: ["enhancement", "needs triage"]
+body:
+  - type: markdown
+    attributes:
+      value: >
+        The modules are generated from NetBox's data model, so a field, choice or object type
+        that NetBox's API has arrives with the NetBox release that adds it, without a request.
+        This form is for the rest: how a playbook addresses NetBox, what the inventory and lookup
+        plugins produce, and what the collection does that is not one API call.
+
+  - type: dropdown
+    attributes:
+      label: Where
+      options:
+        - Modules (writing to NetBox)
+        - Inventory plugin (nb_inventory)
+        - Lookup plugin (nb_lookup)
+        - Documentation or packaging
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: What you want to write
+      description: >
+        The task, inventory configuration or lookup as you would like it to look, and what it
+        should do. A concrete example is worth more than a description.
+      render: yaml
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Why
+      description: The problem this solves for you, and how you handle it today.
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: NetBox version
+      description: The NetBox version you have in mind, if it matters (the API differs between releases).
+      placeholder: 4.7.5

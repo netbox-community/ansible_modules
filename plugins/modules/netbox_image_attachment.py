@@ -124,7 +124,7 @@ EXAMPLES = r"""
         type: dcim.site
         name: zzhandwritten-image-site
       name: zzhandwritten-front
-      image: files/front.png
+      image: front.png
     state: present
 - name: Remove the image attachment
   netbox.netbox.netbox_image_attachment:

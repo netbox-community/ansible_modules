@@ -41,7 +41,7 @@
         type: dcim.site
         name: zzhandwritten-image-site
       name: zzhandwritten-front
-      image: '{{ playbook_dir }}/files/front.png'
+      image: '{{ netbox_files_dir }}/front.png'
     state: present
   register: created
 - name: Assert the object was created
@@ -59,7 +59,7 @@
         type: dcim.site
         name: zzhandwritten-image-site
       name: zzhandwritten-front
-      image: '{{ playbook_dir }}/files/front.png'
+      image: '{{ netbox_files_dir }}/front.png'
     state: present
   register: again
 - name: Assert the second run changed nothing
@@ -77,7 +77,7 @@
         type: dcim.site
         name: zzhandwritten-image-site
       name: zzhandwritten-front
-      image: '{{ playbook_dir }}/files/front.png'
+      image: '{{ netbox_files_dir }}/front.png'
     state: present
   check_mode: true
   register: checked
@@ -95,7 +95,7 @@
         type: dcim.site
         name: zzhandwritten-image-site
       name: zzhandwritten-front
-      image: '{{ playbook_dir }}/files/rear.png'
+      image: '{{ netbox_files_dir }}/rear.png'
       description: The rear of the building
     state: present
   register: updated
@@ -114,7 +114,7 @@
         type: dcim.site
         name: zzhandwritten-image-site
       name: zzhandwritten-front
-      image: '{{ playbook_dir }}/files/rear.png'
+      image: '{{ netbox_files_dir }}/rear.png'
       description: The rear of the building
     state: present
   register: updated_again

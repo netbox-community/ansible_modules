@@ -606,9 +606,9 @@ def synthetic_examples(model, g):
 
 
 def example_data(data):
-    """Fixture data as an example shows it: paths relative to the test playbook become plain paths."""
+    """Fixture data as an example shows it: a path into the test files directory becomes a plain file name."""
     return {
-        k: v.replace('{{ playbook_dir }}/', '') if isinstance(v, str) else v
+        k: v.replace('{{ netbox_files_dir }}/', '') if isinstance(v, str) else v
         for k, v in data.items()
     }
 

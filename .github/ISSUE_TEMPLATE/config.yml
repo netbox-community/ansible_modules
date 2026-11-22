@@ -1,0 +1,12 @@
+---
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation
+    url: https://github.com/netbox-community/ansible_modules/blob/v4/docs/
+    about: The migration guide, what each NetBox release changed, and how the collection is built.
+  - name: Discussions
+    url: https://github.com/netbox-community/ansible_modules/discussions
+    about: For help with a playbook or an inventory that is not a bug report.
+  - name: NetDev Community Slack
+    url: https://netdev.chat/
+    about: The #ansible channel.
