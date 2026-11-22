@@ -10,9 +10,11 @@ NetBox is the source of truth for networks and infrastructure. This collection l
 - **Inventory plugin** (`netbox.netbox.nb_inventory`): devices and virtual machines as hosts, with the host variables and groups the plugin has always produced, plus grouping by fields of related objects (`site.region`, `device_type.manufacturer`) and NetBox's hierarchies (regions, site groups, locations, device roles). Pages are fetched concurrently.
 - **Lookup plugin** (`netbox.netbox.nb_lookup`): the objects of any type, with filters checked against NetBox's data model so a misspelt filter is an error rather than a query that returns everything.
 
-The modules are generated from NetBox's own data model, so they match the fields, choices, filters and constraints of the NetBox versions they are built for (currently 4.6 and 4.7), and tell you when a field does not exist on the version you are connected to. A new NetBox release is covered by a collection release days after it ships; [docs/netbox-versions.md](https://github.com/netbox-community/ansible_modules/blob/main/docs/netbox-versions.md) lists what each NetBox release changed in the API.
+The modules are generated from NetBox's own data model, so they match the fields, choices, filters and constraints of the NetBox versions they are built for (currently 4.6 and 4.7), and tell you when a field does not exist on the version you are connected to. A new NetBox release is covered by a collection release days after it ships; [docs/netbox-versions.md](https://github.com/netbox-community/ansible_modules/blob/v4/docs/netbox-versions.md) lists what each NetBox release changed in the API.
 
-Version 4.0.0 of the collection is a rewrite. Playbooks and inventories written for 3.x run unchanged: every name 3.x accepted still works, with a deprecation warning saying what to write instead, and the 3.x collection's own test suite runs against this one to prove it ([docs/compatibility-with-3.x.md](https://github.com/netbox-community/ansible_modules/blob/main/docs/compatibility-with-3.x.md)). See [the migration guide](https://github.com/netbox-community/ansible_modules/blob/main/docs/migrating-from-3.x.md) for what changed in behaviour.
+**Public preview.** Version 4.0.0 is in preview as `4.0.0-rc.1` until it is released in January 2027: install it with `ansible-galaxy collection install netbox.netbox:==4.0.0-rc.1` (a pre-release is never installed unless asked for by version), run your playbooks and inventories against it, and report anything that behaves differently from 3.x as an [issue](https://github.com/netbox-community/ansible_modules/issues). Until the release, `netbox.netbox` without a version still installs 3.x.
+
+Version 4.0.0 of the collection is a rewrite. Playbooks and inventories written for 3.x run unchanged: every name 3.x accepted still works, with a deprecation warning saying what to write instead, and the 3.x collection's own test suite runs against this one to prove it ([docs/compatibility-with-3.x.md](https://github.com/netbox-community/ansible_modules/blob/v4/docs/compatibility-with-3.x.md)). See [the migration guide](https://github.com/netbox-community/ansible_modules/blob/v4/docs/migrating-from-3.x.md) for what changed in behaviour.
 
 ## Requirements
 
@@ -171,7 +173,7 @@ The collection is tested against NetBox 4.6.0 and 4.7.5 on every change, with an
 - Unit tests run every module and both plugins against an in-memory NetBox that answers as the real API does.
 - Integration tests create, re-run (expecting no change), update, and delete an object of every module against a real NetBox started with `testing/netbox.sh`. Each test is recorded from NetBox's own fixture factory, so it covers every object a model depends on.
 - `ansible-test sanity` and `ansible-lint --profile production` run as Red Hat's certification process runs them.
-- The previous collection's (3.x) own integration suite, its module tasks and inventory configurations, runs against this collection weekly (`testing/compat3x`); the report is [docs/compatibility-with-3.x.md](https://github.com/netbox-community/ansible_modules/blob/main/docs/compatibility-with-3.x.md).
+- The previous collection's (3.x) own integration suite, its module tasks and inventory configurations, runs against this collection weekly (`testing/compat3x`); the report is [docs/compatibility-with-3.x.md](https://github.com/netbox-community/ansible_modules/blob/v4/docs/compatibility-with-3.x.md).
 
 Known limitations:
 
@@ -180,7 +182,7 @@ Known limitations:
 
 ## Contributing
 
-Changes start as issues at [netbox-community/ansible_modules](https://github.com/netbox-community/ansible_modules/issues): a bug report, a feature request or a documentation issue, using the templates. Every new issue gets a first response from an agent that gathers what it can (the documentation that applies, a reproduction, related issues) and asks for anything missing; a maintainer then accepts it or says why not. Pull requests are welcome for accepted issues, and need one. The modules are generated, so a change is usually to `schema/operations.yaml` or the generator rather than a module file; [CONTRIBUTING.md](https://github.com/netbox-community/ansible_modules/blob/main/CONTRIBUTING.md) and [AGENTS.md](https://github.com/netbox-community/ansible_modules/blob/main/AGENTS.md) describe the process and the layout.
+Changes start as issues at [netbox-community/ansible_modules](https://github.com/netbox-community/ansible_modules/issues): a bug report, a feature request or a documentation issue, using the templates. Every new issue gets a first response from an agent that gathers what it can (the documentation that applies, a reproduction, related issues) and asks for anything missing; a maintainer then accepts it or says why not. Pull requests are welcome for accepted issues, and need one. The modules are generated, so a change is usually to `schema/operations.yaml` or the generator rather than a module file; [CONTRIBUTING.md](https://github.com/netbox-community/ansible_modules/blob/v4/CONTRIBUTING.md) and [AGENTS.md](https://github.com/netbox-community/ansible_modules/blob/v4/AGENTS.md) describe the process and the layout.
 
 Discussion happens on the [NetBox community Slack](https://netdev.chat/) in `#ansible`, and on the [Ansible Forum](https://forum.ansible.com/tag/netbox) under the `netbox` tag.
 
@@ -194,7 +196,7 @@ NetBox Labs supports the current release of the collection against the NetBox ve
 
 ## Release notes and roadmap
 
-The changelog is in [CHANGELOG.rst](https://github.com/netbox-community/ansible_modules/blob/main/CHANGELOG.rst). Releases follow [semantic versioning](https://semver.org/); a new NetBox release, patch or minor, is covered by a minor release of the collection ([how a release is onboarded](https://github.com/netbox-community/ansible_modules/blob/main/docs/onboarding-a-netbox-release.md)), and modules, fields and the 3.x names are only removed in a major release, after a deprecation period.
+The changelog is in [CHANGELOG.rst](https://github.com/netbox-community/ansible_modules/blob/v4/CHANGELOG.rst). Releases follow [semantic versioning](https://semver.org/); a new NetBox release, patch or minor, is covered by a minor release of the collection ([how a release is onboarded](https://github.com/netbox-community/ansible_modules/blob/v4/docs/onboarding-a-netbox-release.md)), and modules, fields and the 3.x names are only removed in a major release, after a deprecation period.
 
 The [Red Hat Ansible Automation Platform Life Cycle](https://access.redhat.com/support/policy/updates/ansible-automation-platform) page describes the support timeline for the platform the collection runs on.
 
@@ -206,4 +208,4 @@ The [Red Hat Ansible Automation Platform Life Cycle](https://access.redhat.com/s
 
 ## License information
 
-GNU General Public License v3.0 or later. See [LICENSE](https://github.com/netbox-community/ansible_modules/blob/main/LICENSE) for the full text.
+GNU General Public License v3.0 or later. See [LICENSE](https://github.com/netbox-community/ansible_modules/blob/v4/LICENSE) for the full text.
