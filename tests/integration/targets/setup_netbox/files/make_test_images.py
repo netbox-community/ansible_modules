@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """
 Writes the two small PNG files the image attachment target uploads, into
 the directory given. They are made here, at test time, because a certified
@@ -11,7 +10,7 @@ from pathlib import Path
 
 
 def png(width, height, rgb):
-    raw = b"".join(b"\x00" + bytes(rgb) * width for _ in range(height))
+    raw = (b"\x00" + bytes(rgb) * width) * height
 
     def chunk(kind, data):
         return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data) & 0xFFFFFFFF)
