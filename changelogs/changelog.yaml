@@ -48,6 +48,9 @@ releases:
       - nb_inventory - the same host variables, group names and defaults as 3.x (``plurals`` and ``services`` on); pages are
         fetched concurrently with a configurable page size; a dotted path (``site.region``, ``device_type.manufacturer``)
         can be grouped by, with ``parent_groups`` nesting by NetBox's hierarchies, including device roles.
+      - nb_inventory - ``trust_templates`` renders Jinja2 found in host variables on ansible-core 2.19 and later, as
+        earlier versions did for all inventory data; after a 3.x pull request by @etrombly
+        (https://github.com/netbox-community/ansible_modules/issues/1411, https://github.com/netbox-community/ansible_modules/pull/1525).
       - nb_lookup - terms and filters are checked against the data model for the endpoint.
       - docs/netbox-versions.md lists what every NetBox release changed in the API, generated from the data model.
       release_summary: 'Version 4.0.0 is a rewrite of the collection. The modules are generated from NetBox''s data model

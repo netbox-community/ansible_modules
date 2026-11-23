@@ -28,6 +28,7 @@ Major Changes
 - All modules and plugins - no dependency on pynetbox or requests; the collection uses ansible-core's HTTP client.
 - All modules and plugins - the 3.x collection's own integration suite runs against this collection (``testing/compat3x``); its report is docs/compatibility-with-3.x.md.
 - docs/netbox-versions.md lists what every NetBox release changed in the API, generated from the data model.
+- nb_inventory - ``trust_templates`` renders Jinja2 found in host variables on ansible-core 2.19 and later, as earlier versions did for all inventory data; after a 3.x pull request by @etrombly (https://github.com/netbox-community/ansible_modules/issues/1411, https://github.com/netbox-community/ansible_modules/pull/1525).
 - nb_inventory - the same host variables, group names and defaults as 3.x (``plurals`` and ``services`` on); pages are fetched concurrently with a configurable page size; a dotted path (``site.region``, ``device_type.manufacturer``) can be grouped by, with ``parent_groups`` nesting by NetBox's hierarchies, including device roles.
 - nb_lookup - terms and filters are checked against the data model for the endpoint.
 

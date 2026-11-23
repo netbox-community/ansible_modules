@@ -223,6 +223,16 @@ options:
     type: list
     elements: dict
     default: []
+  trust_templates:
+    description:
+      - Render Jinja2 expressions found in host variables (a config context holding C({{ inventory_hostname }}),
+        say) when a play uses them, as every ansible-core before 2.19 did with all inventory data. From 2.19,
+        data an inventory plugin returns is used verbatim unless the plugin marks it as a template.
+      - Enable this only if everyone who can edit NetBox may run Jinja2 on the control node; a template
+        can call lookups.
+    type: bool
+    default: false
+    version_added: "4.0.0"
 """
 
 EXAMPLES = r"""
@@ -256,9 +266,14 @@ from concurrent.futures import ThreadPoolExecutor
 
 from ansible.errors import AnsibleParserError
 from ansible.module_utils.common.text.converters import to_native, to_text
-from ansible.module_utils.six import string_types
 from ansible.plugins.inventory import BaseInventoryPlugin, Cacheable, Constructable
 from ansible.utils.display import Display
+
+try:
+    from ansible.template import trust_as_template
+except ImportError:
+    # ansible-core before 2.19 renders templates in any inventory data; there is nothing to mark.
+    trust_as_template = None
 
 from ansible_collections.netbox.netbox.plugins.module_utils.netbox_client import NetBoxClient, NetBoxError
 from ansible_collections.netbox.netbox.plugins.module_utils.netbox_registry import REGISTRY
@@ -293,21 +308,21 @@ PLAIN_GROUP_BY = {
 def filter_items(raw):
     """Filters as (name, value) pairs from the list form the options take."""
     pairs = []
-    if isinstance(raw, string_types):
+    if isinstance(raw, str):
         # 3.x configurations wrote `query_filters: ""` for none.
         raw = [raw] if raw.strip() else []
     for item in raw or []:
         if isinstance(item, dict):
             for key, value in item.items():
                 pairs.append((to_text(key), value))
-        elif isinstance(item, string_types) and "=" in item:
+        elif isinstance(item, str) and "=" in item:
             key, _sep, value = item.partition("=")
             pairs.append((key.strip(), value.strip()))
         else:
             raise AnsibleParserError("a query filter is a dict or key=value text, not %r" % (item,))
     params = {}
     for key, value in pairs:
-        if isinstance(value, string_types) and "," in value:
+        if isinstance(value, str) and "," in value:
             value = [v.strip() for v in value.split(",")]
         if key in params:
             existing = params[key]
@@ -364,7 +379,7 @@ class InventoryModule(BaseInventoryPlugin, Constructable, Cacheable):
     def _client(self):
         token = self.templated("token")
         headers = self.get_option("headers") or {}
-        if isinstance(headers, string_types):
+        if isinstance(headers, str):
             headers = json.loads(headers)
         try:
             return NetBoxClient(
@@ -635,7 +650,7 @@ class InventoryModule(BaseInventoryPlugin, Constructable, Cacheable):
             value = site.get(name) if site else None
             if isinstance(value, dict):
                 value = value.get("value")
-            return value.replace("/", "_") if name == "time_zone" and isinstance(value, string_types) else value
+            return value.replace("/", "_") if name == "time_zone" and isinstance(value, str) else value
         if name == "utc_offset":
             return self.utc_offset_of(self.site_of(host))
         if name in ("disk", "memory", "vcpus", "serial", "asset_tag"):
@@ -742,6 +757,18 @@ class InventoryModule(BaseInventoryPlugin, Constructable, Cacheable):
                     break
             out[key] = value
         return out
+
+    def trusted(self, value):
+        """`value` with every string marked as a template Ansible may render (O(trust_templates))."""
+        if trust_as_template is None:
+            return value
+        if isinstance(value, str):
+            return trust_as_template(value)
+        if isinstance(value, dict):
+            return {key: self.trusted(item) for key, item in value.items()}
+        if isinstance(value, list):
+            return [self.trusted(item) for item in value]
+        return value
 
     # -- groups --------------------------------------------------------------
 
@@ -1003,6 +1030,7 @@ class InventoryModule(BaseInventoryPlugin, Constructable, Cacheable):
         self.site_groups_made = {}
         self.location_groups_made = {}
         strict = self.get_option("strict")
+        trust = self.get_option("trust_templates")
         self.add_hierarchy_groups(hosts)
         for host_model, objects in hosts.items():
             for host in objects:
@@ -1019,7 +1047,7 @@ class InventoryModule(BaseInventoryPlugin, Constructable, Cacheable):
                 self.inventory.add_host(hostname)
                 hv = self.rename(self.host_vars(host_model, host))
                 for key, value in hv.items():
-                    self.inventory.set_variable(hostname, key, value)
+                    self.inventory.set_variable(hostname, key, self.trusted(value) if trust else value)
                 # compose, groups and keyed_groups read the object as NetBox returns it, as in 3.x
                 self._set_composite_vars(self.get_option("compose"), host, hostname, strict=strict)
                 self._add_host_to_composed_groups(self.get_option("groups"), host, hostname, strict=strict)

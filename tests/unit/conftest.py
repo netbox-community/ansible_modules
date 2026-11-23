@@ -14,6 +14,7 @@ import pytest
 
 from ansible.module_utils import basic
 from ansible.module_utils.common import warnings as module_warnings
+from ansible.utils.display import Display
 from ansible.module_utils.common.text.converters import to_bytes
 from ansible.plugins.loader import init_plugin_loader
 
@@ -65,21 +66,37 @@ def run_module(monkeypatch, netbox):
     monkeypatch.setattr(basic.AnsibleModule, "exit_json", exit_json)
     monkeypatch.setattr(basic.AnsibleModule, "fail_json", fail_json)
 
+    # From ansible-core 2.19, a module running inside the controller process (as it does here)
+    # reports warnings and deprecations through Display rather than in its result; keep them.
+    displayed = {"warnings": [], "deprecations": []}
+    monkeypatch.setattr(Display, "warning", lambda self, msg, *a, **kw: displayed["warnings"].append(str(msg)))
+    monkeypatch.setattr(Display, "deprecated", lambda self, msg, *a, **kw: displayed["deprecations"].append({"msg": str(msg)}))
+
     def run(name, check_mode=False, diff=False, **args):
-        # Module warnings and deprecations are process-global in ansible-core; each run starts clean.
-        del module_warnings._global_warnings[:]
-        del module_warnings._global_deprecations[:]
+        # Module warnings and deprecations are process-global in ansible-core (a list up to 2.18, a
+        # dict from 2.19); each run starts clean.
+        module_warnings._global_warnings.clear()
+        module_warnings._global_deprecations.clear()
+        displayed["warnings"][:] = []
+        displayed["deprecations"][:] = []
         args.setdefault("netbox_url", netbox.base_url + netbox.prefix)
         args.setdefault("netbox_token", "secret")
         params = {"ANSIBLE_MODULE_ARGS": dict(args, _ansible_check_mode=check_mode, _ansible_diff=diff)}
         monkeypatch.setattr(basic, "_ANSIBLE_ARGS", to_bytes(json.dumps(params)))
+        if hasattr(basic, "_ANSIBLE_PROFILE"):
+            # ansible-core 2.19 and later also need the serialization profile the args are in.
+            monkeypatch.setattr(basic, "_ANSIBLE_PROFILE", "legacy")
         module = importlib.import_module("ansible_collections.netbox.netbox.plugins.modules." + name)
         try:
             module.main()
         except ModuleFailed as exc:
             raise
         except ModuleExit as exc:
-            return exc.result
+            result = exc.result
+            for key in ("warnings", "deprecations"):
+                if displayed[key]:
+                    result[key] = list(result.get(key) or []) + displayed[key]
+            return result
         raise AssertionError("module returned without exiting")
 
     run.failed = ModuleFailed

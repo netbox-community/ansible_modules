@@ -17,9 +17,9 @@ __metaclass__ = type
 import json
 import re
 import uuid
+from urllib.error import HTTPError, URLError
+from urllib.parse import urlencode
 
-from ansible.module_utils.six.moves.urllib.parse import urlencode
-from ansible.module_utils.six.moves.urllib.error import HTTPError, URLError
 from ansible.module_utils.common.text.converters import to_text, to_bytes, to_native
 from ansible.module_utils.urls import open_url
 

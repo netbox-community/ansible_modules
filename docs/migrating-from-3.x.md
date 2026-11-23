@@ -25,7 +25,7 @@ The path is: upgrade NetBox to 4.6 or later (the releases NetBox Labs supports),
 
 - NetBox 4.6 or later. 4.0.0 is generated from the 4.6 and 4.7 data models (`docs/netbox-versions.md` lists what each release changed) and warns when connected to anything else; see above for older NetBox.
 - No `pynetbox` or `requests`. The collection uses `ansible-core`'s own HTTP client. Execution environments no longer need those packages.
-- ansible-core 2.16 or later.
+- ansible-core 2.16 or later; tested on 2.16, 2.18, 2.20 and 2.22.
 
 ## Renamed modules
 
@@ -203,6 +203,12 @@ What does change:
 | Any inventory file name | accepted | accepted (a `.yml` or `.yaml` naming the plugin) |
 
 New: `group_by` also takes a path through a reference (`site.region`, `device_type.manufacturer`, `cluster.type`), named `<path with underscores>_<value>`; `parent_groups` lists the groupings whose object has a parent in NetBox (`role` since NetBox 4.3, `tenant`, `platform`) that should also put the host in its ancestors' groups, nested. Path-prefixed deployments (`https://example.com/netbox`) work: give the full base URL as `api_endpoint`. A `~/.netrc` on the control node no longer overrides the token. `NETBOX_TIMEOUT` in the environment sets the request timeout for every module and plugin.
+
+### ansible-core 2.19 and later
+
+ansible-core 2.19 stopped rendering Jinja2 found in data that inventory plugins return, so a config context holding `{{ inventory_hostname }}` reaches the play verbatim. Set `trust_templates: true` to have it rendered as before 2.19; do so only if everyone who can edit NetBox may run Jinja2 on the control node, as a template can call lookups. Before 2.19 the option changes nothing.
+
+ansible-core 2.19 also warns `Found variable using reserved name 'serial'` and `'tags'`: both are host variables 3.x set and 4.0 keeps, and both are also play keywords. The warning is harmless. To silence it, rename them with `rename_variables` (`pattern: ^serial$`, `repl: netbox_serial`, and likewise for `tags`).
 
 ## Lookup plugin
 

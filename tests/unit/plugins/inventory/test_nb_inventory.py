@@ -180,6 +180,24 @@ def test_config_context_excluded_unless_asked(inventory, netbox):
     assert data.hosts["sw1"].vars["snmp"] == "public"
 
 
+def test_trust_templates(inventory, netbox):
+    # From ansible-core 2.19, inventory data is only rendered as a template when the plugin marks it; before
+    # 2.19 everything is, and the option is a no-op.
+    import ansible.template
+    if not hasattr(ansible.template, "trust_as_template"):
+        pytest.skip("ansible-core before 2.19 renders every inventory value")
+    is_trusted_as_template = ansible.template.is_trusted_as_template
+    seed(netbox)
+    netbox.get("NetBoxDevice", 1)["config_context"] = {"greeting": "hello {{ inventory_hostname }}", "ntp": ["{{ a }}"]}
+    plain = inventory(config_context=True).hosts["sw1"].vars
+    assert not is_trusted_as_template(plain["config_context"][0]["greeting"])
+    trusted = inventory(config_context=True, trust_templates=True).hosts["sw1"].vars
+    assert is_trusted_as_template(trusted["config_context"][0]["greeting"])
+    assert is_trusted_as_template(trusted["config_context"][0]["ntp"][0])
+    assert is_trusted_as_template(trusted["custom_fields"]["owner"])
+    assert trusted["is_virtual"] is False
+
+
 def test_hostname_field_and_dns_name(inventory, netbox):
     seed(netbox)
     data = inventory(hostname_field="inv_name", dns_name=True, ansible_host_dns_name=True)

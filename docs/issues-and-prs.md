@@ -92,7 +92,7 @@ group), #1246 (IPs within a range), #787 (prefix by ID), #1299 (duplicate
 prefix with another VLAN).
 
 **Housekeeping.** #1606 and #1394 (Automation Hub publishing: release
-workflow), #1411 (ansible-core 2.19: CI covers 2.16–2.20), #1343 (ansible-
+workflow), #1411 (ansible-core 2.19: CI covers 2.16–2.22; `trust_templates` in the inventory plugin is #1525, with its author credited), #1343 (ansible-
 lint warning), #1011 (pytz: not used), #1004, #785 (sanity), #916 (test the
 latest NetBox: CI matrix), #955 (booleans in docs), #518 (examples per
 module: recorded), #602 (lookup tests), #351, #305, #307, #597, #598, #1380,
@@ -149,7 +149,7 @@ objects of selected hosts only: `fetch_all: false` does), #1542, #1301
 **Features to carry over** (reimplement in 4.0 with the author credited, or
 invite a 4.0 PR): #1618 (GraphQL inventory), #1610 (hostname_field paths),
 #1561 (description and comments in inventory), #1555 (primary_ip_interface),
-#1537 (tenant data), #1525 (trust templated strings), #1347 (templated
+#1537 (tenant data), #1347 (templated
 device name), #1293 (primary_ip4_netmask), #1169 (cluster device), #984
 (group name prefix).
 

@@ -7,7 +7,7 @@ of netbox.netbox 3.23, and where this repository meets each point.
 | Requirement | Where |
 | --- | --- |
 | `requires_ansible` lower bound of at least 2.16 | `meta/runtime.yml` (generated: `>=2.16.0`) |
-| `ansible-test sanity` clean on the supported ansible-core versions | `make sanity`; CI `sanity` job on stable-2.16, 2.18, 2.20 |
+| `ansible-test sanity` clean on the supported ansible-core versions | `make sanity`; CI `sanity` job on stable-2.16, 2.18, 2.20 and 2.22 |
 | `ansible-lint --profile production` clean; no `no-handler` in `skip_list`; `no-log-password` in `warn_list` | `.ansible-lint`; CI `lint` job |
 | No Python dependencies beyond ansible-core, or dependencies declared and available | none; `requirements.txt` says so |
 | Collection dependencies declared in `galaxy.yml` | none |
