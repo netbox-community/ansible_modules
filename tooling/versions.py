@@ -1,24 +1,28 @@
 #!/usr/bin/env python3
 """
-The NetBox releases the IR covers, for scripts and CI, so nothing else has
-to repeat the list:
+The NetBox releases the collection covers, for scripts and CI, so nothing
+else has to repeat the list:
 
     versions.py --all       every release, oldest first
     versions.py --oldest    the oldest release supported
     versions.py --newest    the newest release covered
     versions.py --matrix    a GitHub Actions matrix as JSON: the oldest release,
                             and the newest of each minor series
+
+The list is read from the committed registry, which generate.py writes from
+the IR. The IR itself is a build product, so CI does not have it.
 """
 import argparse
 import json
+import runpy
 import sys
 from pathlib import Path
 
-IR_PATH = Path(__file__).resolve().parent.parent / 'build' / 'ir.json'
+REGISTRY_PATH = Path(__file__).resolve().parent.parent / 'plugins' / 'module_utils' / 'netbox_registry.py'
 
 
-def versions(ir_path=IR_PATH):
-    return json.loads(ir_path.read_text())['netbox_versions']
+def versions(registry_path=REGISTRY_PATH):
+    return runpy.run_path(str(registry_path))['REGISTRY']['netbox_versions']
 
 
 def matrix(all_versions):
@@ -37,9 +41,8 @@ def main(argv=None):
     group.add_argument('--oldest', action='store_true')
     group.add_argument('--newest', action='store_true')
     group.add_argument('--matrix', action='store_true')
-    parser.add_argument('--ir', type=Path, default=IR_PATH)
     args = parser.parse_args(argv)
-    all_versions = versions(args.ir)
+    all_versions = versions()
     if args.all:
         print('\n'.join(all_versions))
     elif args.oldest:

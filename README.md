@@ -168,7 +168,7 @@ A field set to `null` is cleared, where NetBox allows it; a field left out is un
 
 ## Testing
 
-The collection is tested against NetBox 4.6.0 and 4.7.6 on every change, with ansible-core 2.16, 2.18, 2.20 and 2.22 for sanity and unit tests:
+The collection is tested on every change against the oldest NetBox release it covers and the newest of each series (4.6.0, 4.6.10 and 4.7.6 today), with ansible-core 2.16, 2.18, 2.20 and 2.22 for sanity and unit tests:
 
 - Unit tests run every module and both plugins against an in-memory NetBox that answers as the real API does.
 - Integration tests create, re-run (expecting no change), update, and delete an object of every module against a real NetBox started with `testing/netbox.sh`. Each test is recorded from NetBox's own fixture factory, so it covers every object a model depends on.

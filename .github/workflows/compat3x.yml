@@ -12,8 +12,8 @@ on:  # yamllint disable-line rule:truthy
   workflow_dispatch:
     inputs:
       netbox:
-        description: NetBox version to run against
-        default: "4.7.5"
+        description: NetBox version to run against (empty for the newest release the collection covers)
+        default: ""
       suite:
         description: The 3.x suite's NetBox version folder
         default: v4.5
@@ -22,7 +22,7 @@ on:  # yamllint disable-line rule:truthy
 
 jobs:
   compat3x:
-    name: 3.x suite ${{ inputs.suite || 'v4.5' }} on NetBox ${{ inputs.netbox || '4.7.5' }}
+    name: 3.x suite ${{ inputs.suite || 'v4.5' }} on NetBox ${{ inputs.netbox || 'newest' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -31,7 +31,9 @@ jobs:
           python-version: "3.12"
       - run: python -m venv .venv && .venv/bin/pip install ansible-core==2.16.* pyyaml --disable-pip-version-check
       - name: Start a fresh NetBox
-        run: make netbox-up NETBOX_STACK=compat NETBOX_VERSION=${{ inputs.netbox || '4.7.5' }} NETBOX_PORT=8073
+        env:
+          NETBOX: ${{ inputs.netbox }}
+        run: make netbox-up NETBOX_STACK=compat NETBOX_PORT=8073 ${NETBOX:+NETBOX_VERSION=$NETBOX}
       - name: Run the 3.x suite
         env:
           COMPAT_SUITE_VERSION: ${{ inputs.suite || 'v4.5' }}

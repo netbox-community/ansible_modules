@@ -49,9 +49,12 @@ For an accepted issue you would like to fix yourself:
 - Never edit a generated file (`plugins/modules/*.py`,
   `plugins/module_utils/netbox_registry.py`, `meta/runtime.yml`,
   `docs/netbox-versions.md`, `docs/netbox-netbox-3.x-names.md`,
-  `tests/integration/targets/netbox_*/`); change the IR, the schema or the
-  generator and run `make generate`. CI fails when generated files are out
-  of date.
+  `tests/integration/targets/netbox_*/`); change `schema/operations.yaml`
+  or the generator in `tooling/`. Regenerating needs the data models NetBox
+  Labs keeps of each NetBox release, which are not in this repository, so
+  say in the pull request that the generated files need regenerating and a
+  maintainer does it before the change is merged. A change to the runtime
+  or the plugins needs no regenerating.
 - Add the test that shows the behaviour, and a changelog fragment in
   `changelogs/fragments/`.
 - Run `make test`, `make sanity` and `make lint`. `make netbox-up` and

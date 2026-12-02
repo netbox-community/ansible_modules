@@ -107,8 +107,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - id: versions
-        # The oldest release the IR covers and the newest of each series, so a
-        # new release is tested as soon as it is in the IR.
+        # The oldest release the collection covers and the newest of each
+        # series, read from the committed registry, so a new release is tested
+        # as soon as it is onboarded.
         run: echo "matrix=$(python3 tooling/versions.py --matrix)" >> "$GITHUB_OUTPUT"
 
   integration:
@@ -153,5 +154,6 @@ jobs:
           '${{ needs.units.result }}',
           '${{ needs.lint.result }}',
           '${{ needs.build.result }}',
+          '${{ needs.versions.result }}',
           '${{ needs.integration.result }}',
           ])"

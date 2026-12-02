@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Start or stop a disposable NetBox for the integration tests.
 #
-#   testing/netbox.sh up [VERSION]     default 4.7.5
+#   testing/netbox.sh up [VERSION]     default: the newest release the collection covers
 #   testing/netbox.sh down
 #
 # `up` writes testing/.env with NETBOX_URL and NETBOX_TOKEN, which
@@ -11,7 +11,6 @@ set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
 COMMAND="${1:-up}"
-NETBOX_VERSION="${2:-${NETBOX_VERSION:-4.7.5}}"
 NETBOX_PORT="${NETBOX_PORT:-8071}"
 NB_DOCKER="$HERE/.netbox-docker${NETBOX_PROJECT:+-$NETBOX_PROJECT}"
 ENV_FILE="${NETBOX_ENV_FILE:-$HERE/.env}"
@@ -35,6 +34,8 @@ if [[ "$COMMAND" != "up" ]]; then
   echo "usage: $0 up [VERSION] | down" >&2
   exit 2
 fi
+
+NETBOX_VERSION="${2:-${NETBOX_VERSION:-$(python3 "$HERE/../tooling/versions.py" --newest)}}"
 
 # The image and the compose files have to come from the same netbox-docker
 # release; see resolve_netbox_docker.py for what breaks otherwise.

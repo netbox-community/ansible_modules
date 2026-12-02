@@ -7,8 +7,9 @@ to this note; open the issue first and it will be looked at.
 Most of this repository is generated. Do not edit plugins/modules/*.py,
 plugins/module_utils/netbox_registry.py, meta/runtime.yml, docs/netbox-versions.md,
 docs/netbox-netbox-3.x-names.md or tests/integration/targets/netbox_*/: change
-schema/operations.yaml, the IR or tooling/ and run `make generate`. AGENTS.md
-explains the layout.
+schema/operations.yaml or tooling/ and say that the generated files need
+regenerating. A maintainer regenerates them, because that needs data models
+that are not in this repository. AGENTS.md explains the layout.
 -->
 
 ## Accepted issue

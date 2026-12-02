@@ -8,7 +8,7 @@ finding, comparing and writing objects. The rules drifted: some modules
 compared tags as sets and others as lists; some could clear a field and
 others could not (issue #330, open since 2020); the lookup for a referenced
 object sometimes picked the first of several matches (#778 and others). Fields
-NetBox added waited for someone to add them to the module, and 46 object
+NetBox added waited for someone to add them to the module, and 42 object
 types never got a module at all. The inventory plugin fetched everything in
 pages of 50, serially (#1370).
 
@@ -17,20 +17,25 @@ environment, and which Red Hat's certification process would rather not see.
 
 ## What this collection does instead
 
-Everything that varies by model is data. NetBox Labs' data model of NetBox
-records, for every NetBox release, each model's fields, types, choices,
-constraints, filters and quirks. `tooling/compile_ir.py` merges the releases
-in scope into one intermediate representation (`build/ir.json`, not committed), and
-`tooling/generate.py` renders that into the collection's generated files.
-One runtime interprets the IR at task time.
+Everything that varies by model is data. NetBox Labs keeps a data model of
+every NetBox release, extracted from NetBox's source: each model's fields,
+types, choices, constraints, filters and quirks. `tooling/compile_ir.py`
+merges the releases in scope into one intermediate representation
+(`build/ir.json`), and `tooling/generate.py` renders that into the
+collection's generated files. At task time one runtime interprets the
+description of its model that each module file carries.
+
+The data models and the IR are not in this repository. The generated files
+are, so the collection builds, installs and is tested from a clone;
+regenerating them is a maintainer's job.
 
 ```
 netbox_data_models/4.6.0/4.6.0.yaml ─┐
-netbox_data_models/4.7.5/4.7.5.yaml ─┤ compile_ir.py ─► build/ir.json ─► generate.py ─► plugins/modules/netbox_*.py
-schema/operations.yaml ──────────────┘                                            ├► plugins/module_utils/netbox_registry.py
-                                                                                   ├► meta/runtime.yml
-tests/integration/fixtures/4.7/*.yml (recorded from the factory) ─────────────────┴► tests/integration/targets/netbox_*/
-tests/integration/fixtures/handwritten/*.yml (what the factory cannot record) ─────┘
+netbox_data_models/4.7.6/4.7.6.yaml ─┤ compile_ir.py ─► build/ir.json ─► generate.py ─┬► plugins/modules/netbox_*.py
+schema/operations.yaml ──────────────┘                                                ├► plugins/module_utils/netbox_registry.py
+                                                                                      ├► meta/runtime.yml
+tests/integration/fixtures/4.7/*.yml (recorded from the factory) ─────────────────────┴► tests/integration/targets/netbox_*/
+tests/integration/fixtures/handwritten/*.yml (what the factory cannot record) ────────┘
 ```
 
 ### The runtime (`plugins/module_utils/`)

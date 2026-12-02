@@ -23,8 +23,9 @@ discarded unknown keys, so a playbook could believe it had set something.
 ### Testing across versions
 
 Integration fixtures are recorded once, on the newest release, and the
-generated targets run against every supported release (CI runs 4.6.0 and
-4.7.5). `generate.py` works out the oldest release each fixture can run on
+generated targets run on the oldest release covered and the newest of each
+series (`tooling/versions.py --matrix`; 4.6.0, 4.6.10 and 4.7.6 today).
+`generate.py` works out the oldest release each fixture can run on
 from the `since` of the models and fields it touches, and wraps the target in
 a block skipped below that version, with the reason in the task name. Where
 an older release fails for a reason the data model cannot show (NetBox 4.6.0
@@ -36,8 +37,9 @@ answers 500 to a table config without `ordering`, and to a choice set with
 
 Semantic versioning, as the certification programme requires:
 
-- A new NetBox release in a series already covered (4.7.6) regenerates the
-  IR and ships as a patch, unless the release adds a field, which is a minor.
+- A new NetBox release in a series already covered (the next 4.7 patch) is
+  onboarded and ships as a minor: the collection covers a release it did not
+  cover before, with whatever fields and choices that release added.
 - A new series (4.8) is added to `SERIES` and ships as a minor. Modules and
   fields the series adds appear; nothing is removed.
 - Dropping a series from `SERIES`, or a type change to an option, is a major.
@@ -48,7 +50,7 @@ Semantic versioning, as the certification programme requires:
 
 `meta/runtime.yml` requires ansible-core 2.16 or later, the oldest version
 Red Hat's Automation Hub import accepts. CI runs sanity and unit tests on
-2.16, 2.18 and 2.20. The code uses nothing newer than 2.16: `open_url` with
+2.16, 2.18, 2.20 and 2.22. The code uses nothing newer than 2.16: `open_url` with
 `use_netrc`, `_load_params`, `Constructable`, `Cacheable`.
 
 ## Python versions

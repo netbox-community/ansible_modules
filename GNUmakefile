@@ -3,7 +3,8 @@ PYTHON ?= .venv/bin/python
 VENV := $(abspath .venv)
 PY := $(abspath $(PYTHON))
 NETBOX_PORT ?= 8071
-NETBOX_VERSION ?= 4.7.6
+# The newest NetBox release the collection covers, from the committed registry.
+NETBOX_VERSION ?= $(shell $(PYTHON) tooling/versions.py --newest)
 # A second NetBox beside the first: make netbox-up NETBOX_STACK=46 NETBOX_VERSION=4.6.0 NETBOX_PORT=8072
 NETBOX_STACK ?=
 NETBOX_ENV := testing/.env$(if $(NETBOX_STACK),.$(NETBOX_STACK))
@@ -26,12 +27,14 @@ default: generate
 ir:
 	$(PYTHON) tooling/compile_ir.py --series $(SERIES) --out build/ir.json
 
-# Onboard the NetBox releases the data models have that the committed IR does
-# not: recompile the IR, write a changelog fragment for what they change, and
-# regenerate. Then record fixtures against the newest release and run the
-# integration targets (docs/onboarding-a-netbox-release.md).
+# Onboard the NetBox releases the data models have that the collection does
+# not cover yet. The IR is compiled twice: for the releases the committed
+# registry lists, which is what the collection covered until now, and for
+# every release in SERIES. What differs becomes a changelog fragment, and the
+# generated files are regenerated. Then record fixtures against the newest
+# release and run the integration targets (docs/onboarding-a-netbox-release.md).
 onboard:
-	mkdir -p build && { [ -f build/ir.json ] && cp build/ir.json build/ir-previous.json || echo 'no previous build/ir.json: run make ir from the last release first' >&2; }
+	$(PYTHON) tooling/compile_ir.py $$($(PYTHON) tooling/versions.py --all) --out build/ir-previous.json
 	$(MAKE) ir
 	$(PYTHON) tooling/release_notes.py build/ir-previous.json build/ir.json --fragment-dir changelogs/fragments
 	$(MAKE) generate

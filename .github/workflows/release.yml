@@ -49,6 +49,9 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: build/*.tar.gz
+          # A pre-release tag makes a GitHub pre-release, which is never shown
+          # as the repository's latest release.
+          prerelease: ${{ contains(github.ref_name, '-') }}
           generate_release_notes: false
           body: "See CHANGELOG.rst for what changed in ${{ github.ref_name }}."
 

@@ -59,7 +59,7 @@ through.
 sources), #981 (inventory item roles), #769 and #1216 (modules and module
 interface templates), #636 (journal entries), #1527 (module type interface
 templates). 4.0 has a module for every model NetBox's API exposes for
-writing; 46 more than 3.x.
+writing; 42 more than 3.x.
 
 **Lookup plugin.** #1578 and #1422 (terms not recognised), #1400
 (ValueError), #1330 (pynetbox not detected), #878 (secretstore plugin), #1122

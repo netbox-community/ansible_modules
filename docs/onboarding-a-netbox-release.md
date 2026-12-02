@@ -9,9 +9,11 @@ is under an hour of machine time and a few minutes of a person's.
 ## 1. The data model
 
 NetBox Labs extracts a data model from each NetBox release
-(`netbox_data_models/<version>/<version>.yaml`). Point `NETBOX_DATA_MODELS`
-in `local.mk` at a directory that has it. The data models are maintained by the
-same team as this collection, so this happens on the day of the release.
+(`netbox_data_models/<version>/<version>.yaml`). The data models are not in
+this repository, so a maintainer onboards a release: point
+`NETBOX_DATA_MODELS` in `local.mk` at a directory that has the new one. The
+same team maintains the data models and this collection, so this happens on
+the day of the release.
 
 ## 2. Compile, diff, regenerate
 
@@ -20,10 +22,13 @@ make onboard            # a patch release: the series is already in SERIES
 make onboard SERIES=4.6,4.7,4.8   # a new minor series; then put it in GNUmakefile too
 ```
 
-`make onboard` recompiles `build/ir.json` from every release in the series,
-compares it with the previous build, writes a changelog fragment for the
-releases added (`changelogs/fragments/netbox-<version>.yml`) and regenerates
-the modules, the registry, `meta/runtime.yml`, the integration targets and
+`make onboard` compiles the IR twice from the data models: for the releases
+the committed registry lists, which is what the collection covered until
+now (`build/ir-previous.json`), and for every release in the series
+(`build/ir.json`). Neither is committed. It compares the two, writes a
+changelog fragment for the releases added
+(`changelogs/fragments/netbox-<version>.yml`) and regenerates the modules,
+the registry, `meta/runtime.yml`, the integration targets and
 `docs/netbox-versions.md`.
 
 `make ir` stops, rather than guessing, when the release brings:
@@ -66,8 +71,12 @@ Then the usual checks: `make test`, `make sanity`, `make lint`.
 
 A NetBox patch or minor release is a collection minor release
 (`design/version-compatibility.md`): bump `version` in `galaxy.yml`, run
-`antsibull-changelog release`, tag. The release workflow builds, publishes to
-Galaxy and Automation Hub, and attaches the tarball to the GitHub release.
+`antsibull-changelog release`, tag. Before tagging, run
+`tooling/generate.py --check`: CI has no data models, so it cannot check
+that the generated files match the generator. The release workflow builds,
+publishes to Galaxy and Automation Hub, and attaches the tarball to the
+GitHub release. A pre-release tag (`v4.1.0-rc.1`) is published to Galaxy
+only.
 
 ## What a release can change, and what it costs
 

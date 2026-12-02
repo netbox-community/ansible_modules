@@ -25,7 +25,6 @@ build_ignore:
   - build
   - testing
   - tooling
-  - ir
   - schema
   - design
   - tests/output
