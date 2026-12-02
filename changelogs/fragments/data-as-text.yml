@@ -1,0 +1,5 @@
+---
+bugfixes:
+  - All modules - ``data`` given as text, either a JSON string (such as ``"{{ site | to_json }}"``) or ``key=value``
+    pairs, does what the same ``data`` does as a mapping, as in 3.x. The module failed with
+    ``'str' object has no attribute 'items'``.

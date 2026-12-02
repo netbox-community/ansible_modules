@@ -24,6 +24,7 @@ import uuid
 
 from ansible.module_utils.basic import env_fallback
 from ansible.module_utils.common.text.converters import to_text, to_native
+from ansible.module_utils.common.validation import check_type_dict
 
 from ansible_collections.netbox.netbox.plugins.module_utils.netbox_client import (
     NetBoxClient,
@@ -337,6 +338,10 @@ class NetBoxModuleRunner(object):
         # task's own text is the only way to tell "clear tenant" from
         # "tenant not mentioned".
         raw = (raw_params or {}).get("data") or {}
+        if not isinstance(raw, dict):
+            # `data` given as text, JSON or key=value, which Ansible has converted
+            # in module.params; the task's own copy is converted the same way.
+            raw = check_type_dict(raw)
         aliases = {
             old: entry["field"] for old, entry in (model.get("legacy") or {}).items() if entry["kind"] == "alias"
         }
