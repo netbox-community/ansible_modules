@@ -1,25 +1,25 @@
 # Recorded by tooling/fixtures.py from the fixture factory; do not edit.
 model: NetBoxTableConfig
 module: netbox_table_config
-netbox_version: 4.7.5
+netbox_version: 4.7.6
 steps:
   - name: Ensure the table config exists
     module: netbox_table_config
     data:
       object_type: dcim.device
       table: DeviceTable
-      name: zzconformance12738
+      name: zzconformance12789
       columns:
         - name
     identity:
-      name: zzconformance12738
+      name: zzconformance12789
       object_type: dcim.device
       table: DeviceTable
 update:
-  name: zzconformance12738
+  name: zzconformance12789
   object_type: dcim.device
   table: DeviceTable
-  description: zzconformance12770
-  weight: 12774
+  description: zzconformance12821
+  weight: 12825
   enabled: false
   shared: false

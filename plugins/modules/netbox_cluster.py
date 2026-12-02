@@ -168,23 +168,23 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance0831
-      slug: zzconformance0832
+      name: zzconformance0849
+      slug: zzconformance0850
     state: present
 - name: Ensure the cluster exists
   netbox.netbox.netbox_cluster:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance0829
-      type: zzconformance0831
+      name: zzconformance0847
+      type: zzconformance0849
     state: present
 - name: Remove the cluster
   netbox.netbox.netbox_cluster:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance0829
+      name: zzconformance0847
     state: absent
 """
 RETURN = r"""

@@ -1,42 +1,42 @@
 # Recorded by tooling/fixtures.py from the fixture factory; do not edit.
 model: NetBoxInterfaceTemplate
 module: netbox_interface_template
-netbox_version: 4.7.5
+netbox_version: 4.7.6
 steps:
   - name: Ensure the manufacturer it needs exists
     module: netbox_manufacturer
     data:
-      name: zzconformance7720
-      slug: zzconformance7721
+      name: zzconformance7771
+      slug: zzconformance7772
     identity:
-      name: zzconformance7720
+      name: zzconformance7771
   - name: Ensure the device type it needs exists
     module: netbox_device_type
     data:
-      manufacturer: zzconformance7720
-      model: zzconformance7722
-      slug: zzconformance7723
+      manufacturer: zzconformance7771
+      model: zzconformance7773
+      slug: zzconformance7774
     identity:
-      model: zzconformance7722
-      manufacturer: zzconformance7720
+      model: zzconformance7773
+      manufacturer: zzconformance7771
   - name: Ensure the interface template exists
     module: netbox_interface_template
     data:
-      name: zzconformance7716
+      name: zzconformance7767
       type: virtual
       device_type:
-        model: zzconformance7722
-        manufacturer: zzconformance7720
+        model: zzconformance7773
+        manufacturer: zzconformance7771
     identity:
-      name: zzconformance7716
+      name: zzconformance7767
       device_type:
-        model: zzconformance7722
-        manufacturer: zzconformance7720
+        model: zzconformance7773
+        manufacturer: zzconformance7771
 update:
-  name: zzconformance7716
+  name: zzconformance7767
   device_type:
-    model: zzconformance7722
-    manufacturer: zzconformance7720
-  label: zzconformance8089
+    model: zzconformance7773
+    manufacturer: zzconformance7771
+  label: zzconformance8140
   enabled: false
-  description: zzconformance8093
+  description: zzconformance8144

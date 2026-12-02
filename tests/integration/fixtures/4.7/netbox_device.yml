@@ -1,58 +1,58 @@
 # Recorded by tooling/fixtures.py from the fixture factory; do not edit.
 model: NetBoxDevice
 module: netbox_device
-netbox_version: 4.7.5
+netbox_version: 4.7.6
 steps:
   - name: Ensure the manufacturer it needs exists
     module: netbox_manufacturer
     data:
-      name: zzconformance3467
-      slug: zzconformance3468
+      name: zzconformance3518
+      slug: zzconformance3519
     identity:
-      name: zzconformance3467
+      name: zzconformance3518
   - name: Ensure the device type it needs exists
     module: netbox_device_type
     data:
-      manufacturer: zzconformance3467
-      model: zzconformance3469
-      slug: zzconformance3470
+      manufacturer: zzconformance3518
+      model: zzconformance3520
+      slug: zzconformance3521
     identity:
-      model: zzconformance3469
-      manufacturer: zzconformance3467
+      model: zzconformance3520
+      manufacturer: zzconformance3518
   - name: Ensure the device role it needs exists
     module: netbox_device_role
     data:
-      name: zzconformance3472
-      slug: zzconformance3473
+      name: zzconformance3523
+      slug: zzconformance3524
     identity:
-      name: zzconformance3472
+      name: zzconformance3523
   - name: Ensure the site it needs exists
     module: netbox_site
     data:
-      name: zzconformance3475
-      slug: zzconformance3476
+      name: zzconformance3526
+      slug: zzconformance3527
     identity:
-      name: zzconformance3475
+      name: zzconformance3526
   - name: Ensure the device exists
     module: netbox_device
     data:
-      name: zzconformance3464
+      name: zzconformance3515
       device_type:
-        model: zzconformance3469
-        manufacturer: zzconformance3467
-      role: zzconformance3472
-      site: zzconformance3475
+        model: zzconformance3520
+        manufacturer: zzconformance3518
+      role: zzconformance3523
+      site: zzconformance3526
     identity:
-      name: zzconformance3464
-      site: zzconformance3475
+      name: zzconformance3515
+      site: zzconformance3526
 update:
-  name: zzconformance3464
-  site: zzconformance3475
-  serial: zzconformance3991
-  asset_tag: zzconformance3992
+  name: zzconformance3515
+  site: zzconformance3526
+  serial: zzconformance4042
+  asset_tag: zzconformance4043
   latitude: 1.0
   longitude: 1.0
   status: offline
   vc_priority: 0
-  description: zzconformance4016
-  comments: zzconformance4021
+  description: zzconformance4067
+  comments: zzconformance4072

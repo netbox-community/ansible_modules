@@ -1,42 +1,42 @@
 # Recorded by tooling/fixtures.py from the fixture factory; do not edit.
 model: NetBoxPowerPortTemplate
 module: netbox_power_port_template
-netbox_version: 4.7.5
+netbox_version: 4.7.6
 steps:
   - name: Ensure the manufacturer it needs exists
     module: netbox_manufacturer
     data:
-      name: zzconformance11077
-      slug: zzconformance11078
+      name: zzconformance11128
+      slug: zzconformance11129
     identity:
-      name: zzconformance11077
+      name: zzconformance11128
   - name: Ensure the device type it needs exists
     module: netbox_device_type
     data:
-      manufacturer: zzconformance11077
-      model: zzconformance11079
-      slug: zzconformance11080
+      manufacturer: zzconformance11128
+      model: zzconformance11130
+      slug: zzconformance11131
     identity:
-      model: zzconformance11079
-      manufacturer: zzconformance11077
+      model: zzconformance11130
+      manufacturer: zzconformance11128
   - name: Ensure the power port template exists
     module: netbox_power_port_template
     data:
-      name: zzconformance11074
+      name: zzconformance11125
       device_type:
-        model: zzconformance11079
-        manufacturer: zzconformance11077
+        model: zzconformance11130
+        manufacturer: zzconformance11128
     identity:
-      name: zzconformance11074
+      name: zzconformance11125
       device_type:
-        model: zzconformance11079
-        manufacturer: zzconformance11077
+        model: zzconformance11130
+        manufacturer: zzconformance11128
 update:
-  name: zzconformance11074
+  name: zzconformance11125
   device_type:
-    model: zzconformance11079
-    manufacturer: zzconformance11077
-  label: zzconformance11168
+    model: zzconformance11130
+    manufacturer: zzconformance11128
+  label: zzconformance11219
   type: iec-60320-c6
-  maximum_draw: 11170
-  description: zzconformance11171
+  maximum_draw: 11221
+  description: zzconformance11222

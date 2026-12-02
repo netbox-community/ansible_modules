@@ -133,17 +133,17 @@ EXAMPLES = r"""
     netbox_token: '{{ netbox_token }}'
     data:
       object_types: []
-      name: zzconformance12382
-      slug: zzconformance12383
+      name: zzconformance12433
+      slug: zzconformance12434
       parameters:
-        conformance: zzconformance12384
+        conformance: zzconformance12435
     state: present
 - name: Remove the saved filter
   netbox.netbox.netbox_saved_filter:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance12382
+      name: zzconformance12433
     state: absent
 """
 RETURN = r"""

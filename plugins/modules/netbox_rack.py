@@ -329,23 +329,23 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance11466
-      slug: zzconformance11467
+      name: zzconformance11517
+      slug: zzconformance11518
     state: present
 - name: Ensure the rack exists
   netbox.netbox.netbox_rack:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance11464
-      site: zzconformance11466
+      name: zzconformance11515
+      site: zzconformance11517
     state: present
 - name: Remove the rack
   netbox.netbox.netbox_rack:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance11464
+      name: zzconformance11515
     state: absent
 """
 RETURN = r"""

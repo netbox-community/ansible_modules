@@ -149,24 +149,24 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      username: zzconformance12889
-      password: Zzconformance12890
+      username: zzconformance12940
+      password: Zzconformance12941
     state: present
 - name: Ensure the token exists
   netbox.netbox.netbox_token:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      user: zzconformance12889
-      description: zzconformance12891
+      user: zzconformance12940
+      description: zzconformance12942
     state: present
 - name: Remove the token
   netbox.netbox.netbox_token:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      user: zzconformance12889
-      description: zzconformance12891
+      user: zzconformance12940
+      description: zzconformance12942
     state: absent
 """
 RETURN = r"""

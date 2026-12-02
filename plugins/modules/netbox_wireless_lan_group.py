@@ -125,15 +125,15 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance14795
-      slug: zzconformance14796
+      name: zzconformance14907
+      slug: zzconformance14908
     state: present
 - name: Remove the wireless lan group
   netbox.netbox.netbox_wireless_lan_group:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance14795
+      name: zzconformance14907
     state: absent
 """
 RETURN = r"""

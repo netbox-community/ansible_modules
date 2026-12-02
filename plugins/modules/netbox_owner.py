@@ -103,22 +103,22 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance10098
+      name: zzconformance10149
     state: present
 - name: Ensure the owner exists
   netbox.netbox.netbox_owner:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance10096
-      group: zzconformance10098
+      name: zzconformance10147
+      group: zzconformance10149
     state: present
 - name: Remove the owner
   netbox.netbox.netbox_owner:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance10096
+      name: zzconformance10147
     state: absent
 """
 RETURN = r"""

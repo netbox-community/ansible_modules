@@ -180,33 +180,33 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance12424
-      slug: zzconformance12425
+      name: zzconformance12475
+      slug: zzconformance12476
     state: present
 - name: Ensure the device type it needs exists
   netbox.netbox.netbox_device_type:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      manufacturer: zzconformance12424
-      model: zzconformance12426
-      slug: zzconformance12427
+      manufacturer: zzconformance12475
+      model: zzconformance12477
+      slug: zzconformance12478
     state: present
 - name: Ensure the device role it needs exists
   netbox.netbox.netbox_device_role:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance12429
-      slug: zzconformance12430
+      name: zzconformance12480
+      slug: zzconformance12481
     state: present
 - name: Ensure the site it needs exists
   netbox.netbox.netbox_site:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance12432
-      slug: zzconformance12433
+      name: zzconformance12483
+      slug: zzconformance12484
     state: present
 - name: Ensure the device it needs exists
   netbox.netbox.netbox_device:
@@ -214,10 +214,10 @@ EXAMPLES = r"""
     netbox_token: '{{ netbox_token }}'
     data:
       device_type:
-        model: zzconformance12426
-        manufacturer: zzconformance12424
-      role: zzconformance12429
-      site: zzconformance12432
+        model: zzconformance12477
+        manufacturer: zzconformance12475
+      role: zzconformance12480
+      site: zzconformance12483
     state: present
 - name: Ensure the service exists
   netbox.netbox.netbox_service:
@@ -226,8 +226,8 @@ EXAMPLES = r"""
     data:
       parent:
         type: dcim.device
-        site: zzconformance12432
-      name: zzconformance12421
+        site: zzconformance12483
+      name: zzconformance12472
       port_mappings:
         - tcp/80
     state: present
@@ -236,10 +236,10 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance12421
+      name: zzconformance12472
       parent:
         type: dcim.device
-        site: zzconformance12432
+        site: zzconformance12483
     state: absent
 """
 RETURN = r"""

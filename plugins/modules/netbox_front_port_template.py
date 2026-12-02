@@ -141,38 +141,38 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance4796
-      slug: zzconformance4797
+      name: zzconformance4847
+      slug: zzconformance4848
     state: present
 - name: Ensure the device type it needs exists
   netbox.netbox.netbox_device_type:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      manufacturer: zzconformance4796
-      model: zzconformance4798
-      slug: zzconformance4799
+      manufacturer: zzconformance4847
+      model: zzconformance4849
+      slug: zzconformance4850
     state: present
 - name: Ensure the front port template exists
   netbox.netbox.netbox_front_port_template:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance4792
+      name: zzconformance4843
       type: 8p8c
       device_type:
-        model: zzconformance4798
-        manufacturer: zzconformance4796
+        model: zzconformance4849
+        manufacturer: zzconformance4847
     state: present
 - name: Remove the front port template
   netbox.netbox.netbox_front_port_template:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance4792
+      name: zzconformance4843
       device_type:
-        model: zzconformance4798
-        manufacturer: zzconformance4796
+        model: zzconformance4849
+        manufacturer: zzconformance4847
     state: absent
 """
 RETURN = r"""

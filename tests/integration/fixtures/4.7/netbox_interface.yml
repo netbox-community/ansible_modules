@@ -1,69 +1,69 @@
 # Recorded by tooling/fixtures.py from the fixture factory; do not edit.
 model: NetBoxInterface
 module: netbox_interface
-netbox_version: 4.7.5
+netbox_version: 4.7.6
 steps:
   - name: Ensure the manufacturer it needs exists
     module: netbox_manufacturer
     data:
-      name: zzconformance5348
-      slug: zzconformance5349
+      name: zzconformance5399
+      slug: zzconformance5400
     identity:
-      name: zzconformance5348
+      name: zzconformance5399
   - name: Ensure the device type it needs exists
     module: netbox_device_type
     data:
-      manufacturer: zzconformance5348
-      model: zzconformance5350
-      slug: zzconformance5351
+      manufacturer: zzconformance5399
+      model: zzconformance5401
+      slug: zzconformance5402
     identity:
-      model: zzconformance5350
-      manufacturer: zzconformance5348
+      model: zzconformance5401
+      manufacturer: zzconformance5399
   - name: Ensure the device role it needs exists
     module: netbox_device_role
     data:
-      name: zzconformance5353
-      slug: zzconformance5354
+      name: zzconformance5404
+      slug: zzconformance5405
     identity:
-      name: zzconformance5353
+      name: zzconformance5404
   - name: Ensure the site it needs exists
     module: netbox_site
     data:
-      name: zzconformance5356
-      slug: zzconformance5357
+      name: zzconformance5407
+      slug: zzconformance5408
     identity:
-      name: zzconformance5356
+      name: zzconformance5407
   - name: Ensure the device it needs exists
     module: netbox_device
     data:
       device_type:
-        model: zzconformance5350
-        manufacturer: zzconformance5348
-      role: zzconformance5353
-      site: zzconformance5356
+        model: zzconformance5401
+        manufacturer: zzconformance5399
+      role: zzconformance5404
+      site: zzconformance5407
     identity:
-      site: zzconformance5356
+      site: zzconformance5407
   - name: Ensure the interface exists
     module: netbox_interface
     data:
       device:
-        site: zzconformance5356
-      name: zzconformance5358
+        site: zzconformance5407
+      name: zzconformance5409
       type: virtual
     identity:
-      name: zzconformance5358
+      name: zzconformance5409
       device:
-        site: zzconformance5356
+        site: zzconformance5407
 update:
-  name: zzconformance5358
+  name: zzconformance5409
   device:
-    site: zzconformance5356
-  label: zzconformance7686
+    site: zzconformance5407
+  label: zzconformance7737
   enabled: false
-  mtu: 7689
-  speed: 7692
+  mtu: 7740
+  speed: 7743
   duplex: half
-  wwn: aa:bb:cc:00:1e:0e:00:00
-  description: zzconformance7696
+  wwn: aa:bb:cc:00:1e:41:00:00
+  description: zzconformance7747
   mode: access
   tx_power: -40

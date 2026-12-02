@@ -109,15 +109,15 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance12778
-      slug: zzconformance12779
+      name: zzconformance12829
+      slug: zzconformance12830
     state: present
 - name: Remove the tag
   netbox.netbox.netbox_tag:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance12778
+      name: zzconformance12829
     state: absent
 """
 RETURN = r"""

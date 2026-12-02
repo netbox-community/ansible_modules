@@ -110,14 +110,14 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance13352
+      name: zzconformance13464
     state: present
 - name: Ensure the vlan translation rule exists
   netbox.netbox.netbox_vlan_translation_rule:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      policy: zzconformance13352
+      policy: zzconformance13464
       local_vid: 1
       remote_vid: 1
     state: present
@@ -127,7 +127,7 @@ EXAMPLES = r"""
     netbox_token: '{{ netbox_token }}'
     data:
       local_vid: 1
-      policy: zzconformance13352
+      policy: zzconformance13464
     state: absent
 """
 RETURN = r"""

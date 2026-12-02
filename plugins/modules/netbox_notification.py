@@ -133,24 +133,24 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      username: zzconformance10023
-      password: Zzconformance10024
+      username: zzconformance10074
+      password: Zzconformance10075
     state: present
 - name: Ensure the rir it needs exists
   netbox.netbox.netbox_rir:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance10028
-      slug: zzconformance10029
+      name: zzconformance10079
+      slug: zzconformance10080
     state: present
 - name: Ensure the asn it needs exists
   netbox.netbox.netbox_asn:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      asn: 10026
-      rir: zzconformance10028
+      asn: 10077
+      rir: zzconformance10079
     state: present
 - name: Ensure the notification exists
   netbox.netbox.netbox_notification:
@@ -159,8 +159,8 @@ EXAMPLES = r"""
     data:
       object:
         type: ipam.asn
-        asn: 10026
-      user: zzconformance10023
+        asn: 10077
+      user: zzconformance10074
       event_type: object_created
     state: present
 - name: Remove the notification
@@ -170,8 +170,8 @@ EXAMPLES = r"""
     data:
       object:
         type: ipam.asn
-        asn: 10026
-      user: zzconformance10023
+        asn: 10077
+      user: zzconformance10074
     state: absent
 """
 RETURN = r"""

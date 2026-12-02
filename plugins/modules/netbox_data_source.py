@@ -148,16 +148,16 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance3409
+      name: zzconformance3460
       type: local
-      source_url: zzconformance3411
+      source_url: zzconformance3462
     state: present
 - name: Remove the data source
   netbox.netbox.netbox_data_source:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance3409
+      name: zzconformance3460
     state: absent
 """
 RETURN = r"""

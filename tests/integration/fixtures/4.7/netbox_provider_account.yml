@@ -1,26 +1,26 @@
 # Recorded by tooling/fixtures.py from the fixture factory; do not edit.
 model: NetBoxProviderAccount
 module: netbox_provider_account
-netbox_version: 4.7.5
+netbox_version: 4.7.6
 steps:
   - name: Ensure the provider it needs exists
     module: netbox_provider
     data:
-      name: zzconformance11322
-      slug: zzconformance11323
+      name: zzconformance11373
+      slug: zzconformance11374
     identity:
-      name: zzconformance11322
+      name: zzconformance11373
   - name: Ensure the provider account exists
     module: netbox_provider_account
     data:
-      provider: zzconformance11322
-      account: zzconformance11324
+      provider: zzconformance11373
+      account: zzconformance11375
     identity:
-      account: zzconformance11324
-      provider: zzconformance11322
+      account: zzconformance11375
+      provider: zzconformance11373
 update:
-  account: zzconformance11324
-  provider: zzconformance11322
-  name: zzconformance11361
-  description: zzconformance11363
-  comments: zzconformance11368
+  account: zzconformance11375
+  provider: zzconformance11373
+  name: zzconformance11412
+  description: zzconformance11414
+  comments: zzconformance11419

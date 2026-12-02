@@ -123,14 +123,14 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance1231
+      name: zzconformance1249
     state: present
 - name: Remove the config context profile
   netbox.netbox.netbox_config_context_profile:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance1231
+      name: zzconformance1249
     state: absent
 """
 RETURN = r"""

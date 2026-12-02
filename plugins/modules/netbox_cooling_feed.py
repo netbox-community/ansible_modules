@@ -170,16 +170,16 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance2096
-      slug: zzconformance2097
+      name: zzconformance2147
+      slug: zzconformance2148
     state: present
 - name: Ensure the cooling source it needs exists
   netbox.netbox.netbox_cooling_source:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      site: zzconformance2096
-      name: zzconformance2098
+      site: zzconformance2147
+      name: zzconformance2149
       type: chiller
     state: present
 - name: Ensure the cooling feed exists
@@ -188,19 +188,19 @@ EXAMPLES = r"""
     netbox_token: '{{ netbox_token }}'
     data:
       cooling_source:
-        name: zzconformance2098
-        site: zzconformance2096
-      name: zzconformance2100
+        name: zzconformance2149
+        site: zzconformance2147
+      name: zzconformance2151
     state: present
 - name: Remove the cooling feed
   netbox.netbox.netbox_cooling_feed:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance2100
+      name: zzconformance2151
       cooling_source:
-        name: zzconformance2098
-        site: zzconformance2096
+        name: zzconformance2149
+        site: zzconformance2147
     state: absent
 """
 RETURN = r"""

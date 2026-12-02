@@ -137,7 +137,7 @@ EXAMPLES = r"""
     data:
       object_type: dcim.device
       table: DeviceTable
-      name: zzconformance12738
+      name: zzconformance12789
       columns:
         - name
     state: present
@@ -146,7 +146,7 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance12738
+      name: zzconformance12789
       object_type: dcim.device
       table: DeviceTable
     state: absent

@@ -153,8 +153,8 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance8994
-      slug: zzconformance8995
+      name: zzconformance9045
+      slug: zzconformance9046
       type: vpws
     state: present
 - name: Remove the l2vpn
@@ -162,7 +162,7 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance8994
+      name: zzconformance9045
     state: absent
 """
 RETURN = r"""

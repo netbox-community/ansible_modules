@@ -149,25 +149,25 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance9117
-      slug: zzconformance9118
+      name: zzconformance9168
+      slug: zzconformance9169
     state: present
 - name: Ensure the location exists
   netbox.netbox.netbox_location:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance9114
-      slug: zzconformance9115
-      site: zzconformance9117
+      name: zzconformance9165
+      slug: zzconformance9166
+      site: zzconformance9168
     state: present
 - name: Remove the location
   netbox.netbox.netbox_location:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance9114
-      site: zzconformance9117
+      name: zzconformance9165
+      site: zzconformance9168
     state: absent
 """
 RETURN = r"""

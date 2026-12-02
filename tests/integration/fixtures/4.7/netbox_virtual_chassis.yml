@@ -1,16 +1,16 @@
 # Recorded by tooling/fixtures.py from the fixture factory; do not edit.
 model: NetBoxVirtualChassis
 module: netbox_virtual_chassis
-netbox_version: 4.7.5
+netbox_version: 4.7.6
 steps:
   - name: Ensure the virtual chassis exists
     module: netbox_virtual_chassis
     data:
-      name: zzconformance13664
+      name: zzconformance13776
     identity:
-      name: zzconformance13664
+      name: zzconformance13776
 update:
-  name: zzconformance13664
-  domain: zzconformance13716
-  description: zzconformance13730
-  comments: zzconformance13735
+  name: zzconformance13776
+  domain: zzconformance13828
+  description: zzconformance13842
+  comments: zzconformance13847

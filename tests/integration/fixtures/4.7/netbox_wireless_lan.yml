@@ -1,18 +1,18 @@
 # Recorded by tooling/fixtures.py from the fixture factory; do not edit.
 model: NetBoxWirelessLAN
 module: netbox_wireless_lan
-netbox_version: 4.7.5
+netbox_version: 4.7.6
 steps:
   - name: Ensure the wireless lan exists
     module: netbox_wireless_lan
     data:
-      ssid: zzconformance14702
+      ssid: zzconformance14814
     identity:
-      ssid: zzconformance14702
+      ssid: zzconformance14814
 update:
-  ssid: zzconformance14702
-  description: zzconformance14766
+  ssid: zzconformance14814
+  description: zzconformance14878
   auth_type: open
   auth_cipher: auto
-  auth_psk: zzconformance14781
-  comments: zzconformance14786
+  auth_psk: zzconformance14893
+  comments: zzconformance14898

@@ -1,144 +1,144 @@
 # Recorded by tooling/fixtures.py from the fixture factory; do not edit.
 model: NetBoxWirelessLink
 module: netbox_wireless_link
-netbox_version: 4.7.5
+netbox_version: 4.7.6
 steps:
   - name: Ensure the manufacturer it needs exists
     module: netbox_manufacturer
     data:
-      name: zzconformance14846
-      slug: zzconformance14847
+      name: zzconformance14958
+      slug: zzconformance14959
     identity:
-      name: zzconformance14846
+      name: zzconformance14958
   - name: Ensure the device type it needs exists
     module: netbox_device_type
     data:
-      manufacturer: zzconformance14846
-      model: zzconformance14848
-      slug: zzconformance14849
+      manufacturer: zzconformance14958
+      model: zzconformance14960
+      slug: zzconformance14961
     identity:
-      model: zzconformance14848
-      manufacturer: zzconformance14846
+      model: zzconformance14960
+      manufacturer: zzconformance14958
   - name: Ensure the device role it needs exists
     module: netbox_device_role
     data:
-      name: zzconformance14851
-      slug: zzconformance14852
+      name: zzconformance14963
+      slug: zzconformance14964
     identity:
-      name: zzconformance14851
+      name: zzconformance14963
   - name: Ensure the site it needs exists
     module: netbox_site
     data:
-      name: zzconformance14854
-      slug: zzconformance14855
+      name: zzconformance14966
+      slug: zzconformance14967
     identity:
-      name: zzconformance14854
+      name: zzconformance14966
   - name: Ensure the device it needs exists
     module: netbox_device
     data:
       device_type:
-        model: zzconformance14848
-        manufacturer: zzconformance14846
-      role: zzconformance14851
-      site: zzconformance14854
+        model: zzconformance14960
+        manufacturer: zzconformance14958
+      role: zzconformance14963
+      site: zzconformance14966
     identity:
-      site: zzconformance14854
+      site: zzconformance14966
   - name: Ensure the interface it needs exists
     module: netbox_interface
     data:
       device:
-        site: zzconformance14854
-      name: zzconformance14856
+        site: zzconformance14966
+      name: zzconformance14968
       type: ieee802.11a
     identity:
-      name: zzconformance14856
+      name: zzconformance14968
       device:
-        site: zzconformance14854
+        site: zzconformance14966
   - name: Ensure the manufacturer it needs exists
     module: netbox_manufacturer
     data:
-      name: zzconformance14862
-      slug: zzconformance14863
+      name: zzconformance14974
+      slug: zzconformance14975
     identity:
-      name: zzconformance14862
+      name: zzconformance14974
   - name: Ensure the device type it needs exists
     module: netbox_device_type
     data:
-      manufacturer: zzconformance14862
-      model: zzconformance14864
-      slug: zzconformance14865
+      manufacturer: zzconformance14974
+      model: zzconformance14976
+      slug: zzconformance14977
     identity:
-      model: zzconformance14864
-      manufacturer: zzconformance14862
+      model: zzconformance14976
+      manufacturer: zzconformance14974
   - name: Ensure the device role it needs exists
     module: netbox_device_role
     data:
-      name: zzconformance14867
-      slug: zzconformance14868
+      name: zzconformance14979
+      slug: zzconformance14980
     identity:
-      name: zzconformance14867
+      name: zzconformance14979
   - name: Ensure the site it needs exists
     module: netbox_site
     data:
-      name: zzconformance14870
-      slug: zzconformance14871
+      name: zzconformance14982
+      slug: zzconformance14983
     identity:
-      name: zzconformance14870
+      name: zzconformance14982
   - name: Ensure the device it needs exists
     module: netbox_device
     data:
       device_type:
-        model: zzconformance14864
-        manufacturer: zzconformance14862
-      role: zzconformance14867
-      site: zzconformance14870
+        model: zzconformance14976
+        manufacturer: zzconformance14974
+      role: zzconformance14979
+      site: zzconformance14982
     identity:
-      site: zzconformance14870
+      site: zzconformance14982
   - name: Ensure the interface it needs exists
     module: netbox_interface
     data:
       device:
-        site: zzconformance14870
-      name: zzconformance14872
+        site: zzconformance14982
+      name: zzconformance14984
       type: ieee802.11a
     identity:
-      name: zzconformance14872
+      name: zzconformance14984
       device:
-        site: zzconformance14870
+        site: zzconformance14982
   - name: Ensure the wireless link exists
     module: netbox_wireless_link
     data:
       interface_a:
-        name: zzconformance14856
+        name: zzconformance14968
         device:
-          site: zzconformance14854
+          site: zzconformance14966
       interface_b:
-        name: zzconformance14872
+        name: zzconformance14984
         device:
-          site: zzconformance14870
+          site: zzconformance14982
     identity:
       interface_a:
-        name: zzconformance14856
+        name: zzconformance14968
         device:
-          site: zzconformance14854
+          site: zzconformance14966
       interface_b:
-        name: zzconformance14872
+        name: zzconformance14984
         device:
-          site: zzconformance14870
+          site: zzconformance14982
 update:
   interface_a:
-    name: zzconformance14856
+    name: zzconformance14968
     device:
-      site: zzconformance14854
+      site: zzconformance14966
   interface_b:
-    name: zzconformance14872
+    name: zzconformance14984
     device:
-      site: zzconformance14870
-  ssid: zzconformance15041
+      site: zzconformance14982
+  ssid: zzconformance15153
   auth_type: open
   auth_cipher: auto
-  auth_psk: zzconformance15048
+  auth_psk: zzconformance15160
   distance: 1.0
   distance_unit: km
-  description: zzconformance15051
-  comments: zzconformance15056
+  description: zzconformance15163
+  comments: zzconformance15168

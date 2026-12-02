@@ -119,24 +119,24 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      username: zzconformance12712
-      password: Zzconformance12713
+      username: zzconformance12763
+      password: Zzconformance12764
     state: present
 - name: Ensure the rir it needs exists
   netbox.netbox.netbox_rir:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance12716
-      slug: zzconformance12717
+      name: zzconformance12767
+      slug: zzconformance12768
     state: present
 - name: Ensure the asn it needs exists
   netbox.netbox.netbox_asn:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      asn: 12714
-      rir: zzconformance12716
+      asn: 12765
+      rir: zzconformance12767
     state: present
 - name: Ensure the subscription exists
   netbox.netbox.netbox_subscription:
@@ -145,8 +145,8 @@ EXAMPLES = r"""
     data:
       object:
         type: ipam.asn
-        asn: 12714
-      user: zzconformance12712
+        asn: 12765
+      user: zzconformance12763
     state: present
 - name: Remove the subscription
   netbox.netbox.netbox_subscription:
@@ -155,8 +155,8 @@ EXAMPLES = r"""
     data:
       object:
         type: ipam.asn
-        asn: 12714
-      user: zzconformance12712
+        asn: 12765
+      user: zzconformance12763
     state: absent
 """
 RETURN = r"""

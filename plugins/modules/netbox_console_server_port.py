@@ -142,33 +142,33 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance1642
-      slug: zzconformance1643
+      name: zzconformance1660
+      slug: zzconformance1661
     state: present
 - name: Ensure the device type it needs exists
   netbox.netbox.netbox_device_type:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      manufacturer: zzconformance1642
-      model: zzconformance1644
-      slug: zzconformance1645
+      manufacturer: zzconformance1660
+      model: zzconformance1662
+      slug: zzconformance1663
     state: present
 - name: Ensure the device role it needs exists
   netbox.netbox.netbox_device_role:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance1647
-      slug: zzconformance1648
+      name: zzconformance1665
+      slug: zzconformance1666
     state: present
 - name: Ensure the site it needs exists
   netbox.netbox.netbox_site:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance1650
-      slug: zzconformance1651
+      name: zzconformance1668
+      slug: zzconformance1669
     state: present
 - name: Ensure the device it needs exists
   netbox.netbox.netbox_device:
@@ -176,10 +176,10 @@ EXAMPLES = r"""
     netbox_token: '{{ netbox_token }}'
     data:
       device_type:
-        model: zzconformance1644
-        manufacturer: zzconformance1642
-      role: zzconformance1647
-      site: zzconformance1650
+        model: zzconformance1662
+        manufacturer: zzconformance1660
+      role: zzconformance1665
+      site: zzconformance1668
     state: present
 - name: Ensure the console server port exists
   netbox.netbox.netbox_console_server_port:
@@ -187,17 +187,17 @@ EXAMPLES = r"""
     netbox_token: '{{ netbox_token }}'
     data:
       device:
-        site: zzconformance1650
-      name: zzconformance1652
+        site: zzconformance1668
+      name: zzconformance1670
     state: present
 - name: Remove the console server port
   netbox.netbox.netbox_console_server_port:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance1652
+      name: zzconformance1670
       device:
-        site: zzconformance1650
+        site: zzconformance1668
     state: absent
 """
 RETURN = r"""

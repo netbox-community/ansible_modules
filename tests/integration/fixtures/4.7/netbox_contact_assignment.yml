@@ -1,39 +1,46 @@
 # Recorded by tooling/fixtures.py from the fixture factory; do not edit.
 model: NetBoxContactAssignment
 module: netbox_contact_assignment
-netbox_version: 4.7.5
+netbox_version: 4.7.6
 steps:
   - name: Ensure the contact it needs exists
     module: netbox_contact
     data:
-      name: zzconformance1987
+      name: zzconformance2005
     identity:
-      name: zzconformance1987
+      name: zzconformance2005
   - name: Ensure the contact role it needs exists
     module: netbox_contact_role
     data:
-      name: zzconformance1989
-      slug: zzconformance1990
+      name: zzconformance2007
+      slug: zzconformance2008
     identity:
-      name: zzconformance1989
+      name: zzconformance2007
   - name: Ensure the site it needs exists
     module: netbox_site
     data:
-      name: zzconformance1991
-      slug: zzconformance1992
+      name: zzconformance2009
+      slug: zzconformance2010
     identity:
-      name: zzconformance1991
+      name: zzconformance2009
   - name: Ensure the contact assignment exists
     module: netbox_contact_assignment
     data:
       object:
         type: dcim.site
-        name: zzconformance1991
-      contact: zzconformance1987
-      role: zzconformance1989
+        name: zzconformance2009
+      contact: zzconformance2005
+      role: zzconformance2007
     identity:
       object:
         type: dcim.site
-        name: zzconformance1991
-      contact: zzconformance1987
-      role: zzconformance1989
+        name: zzconformance2009
+      contact: zzconformance2005
+      role: zzconformance2007
+update:
+  object:
+    type: dcim.site
+    name: zzconformance2009
+  contact: zzconformance2005
+  role: zzconformance2007
+  priority: primary

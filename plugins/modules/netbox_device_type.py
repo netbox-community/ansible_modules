@@ -210,25 +210,25 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance4277
-      slug: zzconformance4278
+      name: zzconformance4328
+      slug: zzconformance4329
     state: present
 - name: Ensure the device type exists
   netbox.netbox.netbox_device_type:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      manufacturer: zzconformance4277
-      model: zzconformance4279
-      slug: zzconformance4280
+      manufacturer: zzconformance4328
+      model: zzconformance4330
+      slug: zzconformance4331
     state: present
 - name: Remove the device type
   netbox.netbox.netbox_device_type:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      model: zzconformance4279
-      manufacturer: zzconformance4277
+      model: zzconformance4330
+      manufacturer: zzconformance4328
     state: absent
 """
 RETURN = r"""

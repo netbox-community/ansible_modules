@@ -1,64 +1,64 @@
 # Recorded by tooling/fixtures.py from the fixture factory; do not edit.
 model: NetBoxCoolingOutflow
 module: netbox_cooling_outflow
-netbox_version: 4.7.5
+netbox_version: 4.7.6
 steps:
   - name: Ensure the manufacturer it needs exists
     module: netbox_manufacturer
     data:
-      name: zzconformance2630
-      slug: zzconformance2631
+      name: zzconformance2681
+      slug: zzconformance2682
     identity:
-      name: zzconformance2630
+      name: zzconformance2681
   - name: Ensure the device type it needs exists
     module: netbox_device_type
     data:
-      manufacturer: zzconformance2630
-      model: zzconformance2632
-      slug: zzconformance2633
+      manufacturer: zzconformance2681
+      model: zzconformance2683
+      slug: zzconformance2684
     identity:
-      model: zzconformance2632
-      manufacturer: zzconformance2630
+      model: zzconformance2683
+      manufacturer: zzconformance2681
   - name: Ensure the device role it needs exists
     module: netbox_device_role
     data:
-      name: zzconformance2635
-      slug: zzconformance2636
+      name: zzconformance2686
+      slug: zzconformance2687
     identity:
-      name: zzconformance2635
+      name: zzconformance2686
   - name: Ensure the site it needs exists
     module: netbox_site
     data:
-      name: zzconformance2638
-      slug: zzconformance2639
+      name: zzconformance2689
+      slug: zzconformance2690
     identity:
-      name: zzconformance2638
+      name: zzconformance2689
   - name: Ensure the device it needs exists
     module: netbox_device
     data:
       device_type:
-        model: zzconformance2632
-        manufacturer: zzconformance2630
-      role: zzconformance2635
-      site: zzconformance2638
+        model: zzconformance2683
+        manufacturer: zzconformance2681
+      role: zzconformance2686
+      site: zzconformance2689
     identity:
-      site: zzconformance2638
+      site: zzconformance2689
   - name: Ensure the cooling outflow exists
     module: netbox_cooling_outflow
     data:
       device:
-        site: zzconformance2638
-      name: zzconformance2640
+        site: zzconformance2689
+      name: zzconformance2691
     identity:
-      name: zzconformance2640
+      name: zzconformance2691
       device:
-        site: zzconformance2638
+        site: zzconformance2689
 update:
-  name: zzconformance2640
+  name: zzconformance2691
   device:
-    site: zzconformance2638
-  label: zzconformance2854
+    site: zzconformance2689
+  label: zzconformance2905
   type: uqd
   diameter: 1.0
   diameter_unit: mm
-  description: zzconformance2873
+  description: zzconformance2924

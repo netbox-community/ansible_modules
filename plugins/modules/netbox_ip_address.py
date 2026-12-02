@@ -216,14 +216,14 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      address: 10.19.176.1/24
+      address: 10.19.227.1/24
     state: present
 - name: Remove the ip address
   netbox.netbox.netbox_ip_address:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      address: 10.19.176.1/24
+      address: 10.19.227.1/24
     state: absent
 """
 RETURN = r"""

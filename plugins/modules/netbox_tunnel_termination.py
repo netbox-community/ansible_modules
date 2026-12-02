@@ -124,7 +124,7 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance13047
+      name: zzconformance13159
       status: planned
       encapsulation: ipsec-transport
     state: present
@@ -133,19 +133,19 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance13053
-      slug: zzconformance13054
+      name: zzconformance13165
+      slug: zzconformance13166
     state: present
 - name: Ensure the tunnel termination exists
   netbox.netbox.netbox_tunnel_termination:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      tunnel: zzconformance13047
+      tunnel: zzconformance13159
       role: peer
       termination:
         type: dcim.site
-        name: zzconformance13053
+        name: zzconformance13165
     state: present
 - name: Remove the tunnel termination
   netbox.netbox.netbox_tunnel_termination:
@@ -154,7 +154,7 @@ EXAMPLES = r"""
     data:
       termination:
         type: dcim.site
-        name: zzconformance13053
+        name: zzconformance13165
     state: absent
 """
 RETURN = r"""

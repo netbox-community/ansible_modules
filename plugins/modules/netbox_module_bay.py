@@ -141,33 +141,33 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance9544
-      slug: zzconformance9545
+      name: zzconformance9595
+      slug: zzconformance9596
     state: present
 - name: Ensure the device type it needs exists
   netbox.netbox.netbox_device_type:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      manufacturer: zzconformance9544
-      model: zzconformance9546
-      slug: zzconformance9547
+      manufacturer: zzconformance9595
+      model: zzconformance9597
+      slug: zzconformance9598
     state: present
 - name: Ensure the device role it needs exists
   netbox.netbox.netbox_device_role:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance9549
-      slug: zzconformance9550
+      name: zzconformance9600
+      slug: zzconformance9601
     state: present
 - name: Ensure the site it needs exists
   netbox.netbox.netbox_site:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance9552
-      slug: zzconformance9553
+      name: zzconformance9603
+      slug: zzconformance9604
     state: present
 - name: Ensure the device it needs exists
   netbox.netbox.netbox_device:
@@ -175,10 +175,10 @@ EXAMPLES = r"""
     netbox_token: '{{ netbox_token }}'
     data:
       device_type:
-        model: zzconformance9546
-        manufacturer: zzconformance9544
-      role: zzconformance9549
-      site: zzconformance9552
+        model: zzconformance9597
+        manufacturer: zzconformance9595
+      role: zzconformance9600
+      site: zzconformance9603
     state: present
 - name: Ensure the module bay exists
   netbox.netbox.netbox_module_bay:
@@ -186,17 +186,17 @@ EXAMPLES = r"""
     netbox_token: '{{ netbox_token }}'
     data:
       device:
-        site: zzconformance9552
-      name: zzconformance9554
+        site: zzconformance9603
+      name: zzconformance9605
     state: present
 - name: Remove the module bay
   netbox.netbox.netbox_module_bay:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance9554
+      name: zzconformance9605
       device:
-        site: zzconformance9552
+        site: zzconformance9603
     state: absent
 """
 RETURN = r"""

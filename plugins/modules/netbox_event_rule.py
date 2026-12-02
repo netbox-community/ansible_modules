@@ -158,7 +158,7 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance4374
+      name: zzconformance4425
     state: present
 - name: Ensure the event rule exists
   netbox.netbox.netbox_event_rule:
@@ -166,20 +166,20 @@ EXAMPLES = r"""
     netbox_token: '{{ netbox_token }}'
     data:
       object_types: []
-      name: zzconformance4371
+      name: zzconformance4422
       event_types:
         - object_created
       action_type: notification
       action_object:
         type: extras.notificationgroup
-        name: zzconformance4374
+        name: zzconformance4425
     state: present
 - name: Remove the event rule
   netbox.netbox.netbox_event_rule:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance4371
+      name: zzconformance4422
     state: absent
 """
 RETURN = r"""

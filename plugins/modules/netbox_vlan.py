@@ -184,7 +184,7 @@ EXAMPLES = r"""
     netbox_token: '{{ netbox_token }}'
     data:
       vid: 1
-      name: zzconformance13136
+      name: zzconformance13248
     state: present
 - name: Remove the vlan
   netbox.netbox.netbox_vlan:

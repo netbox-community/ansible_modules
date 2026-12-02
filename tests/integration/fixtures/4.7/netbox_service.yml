@@ -1,66 +1,66 @@
 # Recorded by tooling/fixtures.py from the fixture factory; do not edit.
 model: NetBoxService
 module: netbox_service
-netbox_version: 4.7.5
+netbox_version: 4.7.6
 steps:
   - name: Ensure the manufacturer it needs exists
     module: netbox_manufacturer
     data:
-      name: zzconformance12424
-      slug: zzconformance12425
+      name: zzconformance12475
+      slug: zzconformance12476
     identity:
-      name: zzconformance12424
+      name: zzconformance12475
   - name: Ensure the device type it needs exists
     module: netbox_device_type
     data:
-      manufacturer: zzconformance12424
-      model: zzconformance12426
-      slug: zzconformance12427
+      manufacturer: zzconformance12475
+      model: zzconformance12477
+      slug: zzconformance12478
     identity:
-      model: zzconformance12426
-      manufacturer: zzconformance12424
+      model: zzconformance12477
+      manufacturer: zzconformance12475
   - name: Ensure the device role it needs exists
     module: netbox_device_role
     data:
-      name: zzconformance12429
-      slug: zzconformance12430
+      name: zzconformance12480
+      slug: zzconformance12481
     identity:
-      name: zzconformance12429
+      name: zzconformance12480
   - name: Ensure the site it needs exists
     module: netbox_site
     data:
-      name: zzconformance12432
-      slug: zzconformance12433
+      name: zzconformance12483
+      slug: zzconformance12484
     identity:
-      name: zzconformance12432
+      name: zzconformance12483
   - name: Ensure the device it needs exists
     module: netbox_device
     data:
       device_type:
-        model: zzconformance12426
-        manufacturer: zzconformance12424
-      role: zzconformance12429
-      site: zzconformance12432
+        model: zzconformance12477
+        manufacturer: zzconformance12475
+      role: zzconformance12480
+      site: zzconformance12483
     identity:
-      site: zzconformance12432
+      site: zzconformance12483
   - name: Ensure the service exists
     module: netbox_service
     data:
       parent:
         type: dcim.device
-        site: zzconformance12432
-      name: zzconformance12421
+        site: zzconformance12483
+      name: zzconformance12472
       port_mappings:
         - tcp/80
     identity:
-      name: zzconformance12421
+      name: zzconformance12472
       parent:
         type: dcim.device
-        site: zzconformance12432
+        site: zzconformance12483
 update:
-  name: zzconformance12421
+  name: zzconformance12472
   parent:
     type: dcim.device
-    site: zzconformance12432
-  description: zzconformance12507
-  comments: zzconformance12512
+    site: zzconformance12483
+  description: zzconformance12558
+  comments: zzconformance12563

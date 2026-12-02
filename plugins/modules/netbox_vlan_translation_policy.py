@@ -111,14 +111,14 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance13318
+      name: zzconformance13430
     state: present
 - name: Remove the vlan translation policy
   netbox.netbox.netbox_vlan_translation_policy:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance13318
+      name: zzconformance13430
     state: absent
 """
 RETURN = r"""

@@ -1,16 +1,16 @@
 # Recorded by tooling/fixtures.py from the fixture factory; do not edit.
 model: NetBoxRIR
 module: netbox_rir
-netbox_version: 4.7.5
+netbox_version: 4.7.6
 steps:
   - name: Ensure the rir exists
     module: netbox_rir
     data:
-      name: zzconformance11423
-      slug: zzconformance11424
+      name: zzconformance11474
+      slug: zzconformance11475
     identity:
-      name: zzconformance11423
+      name: zzconformance11474
 update:
-  name: zzconformance11423
-  description: zzconformance11455
-  comments: zzconformance11460
+  name: zzconformance11474
+  description: zzconformance11506
+  comments: zzconformance11511

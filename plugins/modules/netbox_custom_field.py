@@ -250,14 +250,14 @@ EXAMPLES = r"""
     data:
       object_types: []
       type: text
-      name: zzconformance3075
+      name: zzconformance3126
     state: present
 - name: Remove the custom field
   netbox.netbox.netbox_custom_field:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance3075
+      name: zzconformance3126
     state: absent
 """
 RETURN = r"""

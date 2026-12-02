@@ -1,15 +1,15 @@
 # Recorded by tooling/fixtures.py from the fixture factory; do not edit.
 model: NetBoxConfigContextProfile
 module: netbox_config_context_profile
-netbox_version: 4.7.5
+netbox_version: 4.7.6
 steps:
   - name: Ensure the config context profile exists
     module: netbox_config_context_profile
     data:
-      name: zzconformance1231
+      name: zzconformance1249
     identity:
-      name: zzconformance1231
+      name: zzconformance1249
 update:
-  name: zzconformance1231
-  description: zzconformance1261
-  comments: zzconformance1270
+  name: zzconformance1249
+  description: zzconformance1279
+  comments: zzconformance1288

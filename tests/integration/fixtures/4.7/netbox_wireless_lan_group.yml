@@ -1,16 +1,16 @@
 # Recorded by tooling/fixtures.py from the fixture factory; do not edit.
 model: NetBoxWirelessLANGroup
 module: netbox_wireless_lan_group
-netbox_version: 4.7.5
+netbox_version: 4.7.6
 steps:
   - name: Ensure the wireless lan group exists
     module: netbox_wireless_lan_group
     data:
-      name: zzconformance14795
-      slug: zzconformance14796
+      name: zzconformance14907
+      slug: zzconformance14908
     identity:
-      name: zzconformance14795
+      name: zzconformance14907
 update:
-  name: zzconformance14795
-  description: zzconformance14833
-  comments: zzconformance14841
+  name: zzconformance14907
+  description: zzconformance14945
+  comments: zzconformance14953

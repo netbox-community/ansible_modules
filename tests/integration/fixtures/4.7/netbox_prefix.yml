@@ -1,16 +1,16 @@
 # Recorded by tooling/fixtures.py from the fixture factory; do not edit.
 model: NetBoxPrefix
 module: netbox_prefix
-netbox_version: 4.7.5
+netbox_version: 4.7.6
 steps:
   - name: Ensure the prefix exists
     module: netbox_prefix
     data:
-      prefix: 10.43.164.0/24
+      prefix: 10.43.215.0/24
     identity:
-      prefix: 10.43.164.0/24
+      prefix: 10.43.215.0/24
 update:
-  prefix: 10.43.164.0/24
+  prefix: 10.43.215.0/24
   status: container
-  description: zzconformance11254
-  comments: zzconformance11259
+  description: zzconformance11305
+  comments: zzconformance11310

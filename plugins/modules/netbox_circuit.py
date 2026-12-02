@@ -177,33 +177,33 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance0457
-      slug: zzconformance0458
+      name: zzconformance0475
+      slug: zzconformance0476
     state: present
 - name: Ensure the circuit type it needs exists
   netbox.netbox.netbox_circuit_type:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance0460
-      slug: zzconformance0461
+      name: zzconformance0478
+      slug: zzconformance0479
     state: present
 - name: Ensure the circuit exists
   netbox.netbox.netbox_circuit:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      cid: zzconformance0455
-      provider: zzconformance0457
-      type: zzconformance0460
+      cid: zzconformance0473
+      provider: zzconformance0475
+      type: zzconformance0478
     state: present
 - name: Remove the circuit
   netbox.netbox.netbox_circuit:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      cid: zzconformance0455
-      provider: zzconformance0457
+      cid: zzconformance0473
+      provider: zzconformance0475
     state: absent
 """
 RETURN = r"""

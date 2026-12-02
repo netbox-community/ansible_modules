@@ -1,14 +1,14 @@
 # Recorded by tooling/fixtures.py from the fixture factory; do not edit.
 model: NetBoxGroup
 module: netbox_group
-netbox_version: 4.7.5
+netbox_version: 4.7.6
 steps:
   - name: Ensure the group exists
     module: netbox_group
     data:
-      name: zzconformance4884
+      name: zzconformance4935
     identity:
-      name: zzconformance4884
+      name: zzconformance4935
 update:
-  name: zzconformance4884
-  description: zzconformance4892
+  name: zzconformance4935
+  description: zzconformance4943

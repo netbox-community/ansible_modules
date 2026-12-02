@@ -107,15 +107,15 @@ EXAMPLES = r"""
     netbox_token: '{{ netbox_token }}'
     data:
       protocol: vrrp2
-      group_id: 4556
+      group_id: 4607
     state: present
 - name: Ensure the site it needs exists
   netbox.netbox.netbox_site:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance4560
-      slug: zzconformance4561
+      name: zzconformance4611
+      slug: zzconformance4612
     state: present
 - name: Ensure the fhrp group assignment exists
   netbox.netbox.netbox_fhrp_group_assignment:
@@ -124,10 +124,10 @@ EXAMPLES = r"""
     data:
       group:
         protocol: vrrp2
-        group_id: 4556
+        group_id: 4607
       interface:
         type: dcim.site
-        name: zzconformance4560
+        name: zzconformance4611
       priority: 0
     state: present
 - name: Remove the fhrp group assignment
@@ -137,10 +137,10 @@ EXAMPLES = r"""
     data:
       interface:
         type: dcim.site
-        name: zzconformance4560
+        name: zzconformance4611
       group:
         protocol: vrrp2
-        group_id: 4556
+        group_id: 4607
     state: absent
 """
 RETURN = r"""

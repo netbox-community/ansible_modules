@@ -1,16 +1,16 @@
 # Recorded by tooling/fixtures.py from the fixture factory; do not edit.
 model: NetBoxRackGroup
 module: netbox_rack_group
-netbox_version: 4.7.5
+netbox_version: 4.7.6
 steps:
   - name: Ensure the rack group exists
     module: netbox_rack_group
     data:
-      name: zzconformance11679
-      slug: zzconformance11680
+      name: zzconformance11730
+      slug: zzconformance11731
     identity:
-      name: zzconformance11679
+      name: zzconformance11730
 update:
-  name: zzconformance11679
-  description: zzconformance11708
-  comments: zzconformance11713
+  name: zzconformance11730
+  description: zzconformance11759
+  comments: zzconformance11764

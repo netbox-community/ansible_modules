@@ -1,63 +1,63 @@
 # Recorded by tooling/fixtures.py from the fixture factory; do not edit.
 model: NetBoxConsolePort
 module: netbox_console_port
-netbox_version: 4.7.5
+netbox_version: 4.7.6
 steps:
   - name: Ensure the manufacturer it needs exists
     module: netbox_manufacturer
     data:
-      name: zzconformance1352
-      slug: zzconformance1353
+      name: zzconformance1370
+      slug: zzconformance1371
     identity:
-      name: zzconformance1352
+      name: zzconformance1370
   - name: Ensure the device type it needs exists
     module: netbox_device_type
     data:
-      manufacturer: zzconformance1352
-      model: zzconformance1354
-      slug: zzconformance1355
+      manufacturer: zzconformance1370
+      model: zzconformance1372
+      slug: zzconformance1373
     identity:
-      model: zzconformance1354
-      manufacturer: zzconformance1352
+      model: zzconformance1372
+      manufacturer: zzconformance1370
   - name: Ensure the device role it needs exists
     module: netbox_device_role
     data:
-      name: zzconformance1357
-      slug: zzconformance1358
+      name: zzconformance1375
+      slug: zzconformance1376
     identity:
-      name: zzconformance1357
+      name: zzconformance1375
   - name: Ensure the site it needs exists
     module: netbox_site
     data:
-      name: zzconformance1360
-      slug: zzconformance1361
+      name: zzconformance1378
+      slug: zzconformance1379
     identity:
-      name: zzconformance1360
+      name: zzconformance1378
   - name: Ensure the device it needs exists
     module: netbox_device
     data:
       device_type:
-        model: zzconformance1354
-        manufacturer: zzconformance1352
-      role: zzconformance1357
-      site: zzconformance1360
+        model: zzconformance1372
+        manufacturer: zzconformance1370
+      role: zzconformance1375
+      site: zzconformance1378
     identity:
-      site: zzconformance1360
+      site: zzconformance1378
   - name: Ensure the console port exists
     module: netbox_console_port
     data:
       device:
-        site: zzconformance1360
-      name: zzconformance1362
+        site: zzconformance1378
+      name: zzconformance1380
     identity:
-      name: zzconformance1362
+      name: zzconformance1380
       device:
-        site: zzconformance1360
+        site: zzconformance1378
 update:
-  name: zzconformance1362
+  name: zzconformance1380
   device:
-    site: zzconformance1360
-  label: zzconformance1546
+    site: zzconformance1378
+  label: zzconformance1564
   type: de-9
   speed: 1200
-  description: zzconformance1549
+  description: zzconformance1567

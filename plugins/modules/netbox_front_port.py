@@ -164,33 +164,33 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance4581
-      slug: zzconformance4582
+      name: zzconformance4632
+      slug: zzconformance4633
     state: present
 - name: Ensure the device type it needs exists
   netbox.netbox.netbox_device_type:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      manufacturer: zzconformance4581
-      model: zzconformance4583
-      slug: zzconformance4584
+      manufacturer: zzconformance4632
+      model: zzconformance4634
+      slug: zzconformance4635
     state: present
 - name: Ensure the device role it needs exists
   netbox.netbox.netbox_device_role:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance4586
-      slug: zzconformance4587
+      name: zzconformance4637
+      slug: zzconformance4638
     state: present
 - name: Ensure the site it needs exists
   netbox.netbox.netbox_site:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance4589
-      slug: zzconformance4590
+      name: zzconformance4640
+      slug: zzconformance4641
     state: present
 - name: Ensure the device it needs exists
   netbox.netbox.netbox_device:
@@ -198,10 +198,10 @@ EXAMPLES = r"""
     netbox_token: '{{ netbox_token }}'
     data:
       device_type:
-        model: zzconformance4583
-        manufacturer: zzconformance4581
-      role: zzconformance4586
-      site: zzconformance4589
+        model: zzconformance4634
+        manufacturer: zzconformance4632
+      role: zzconformance4637
+      site: zzconformance4640
     state: present
 - name: Ensure the front port exists
   netbox.netbox.netbox_front_port:
@@ -209,8 +209,8 @@ EXAMPLES = r"""
     netbox_token: '{{ netbox_token }}'
     data:
       device:
-        site: zzconformance4589
-      name: zzconformance4591
+        site: zzconformance4640
+      name: zzconformance4642
       type: 8p8c
     state: present
 - name: Remove the front port
@@ -218,9 +218,9 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance4591
+      name: zzconformance4642
       device:
-        site: zzconformance4589
+        site: zzconformance4640
     state: absent
 """
 RETURN = r"""

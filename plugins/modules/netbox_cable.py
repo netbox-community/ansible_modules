@@ -200,33 +200,33 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance0211
-      slug: zzconformance0212
+      name: zzconformance0229
+      slug: zzconformance0230
     state: present
 - name: Ensure the device type it needs exists
   netbox.netbox.netbox_device_type:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      manufacturer: zzconformance0211
-      model: zzconformance0213
-      slug: zzconformance0214
+      manufacturer: zzconformance0229
+      model: zzconformance0231
+      slug: zzconformance0232
     state: present
 - name: Ensure the device role it needs exists
   netbox.netbox.netbox_device_role:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance0216
-      slug: zzconformance0217
+      name: zzconformance0234
+      slug: zzconformance0235
     state: present
 - name: Ensure the site it needs exists
   netbox.netbox.netbox_site:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance0219
-      slug: zzconformance0220
+      name: zzconformance0237
+      slug: zzconformance0238
     state: present
 - name: Ensure the device it needs exists
   netbox.netbox.netbox_device:
@@ -234,10 +234,10 @@ EXAMPLES = r"""
     netbox_token: '{{ netbox_token }}'
     data:
       device_type:
-        model: zzconformance0213
-        manufacturer: zzconformance0211
-      role: zzconformance0216
-      site: zzconformance0219
+        model: zzconformance0231
+        manufacturer: zzconformance0229
+      role: zzconformance0234
+      site: zzconformance0237
     state: present
 - name: Ensure the interface it needs exists
   netbox.netbox.netbox_interface:
@@ -245,8 +245,8 @@ EXAMPLES = r"""
     netbox_token: '{{ netbox_token }}'
     data:
       device:
-        site: zzconformance0219
-      name: zzconformance0221
+        site: zzconformance0237
+      name: zzconformance0239
       type: 1000base-t
     state: present
 - name: Ensure the manufacturer it needs exists
@@ -254,33 +254,33 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance0226
-      slug: zzconformance0227
+      name: zzconformance0244
+      slug: zzconformance0245
     state: present
 - name: Ensure the device type it needs exists
   netbox.netbox.netbox_device_type:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      manufacturer: zzconformance0226
-      model: zzconformance0228
-      slug: zzconformance0229
+      manufacturer: zzconformance0244
+      model: zzconformance0246
+      slug: zzconformance0247
     state: present
 - name: Ensure the device role it needs exists
   netbox.netbox.netbox_device_role:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance0231
-      slug: zzconformance0232
+      name: zzconformance0249
+      slug: zzconformance0250
     state: present
 - name: Ensure the site it needs exists
   netbox.netbox.netbox_site:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance0234
-      slug: zzconformance0235
+      name: zzconformance0252
+      slug: zzconformance0253
     state: present
 - name: Ensure the device it needs exists
   netbox.netbox.netbox_device:
@@ -288,10 +288,10 @@ EXAMPLES = r"""
     netbox_token: '{{ netbox_token }}'
     data:
       device_type:
-        model: zzconformance0228
-        manufacturer: zzconformance0226
-      role: zzconformance0231
-      site: zzconformance0234
+        model: zzconformance0246
+        manufacturer: zzconformance0244
+      role: zzconformance0249
+      site: zzconformance0252
     state: present
 - name: Ensure the interface it needs exists
   netbox.netbox.netbox_interface:
@@ -299,8 +299,8 @@ EXAMPLES = r"""
     netbox_token: '{{ netbox_token }}'
     data:
       device:
-        site: zzconformance0234
-      name: zzconformance0236
+        site: zzconformance0252
+      name: zzconformance0254
       type: 1000base-t
     state: present
 - name: Ensure the cable exists
@@ -310,14 +310,14 @@ EXAMPLES = r"""
     data:
       a_terminations:
         - object_type: dcim.interface
-          name: zzconformance0221
+          name: zzconformance0239
           device:
-            site: zzconformance0219
+            site: zzconformance0237
       b_terminations:
         - object_type: dcim.interface
-          name: zzconformance0236
+          name: zzconformance0254
           device:
-            site: zzconformance0234
+            site: zzconformance0252
     state: present
 - name: Remove the cable
   netbox.netbox.netbox_cable:
@@ -326,9 +326,9 @@ EXAMPLES = r"""
     data:
       a_terminations:
         - object_type: dcim.interface
-          name: zzconformance0221
+          name: zzconformance0239
           device:
-            site: zzconformance0219
+            site: zzconformance0237
     state: absent
 """
 RETURN = r"""

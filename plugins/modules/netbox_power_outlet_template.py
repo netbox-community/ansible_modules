@@ -134,37 +134,37 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance10628
-      slug: zzconformance10629
+      name: zzconformance10679
+      slug: zzconformance10680
     state: present
 - name: Ensure the device type it needs exists
   netbox.netbox.netbox_device_type:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      manufacturer: zzconformance10628
-      model: zzconformance10630
-      slug: zzconformance10631
+      manufacturer: zzconformance10679
+      model: zzconformance10681
+      slug: zzconformance10682
     state: present
 - name: Ensure the power outlet template exists
   netbox.netbox.netbox_power_outlet_template:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance10625
+      name: zzconformance10676
       device_type:
-        model: zzconformance10630
-        manufacturer: zzconformance10628
+        model: zzconformance10681
+        manufacturer: zzconformance10679
     state: present
 - name: Remove the power outlet template
   netbox.netbox.netbox_power_outlet_template:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance10625
+      name: zzconformance10676
       device_type:
-        model: zzconformance10630
-        manufacturer: zzconformance10628
+        model: zzconformance10681
+        manufacturer: zzconformance10679
     state: absent
 """
 RETURN = r"""

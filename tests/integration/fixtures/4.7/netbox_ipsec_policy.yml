@@ -1,16 +1,16 @@
 # Recorded by tooling/fixtures.py from the fixture factory; do not edit.
 model: NetBoxIPSecPolicy
 module: netbox_ipsec_policy
-netbox_version: 4.7.5
+netbox_version: 4.7.6
 steps:
   - name: Ensure the ipsec policy exists
     module: netbox_ipsec_policy
     data:
-      name: zzconformance5186
+      name: zzconformance5237
     identity:
-      name: zzconformance5186
+      name: zzconformance5237
 update:
-  name: zzconformance5186
-  description: zzconformance5218
+  name: zzconformance5237
+  description: zzconformance5269
   pfs_group: 1
-  comments: zzconformance5227
+  comments: zzconformance5278

@@ -130,23 +130,23 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance1987
+      name: zzconformance2005
     state: present
 - name: Ensure the contact role it needs exists
   netbox.netbox.netbox_contact_role:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance1989
-      slug: zzconformance1990
+      name: zzconformance2007
+      slug: zzconformance2008
     state: present
 - name: Ensure the site it needs exists
   netbox.netbox.netbox_site:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance1991
-      slug: zzconformance1992
+      name: zzconformance2009
+      slug: zzconformance2010
     state: present
 - name: Ensure the contact assignment exists
   netbox.netbox.netbox_contact_assignment:
@@ -155,9 +155,9 @@ EXAMPLES = r"""
     data:
       object:
         type: dcim.site
-        name: zzconformance1991
-      contact: zzconformance1987
-      role: zzconformance1989
+        name: zzconformance2009
+      contact: zzconformance2005
+      role: zzconformance2007
     state: present
 - name: Remove the contact assignment
   netbox.netbox.netbox_contact_assignment:
@@ -166,9 +166,9 @@ EXAMPLES = r"""
     data:
       object:
         type: dcim.site
-        name: zzconformance1991
-      contact: zzconformance1987
-      role: zzconformance1989
+        name: zzconformance2009
+      contact: zzconformance2005
+      role: zzconformance2007
     state: absent
 """
 RETURN = r"""

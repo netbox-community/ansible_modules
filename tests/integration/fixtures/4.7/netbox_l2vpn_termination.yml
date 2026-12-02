@@ -1,31 +1,31 @@
 # Recorded by tooling/fixtures.py from the fixture factory; do not edit.
 model: NetBoxL2VPNTermination
 module: netbox_l2vpn_termination
-netbox_version: 4.7.5
+netbox_version: 4.7.6
 steps:
   - name: Ensure the l2vpn it needs exists
     module: netbox_l2vpn
     data:
-      name: zzconformance9065
-      slug: zzconformance9066
+      name: zzconformance9116
+      slug: zzconformance9117
       type: vpws
     identity:
-      name: zzconformance9065
+      name: zzconformance9116
   - name: Ensure the site it needs exists
     module: netbox_site
     data:
-      name: zzconformance9070
-      slug: zzconformance9071
+      name: zzconformance9121
+      slug: zzconformance9122
     identity:
-      name: zzconformance9070
+      name: zzconformance9121
   - name: Ensure the l2vpn termination exists
     module: netbox_l2vpn_termination
     data:
-      l2vpn: zzconformance9065
+      l2vpn: zzconformance9116
       assigned_object:
         type: dcim.site
-        name: zzconformance9070
+        name: zzconformance9121
     identity:
       assigned_object:
         type: dcim.site
-        name: zzconformance9070
+        name: zzconformance9121

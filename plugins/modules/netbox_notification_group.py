@@ -97,14 +97,14 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance10062
+      name: zzconformance10113
     state: present
 - name: Remove the notification group
   netbox.netbox.netbox_notification_group:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance10062
+      name: zzconformance10113
     state: absent
 """
 RETURN = r"""

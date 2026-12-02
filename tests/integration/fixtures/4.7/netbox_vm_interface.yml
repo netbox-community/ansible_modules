@@ -1,34 +1,34 @@
 # Recorded by tooling/fixtures.py from the fixture factory; do not edit.
 model: NetBoxVMInterface
 module: netbox_vm_interface
-netbox_version: 4.7.5
+netbox_version: 4.7.6
 steps:
   - name: Ensure the site it needs exists
     module: netbox_site
     data:
-      name: zzconformance13387
-      slug: zzconformance13388
+      name: zzconformance13499
+      slug: zzconformance13500
     identity:
-      name: zzconformance13387
+      name: zzconformance13499
   - name: Ensure the virtual machine it needs exists
     module: netbox_virtual_machine
     data:
-      name: zzconformance13385
-      site: zzconformance13387
+      name: zzconformance13497
+      site: zzconformance13499
     identity:
-      name: zzconformance13385
+      name: zzconformance13497
   - name: Ensure the vm interface exists
     module: netbox_vm_interface
     data:
-      virtual_machine: zzconformance13385
-      name: zzconformance13389
+      virtual_machine: zzconformance13497
+      name: zzconformance13501
     identity:
-      name: zzconformance13389
-      virtual_machine: zzconformance13385
+      name: zzconformance13501
+      virtual_machine: zzconformance13497
 update:
-  name: zzconformance13389
-  virtual_machine: zzconformance13385
+  name: zzconformance13501
+  virtual_machine: zzconformance13497
   enabled: false
-  mtu: 13582
-  description: zzconformance13585
+  mtu: 13694
+  description: zzconformance13697
   mode: access

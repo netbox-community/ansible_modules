@@ -142,16 +142,16 @@ EXAMPLES = r"""
     netbox_token: '{{ netbox_token }}'
     data:
       object_types: []
-      name: zzconformance3376
-      link_text: zzconformance3377
-      link_url: zzconformance3378
+      name: zzconformance3427
+      link_text: zzconformance3428
+      link_url: zzconformance3429
     state: present
 - name: Remove the custom link
   netbox.netbox.netbox_custom_link:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance3376
+      name: zzconformance3427
     state: absent
 """
 RETURN = r"""

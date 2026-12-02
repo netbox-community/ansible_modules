@@ -115,15 +115,15 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance13008
-      slug: zzconformance13009
+      name: zzconformance13120
+      slug: zzconformance13121
     state: present
 - name: Remove the tunnel group
   netbox.netbox.netbox_tunnel_group:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance13008
+      name: zzconformance13120
     state: absent
 """
 RETURN = r"""

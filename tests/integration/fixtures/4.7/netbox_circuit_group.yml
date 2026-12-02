@@ -1,16 +1,16 @@
 # Recorded by tooling/fixtures.py from the fixture factory; do not edit.
 model: NetBoxCircuitGroup
 module: netbox_circuit_group
-netbox_version: 4.7.5
+netbox_version: 4.7.6
 steps:
   - name: Ensure the circuit group exists
     module: netbox_circuit_group
     data:
-      name: zzconformance0560
-      slug: zzconformance0561
+      name: zzconformance0578
+      slug: zzconformance0579
     identity:
-      name: zzconformance0560
+      name: zzconformance0578
 update:
-  name: zzconformance0560
-  description: zzconformance0595
-  comments: zzconformance0603
+  name: zzconformance0578
+  description: zzconformance0613
+  comments: zzconformance0621

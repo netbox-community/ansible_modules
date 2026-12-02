@@ -115,15 +115,15 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance0957
-      slug: zzconformance0958
+      name: zzconformance0975
+      slug: zzconformance0976
     state: present
 - name: Remove the cluster type
   netbox.netbox.netbox_cluster_type:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance0957
+      name: zzconformance0975
     state: absent
 """
 RETURN = r"""

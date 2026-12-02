@@ -1,42 +1,42 @@
 # Recorded by tooling/fixtures.py from the fixture factory; do not edit.
 model: NetBoxDeviceBayTemplate
 module: netbox_device_bay_template
-netbox_version: 4.7.5
+netbox_version: 4.7.6
 steps:
   - name: Ensure the manufacturer it needs exists
     module: netbox_manufacturer
     data:
-      name: zzconformance4182
-      slug: zzconformance4183
+      name: zzconformance4233
+      slug: zzconformance4234
     identity:
-      name: zzconformance4182
+      name: zzconformance4233
   - name: Ensure the device type it needs exists
     module: netbox_device_type
     data:
-      manufacturer: zzconformance4182
-      model: zzconformance4184
-      slug: zzconformance4185
+      manufacturer: zzconformance4233
+      model: zzconformance4235
+      slug: zzconformance4236
       subdevice_role: parent
     identity:
-      model: zzconformance4184
-      manufacturer: zzconformance4182
+      model: zzconformance4235
+      manufacturer: zzconformance4233
   - name: Ensure the device bay template exists
     module: netbox_device_bay_template
     data:
       device_type:
-        model: zzconformance4184
-        manufacturer: zzconformance4182
-      name: zzconformance4186
+        model: zzconformance4235
+        manufacturer: zzconformance4233
+      name: zzconformance4237
     identity:
-      name: zzconformance4186
+      name: zzconformance4237
       device_type:
-        model: zzconformance4184
-        manufacturer: zzconformance4182
+        model: zzconformance4235
+        manufacturer: zzconformance4233
 update:
-  name: zzconformance4186
+  name: zzconformance4237
   device_type:
-    model: zzconformance4184
-    manufacturer: zzconformance4182
-  label: zzconformance4211
+    model: zzconformance4235
+    manufacturer: zzconformance4233
+  label: zzconformance4262
   enabled: false
-  description: zzconformance4213
+  description: zzconformance4264

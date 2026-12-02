@@ -1,21 +1,21 @@
 # Recorded by tooling/fixtures.py from the fixture factory; do not edit.
 model: NetBoxSavedFilter
 module: netbox_saved_filter
-netbox_version: 4.7.5
+netbox_version: 4.7.6
 steps:
   - name: Ensure the saved filter exists
     module: netbox_saved_filter
     data:
       object_types: []
-      name: zzconformance12382
-      slug: zzconformance12383
+      name: zzconformance12433
+      slug: zzconformance12434
       parameters:
-        conformance: zzconformance12384
+        conformance: zzconformance12435
     identity:
-      name: zzconformance12382
+      name: zzconformance12433
 update:
-  name: zzconformance12382
-  description: zzconformance12407
-  weight: 12411
+  name: zzconformance12433
+  description: zzconformance12458
+  weight: 12462
   enabled: false
   shared: false

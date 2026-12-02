@@ -152,15 +152,15 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      username: zzconformance13103
-      password: Zzconformance13104
+      username: zzconformance13215
+      password: Zzconformance13216
     state: present
 - name: Remove the user
   netbox.netbox.netbox_user:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      username: zzconformance13103
+      username: zzconformance13215
     state: absent
 """
 RETURN = r"""

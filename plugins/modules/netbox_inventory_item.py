@@ -195,33 +195,33 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance8106
-      slug: zzconformance8107
+      name: zzconformance8157
+      slug: zzconformance8158
     state: present
 - name: Ensure the device type it needs exists
   netbox.netbox.netbox_device_type:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      manufacturer: zzconformance8106
-      model: zzconformance8108
-      slug: zzconformance8109
+      manufacturer: zzconformance8157
+      model: zzconformance8159
+      slug: zzconformance8160
     state: present
 - name: Ensure the device role it needs exists
   netbox.netbox.netbox_device_role:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance8111
-      slug: zzconformance8112
+      name: zzconformance8162
+      slug: zzconformance8163
     state: present
 - name: Ensure the site it needs exists
   netbox.netbox.netbox_site:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance8114
-      slug: zzconformance8115
+      name: zzconformance8165
+      slug: zzconformance8166
     state: present
 - name: Ensure the device it needs exists
   netbox.netbox.netbox_device:
@@ -229,10 +229,10 @@ EXAMPLES = r"""
     netbox_token: '{{ netbox_token }}'
     data:
       device_type:
-        model: zzconformance8108
-        manufacturer: zzconformance8106
-      role: zzconformance8111
-      site: zzconformance8114
+        model: zzconformance8159
+        manufacturer: zzconformance8157
+      role: zzconformance8162
+      site: zzconformance8165
     state: present
 - name: Ensure the inventory item exists
   netbox.netbox.netbox_inventory_item:
@@ -240,17 +240,17 @@ EXAMPLES = r"""
     netbox_token: '{{ netbox_token }}'
     data:
       device:
-        site: zzconformance8114
-      name: zzconformance8116
+        site: zzconformance8165
+      name: zzconformance8167
     state: present
 - name: Remove the inventory item
   netbox.netbox.netbox_inventory_item:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance8116
+      name: zzconformance8167
       device:
-        site: zzconformance8114
+        site: zzconformance8165
     state: absent
 """
 RETURN = r"""

@@ -169,42 +169,42 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance0683
-      slug: zzconformance0684
+      name: zzconformance0701
+      slug: zzconformance0702
     state: present
 - name: Ensure the circuit type it needs exists
   netbox.netbox.netbox_circuit_type:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance0686
-      slug: zzconformance0687
+      name: zzconformance0704
+      slug: zzconformance0705
     state: present
 - name: Ensure the circuit it needs exists
   netbox.netbox.netbox_circuit:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      cid: zzconformance0681
-      provider: zzconformance0683
-      type: zzconformance0686
+      cid: zzconformance0699
+      provider: zzconformance0701
+      type: zzconformance0704
     state: present
 - name: Ensure the site it needs exists
   netbox.netbox.netbox_site:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance0694
-      slug: zzconformance0695
+      name: zzconformance0712
+      slug: zzconformance0713
     state: present
 - name: Ensure the location it needs exists
   netbox.netbox.netbox_location:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance0691
-      slug: zzconformance0692
-      site: zzconformance0694
+      name: zzconformance0709
+      slug: zzconformance0710
+      site: zzconformance0712
     state: present
 - name: Ensure the circuit termination exists
   netbox.netbox.netbox_circuit_termination:
@@ -212,13 +212,13 @@ EXAMPLES = r"""
     netbox_token: '{{ netbox_token }}'
     data:
       circuit:
-        cid: zzconformance0681
-        provider: zzconformance0683
+        cid: zzconformance0699
+        provider: zzconformance0701
       term_side: A
       termination:
         type: dcim.location
-        name: zzconformance0691
-        site: zzconformance0694
+        name: zzconformance0709
+        site: zzconformance0712
     state: present
 - name: Remove the circuit termination
   netbox.netbox.netbox_circuit_termination:
@@ -227,8 +227,8 @@ EXAMPLES = r"""
     data:
       term_side: A
       circuit:
-        cid: zzconformance0681
-        provider: zzconformance0683
+        cid: zzconformance0699
+        provider: zzconformance0701
     state: absent
 """
 RETURN = r"""

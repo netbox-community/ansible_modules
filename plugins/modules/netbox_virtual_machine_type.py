@@ -134,15 +134,15 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance14574
-      slug: zzconformance14575
+      name: zzconformance14686
+      slug: zzconformance14687
     state: present
 - name: Remove the virtual machine type
   netbox.netbox.netbox_virtual_machine_type:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance14574
+      name: zzconformance14686
     state: absent
 """
 RETURN = r"""

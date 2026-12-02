@@ -125,17 +125,17 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance10078
+      name: zzconformance10129
       object_types: []
       actions:
-        - zzconformance10080
+        - zzconformance10131
     state: present
 - name: Remove the permission
   netbox.netbox.netbox_permission:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance10078
+      name: zzconformance10129
     state: absent
 """
 RETURN = r"""

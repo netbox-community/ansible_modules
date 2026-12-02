@@ -155,16 +155,16 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      start_address: 10.19.251.1/24
-      end_address: 10.19.252.1/24
+      start_address: 10.20.46.1/24
+      end_address: 10.20.47.1/24
     state: present
 - name: Remove the ip range
   netbox.netbox.netbox_ip_range:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      start_address: 10.19.251.1/24
-      end_address: 10.19.252.1/24
+      start_address: 10.20.46.1/24
+      end_address: 10.20.47.1/24
     state: absent
 """
 RETURN = r"""

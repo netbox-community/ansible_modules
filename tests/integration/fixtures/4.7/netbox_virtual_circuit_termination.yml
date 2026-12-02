@@ -1,114 +1,114 @@
 # Recorded by tooling/fixtures.py from the fixture factory; do not edit.
 model: NetBoxVirtualCircuitTermination
 module: netbox_virtual_circuit_termination
-netbox_version: 4.7.5
+netbox_version: 4.7.6
 steps:
   - name: Ensure the provider it needs exists
     module: netbox_provider
     data:
-      name: zzconformance13860
-      slug: zzconformance13861
+      name: zzconformance13972
+      slug: zzconformance13973
     identity:
-      name: zzconformance13860
+      name: zzconformance13972
   - name: Ensure the provider network it needs exists
     module: netbox_provider_network
     data:
-      provider: zzconformance13860
-      name: zzconformance13862
+      provider: zzconformance13972
+      name: zzconformance13974
     identity:
-      name: zzconformance13862
-      provider: zzconformance13860
+      name: zzconformance13974
+      provider: zzconformance13972
   - name: Ensure the virtual circuit type it needs exists
     module: netbox_virtual_circuit_type
     data:
-      name: zzconformance13864
-      slug: zzconformance13865
+      name: zzconformance13976
+      slug: zzconformance13977
     identity:
-      name: zzconformance13864
+      name: zzconformance13976
   - name: Ensure the virtual circuit it needs exists
     module: netbox_virtual_circuit
     data:
-      cid: zzconformance13857
+      cid: zzconformance13969
       provider_network:
-        name: zzconformance13862
-        provider: zzconformance13860
-      type: zzconformance13864
+        name: zzconformance13974
+        provider: zzconformance13972
+      type: zzconformance13976
     identity:
-      cid: zzconformance13857
+      cid: zzconformance13969
       provider_network:
-        name: zzconformance13862
-        provider: zzconformance13860
+        name: zzconformance13974
+        provider: zzconformance13972
   - name: Ensure the manufacturer it needs exists
     module: netbox_manufacturer
     data:
-      name: zzconformance13870
-      slug: zzconformance13871
+      name: zzconformance13982
+      slug: zzconformance13983
     identity:
-      name: zzconformance13870
+      name: zzconformance13982
   - name: Ensure the device type it needs exists
     module: netbox_device_type
     data:
-      manufacturer: zzconformance13870
-      model: zzconformance13872
-      slug: zzconformance13873
+      manufacturer: zzconformance13982
+      model: zzconformance13984
+      slug: zzconformance13985
     identity:
-      model: zzconformance13872
-      manufacturer: zzconformance13870
+      model: zzconformance13984
+      manufacturer: zzconformance13982
   - name: Ensure the device role it needs exists
     module: netbox_device_role
     data:
-      name: zzconformance13875
-      slug: zzconformance13876
+      name: zzconformance13987
+      slug: zzconformance13988
     identity:
-      name: zzconformance13875
+      name: zzconformance13987
   - name: Ensure the site it needs exists
     module: netbox_site
     data:
-      name: zzconformance13878
-      slug: zzconformance13879
+      name: zzconformance13990
+      slug: zzconformance13991
     identity:
-      name: zzconformance13878
+      name: zzconformance13990
   - name: Ensure the device it needs exists
     module: netbox_device
     data:
       device_type:
-        model: zzconformance13872
-        manufacturer: zzconformance13870
-      role: zzconformance13875
-      site: zzconformance13878
+        model: zzconformance13984
+        manufacturer: zzconformance13982
+      role: zzconformance13987
+      site: zzconformance13990
     identity:
-      site: zzconformance13878
+      site: zzconformance13990
   - name: Ensure the interface it needs exists
     module: netbox_interface
     data:
       device:
-        site: zzconformance13878
-      name: zzconformance13880
+        site: zzconformance13990
+      name: zzconformance13992
       type: virtual
     identity:
-      name: zzconformance13880
+      name: zzconformance13992
       device:
-        site: zzconformance13878
+        site: zzconformance13990
   - name: Ensure the virtual circuit termination exists
     module: netbox_virtual_circuit_termination
     data:
       virtual_circuit:
-        cid: zzconformance13857
+        cid: zzconformance13969
         provider_network:
-          name: zzconformance13862
-          provider: zzconformance13860
+          name: zzconformance13974
+          provider: zzconformance13972
       interface:
-        name: zzconformance13880
+        name: zzconformance13992
         device:
-          site: zzconformance13878
+          site: zzconformance13990
     identity:
       interface:
-        name: zzconformance13880
+        name: zzconformance13992
         device:
-          site: zzconformance13878
+          site: zzconformance13990
 update:
   interface:
-    name: zzconformance13880
+    name: zzconformance13992
     device:
-      site: zzconformance13878
-  description: zzconformance13998
+      site: zzconformance13990
+  description: zzconformance14110

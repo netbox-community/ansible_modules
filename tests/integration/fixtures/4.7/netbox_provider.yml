@@ -1,16 +1,16 @@
 # Recorded by tooling/fixtures.py from the fixture factory; do not edit.
 model: NetBoxProvider
 module: netbox_provider
-netbox_version: 4.7.5
+netbox_version: 4.7.6
 steps:
   - name: Ensure the provider exists
     module: netbox_provider
     data:
-      name: zzconformance11268
-      slug: zzconformance11269
+      name: zzconformance11319
+      slug: zzconformance11320
     identity:
-      name: zzconformance11268
+      name: zzconformance11319
 update:
-  name: zzconformance11268
-  description: zzconformance11307
-  comments: zzconformance11312
+  name: zzconformance11319
+  description: zzconformance11358
+  comments: zzconformance11363

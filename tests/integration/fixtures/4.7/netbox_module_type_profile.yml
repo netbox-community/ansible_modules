@@ -1,15 +1,15 @@
 # Recorded by tooling/fixtures.py from the fixture factory; do not edit.
 model: NetBoxModuleTypeProfile
 module: netbox_module_type_profile
-netbox_version: 4.7.5
+netbox_version: 4.7.6
 steps:
   - name: Ensure the module type profile exists
     module: netbox_module_type_profile
     data:
-      name: zzconformance9984
+      name: zzconformance10035
     identity:
-      name: zzconformance9984
+      name: zzconformance10035
 update:
-  name: zzconformance9984
-  description: zzconformance10010
-  comments: zzconformance10016
+  name: zzconformance10035
+  description: zzconformance10061
+  comments: zzconformance10067

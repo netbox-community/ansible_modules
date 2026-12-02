@@ -119,44 +119,44 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance0608
-      slug: zzconformance0609
+      name: zzconformance0626
+      slug: zzconformance0627
     state: present
 - name: Ensure the provider it needs exists
   netbox.netbox.netbox_provider:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance0614
-      slug: zzconformance0615
+      name: zzconformance0632
+      slug: zzconformance0633
     state: present
 - name: Ensure the circuit type it needs exists
   netbox.netbox.netbox_circuit_type:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance0617
-      slug: zzconformance0618
+      name: zzconformance0635
+      slug: zzconformance0636
     state: present
 - name: Ensure the circuit it needs exists
   netbox.netbox.netbox_circuit:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      cid: zzconformance0612
-      provider: zzconformance0614
-      type: zzconformance0617
+      cid: zzconformance0630
+      provider: zzconformance0632
+      type: zzconformance0635
     state: present
 - name: Ensure the circuit group assignment exists
   netbox.netbox.netbox_circuit_group_assignment:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      group: zzconformance0608
+      group: zzconformance0626
       member:
         type: circuits.circuit
-        cid: zzconformance0612
-        provider: zzconformance0614
+        cid: zzconformance0630
+        provider: zzconformance0632
     state: present
 - name: Remove the circuit group assignment
   netbox.netbox.netbox_circuit_group_assignment:
@@ -165,9 +165,9 @@ EXAMPLES = r"""
     data:
       member:
         type: circuits.circuit
-        cid: zzconformance0612
-        provider: zzconformance0614
-      group: zzconformance0608
+        cid: zzconformance0630
+        provider: zzconformance0632
+      group: zzconformance0626
     state: absent
 """
 RETURN = r"""

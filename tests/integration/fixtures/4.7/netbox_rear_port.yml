@@ -1,63 +1,63 @@
 # Recorded by tooling/fixtures.py from the fixture factory; do not edit.
 model: NetBoxRearPort
 module: netbox_rear_port
-netbox_version: 4.7.5
+netbox_version: 4.7.6
 steps:
   - name: Ensure the manufacturer it needs exists
     module: netbox_manufacturer
     data:
-      name: zzconformance11948
-      slug: zzconformance11949
+      name: zzconformance11999
+      slug: zzconformance12000
     identity:
-      name: zzconformance11948
+      name: zzconformance11999
   - name: Ensure the device type it needs exists
     module: netbox_device_type
     data:
-      manufacturer: zzconformance11948
-      model: zzconformance11950
-      slug: zzconformance11951
+      manufacturer: zzconformance11999
+      model: zzconformance12001
+      slug: zzconformance12002
     identity:
-      model: zzconformance11950
-      manufacturer: zzconformance11948
+      model: zzconformance12001
+      manufacturer: zzconformance11999
   - name: Ensure the device role it needs exists
     module: netbox_device_role
     data:
-      name: zzconformance11953
-      slug: zzconformance11954
+      name: zzconformance12004
+      slug: zzconformance12005
     identity:
-      name: zzconformance11953
+      name: zzconformance12004
   - name: Ensure the site it needs exists
     module: netbox_site
     data:
-      name: zzconformance11956
-      slug: zzconformance11957
+      name: zzconformance12007
+      slug: zzconformance12008
     identity:
-      name: zzconformance11956
+      name: zzconformance12007
   - name: Ensure the device it needs exists
     module: netbox_device
     data:
       device_type:
-        model: zzconformance11950
-        manufacturer: zzconformance11948
-      role: zzconformance11953
-      site: zzconformance11956
+        model: zzconformance12001
+        manufacturer: zzconformance11999
+      role: zzconformance12004
+      site: zzconformance12007
     identity:
-      site: zzconformance11956
+      site: zzconformance12007
   - name: Ensure the rear port exists
     module: netbox_rear_port
     data:
       device:
-        site: zzconformance11956
-      name: zzconformance11958
+        site: zzconformance12007
+      name: zzconformance12009
       type: 8p8c
     identity:
-      name: zzconformance11958
+      name: zzconformance12009
       device:
-        site: zzconformance11956
+        site: zzconformance12007
 update:
-  name: zzconformance11958
+  name: zzconformance12009
   device:
-    site: zzconformance11956
-  label: zzconformance12146
-  color: 002f74
-  description: zzconformance12150
+    site: zzconformance12007
+  label: zzconformance12197
+  color: 002fa7
+  description: zzconformance12201

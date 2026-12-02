@@ -180,24 +180,24 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance9901
-      slug: zzconformance9902
+      name: zzconformance9952
+      slug: zzconformance9953
     state: present
 - name: Ensure the module type exists
   netbox.netbox.netbox_module_type:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      manufacturer: zzconformance9901
-      model: zzconformance9903
+      manufacturer: zzconformance9952
+      model: zzconformance9954
     state: present
 - name: Remove the module type
   netbox.netbox.netbox_module_type:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      model: zzconformance9903
-      manufacturer: zzconformance9901
+      model: zzconformance9954
+      manufacturer: zzconformance9952
     state: absent
 """
 RETURN = r"""

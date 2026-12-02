@@ -286,53 +286,53 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance3467
-      slug: zzconformance3468
+      name: zzconformance3518
+      slug: zzconformance3519
     state: present
 - name: Ensure the device type it needs exists
   netbox.netbox.netbox_device_type:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      manufacturer: zzconformance3467
-      model: zzconformance3469
-      slug: zzconformance3470
+      manufacturer: zzconformance3518
+      model: zzconformance3520
+      slug: zzconformance3521
     state: present
 - name: Ensure the device role it needs exists
   netbox.netbox.netbox_device_role:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance3472
-      slug: zzconformance3473
+      name: zzconformance3523
+      slug: zzconformance3524
     state: present
 - name: Ensure the site it needs exists
   netbox.netbox.netbox_site:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance3475
-      slug: zzconformance3476
+      name: zzconformance3526
+      slug: zzconformance3527
     state: present
 - name: Ensure the device exists
   netbox.netbox.netbox_device:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance3464
+      name: zzconformance3515
       device_type:
-        model: zzconformance3469
-        manufacturer: zzconformance3467
-      role: zzconformance3472
-      site: zzconformance3475
+        model: zzconformance3520
+        manufacturer: zzconformance3518
+      role: zzconformance3523
+      site: zzconformance3526
     state: present
 - name: Remove the device
   netbox.netbox.netbox_device:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance3464
-      site: zzconformance3475
+      name: zzconformance3515
+      site: zzconformance3526
     state: absent
 """
 RETURN = r"""

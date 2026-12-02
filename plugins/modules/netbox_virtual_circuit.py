@@ -142,45 +142,45 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance13742
-      slug: zzconformance13743
+      name: zzconformance13854
+      slug: zzconformance13855
     state: present
 - name: Ensure the provider network it needs exists
   netbox.netbox.netbox_provider_network:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      provider: zzconformance13742
-      name: zzconformance13744
+      provider: zzconformance13854
+      name: zzconformance13856
     state: present
 - name: Ensure the virtual circuit type it needs exists
   netbox.netbox.netbox_virtual_circuit_type:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance13746
-      slug: zzconformance13747
+      name: zzconformance13858
+      slug: zzconformance13859
     state: present
 - name: Ensure the virtual circuit exists
   netbox.netbox.netbox_virtual_circuit:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      cid: zzconformance13739
+      cid: zzconformance13851
       provider_network:
-        name: zzconformance13744
-        provider: zzconformance13742
-      type: zzconformance13746
+        name: zzconformance13856
+        provider: zzconformance13854
+      type: zzconformance13858
     state: present
 - name: Remove the virtual circuit
   netbox.netbox.netbox_virtual_circuit:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      cid: zzconformance13739
+      cid: zzconformance13851
       provider_network:
-        name: zzconformance13744
-        provider: zzconformance13742
+        name: zzconformance13856
+        provider: zzconformance13854
     state: absent
 """
 RETURN = r"""

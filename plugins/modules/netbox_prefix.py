@@ -229,14 +229,14 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      prefix: 10.43.164.0/24
+      prefix: 10.43.215.0/24
     state: present
 - name: Remove the prefix
   netbox.netbox.netbox_prefix:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      prefix: 10.43.164.0/24
+      prefix: 10.43.215.0/24
     state: absent
 """
 RETURN = r"""

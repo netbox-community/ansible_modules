@@ -55,8 +55,13 @@ Read two things:
 ```bash
 make netbox-up NETBOX_VERSION=<version>   # the new release, on port 8071
 make fixtures                             # re-record against it
+make generate                             # the targets and module examples, from the new fixtures
 make integration                          # every target against it
 ```
+
+Re-recording renames every test object, because the factory numbers them,
+so every fixture, target and module example changes. What matters in the
+diff is a fixture that gained or lost a step or an `update`.
 
 Fixtures are recorded on the newest release and the targets they generate
 run on every release CI tests (`tooling/versions.py --matrix`: the oldest

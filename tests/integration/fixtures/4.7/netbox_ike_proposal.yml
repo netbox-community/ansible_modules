@@ -1,20 +1,20 @@
 # Recorded by tooling/fixtures.py from the fixture factory; do not edit.
 model: NetBoxIKEProposal
 module: netbox_ike_proposal
-netbox_version: 4.7.5
+netbox_version: 4.7.6
 steps:
   - name: Ensure the ike proposal exists
     module: netbox_ike_proposal
     data:
-      name: zzconformance4986
+      name: zzconformance5037
       authentication_method: preshared-keys
       encryption_algorithm: aes-128-cbc
       group: 1
     identity:
-      name: zzconformance4986
+      name: zzconformance5037
 update:
-  name: zzconformance4986
-  description: zzconformance5026
+  name: zzconformance5037
+  description: zzconformance5077
   authentication_algorithm: hmac-sha1
-  sa_lifetime: 5031
-  comments: zzconformance5036
+  sa_lifetime: 5082
+  comments: zzconformance5087

@@ -1,41 +1,41 @@
 # Recorded by tooling/fixtures.py from the fixture factory; do not edit.
 model: NetBoxConsolePortTemplate
 module: netbox_console_port_template
-netbox_version: 4.7.5
+netbox_version: 4.7.6
 steps:
   - name: Ensure the manufacturer it needs exists
     module: netbox_manufacturer
     data:
-      name: zzconformance1561
-      slug: zzconformance1562
+      name: zzconformance1579
+      slug: zzconformance1580
     identity:
-      name: zzconformance1561
+      name: zzconformance1579
   - name: Ensure the device type it needs exists
     module: netbox_device_type
     data:
-      manufacturer: zzconformance1561
-      model: zzconformance1563
-      slug: zzconformance1564
+      manufacturer: zzconformance1579
+      model: zzconformance1581
+      slug: zzconformance1582
     identity:
-      model: zzconformance1563
-      manufacturer: zzconformance1561
+      model: zzconformance1581
+      manufacturer: zzconformance1579
   - name: Ensure the console port template exists
     module: netbox_console_port_template
     data:
-      name: zzconformance1558
+      name: zzconformance1576
       device_type:
-        model: zzconformance1563
-        manufacturer: zzconformance1561
+        model: zzconformance1581
+        manufacturer: zzconformance1579
     identity:
-      name: zzconformance1558
+      name: zzconformance1576
       device_type:
-        model: zzconformance1563
-        manufacturer: zzconformance1561
+        model: zzconformance1581
+        manufacturer: zzconformance1579
 update:
-  name: zzconformance1558
+  name: zzconformance1576
   device_type:
-    model: zzconformance1563
-    manufacturer: zzconformance1561
-  label: zzconformance1636
+    model: zzconformance1581
+    manufacturer: zzconformance1579
+  label: zzconformance1654
   type: de-9
-  description: zzconformance1638
+  description: zzconformance1656

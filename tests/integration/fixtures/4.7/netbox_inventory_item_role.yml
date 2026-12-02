@@ -1,17 +1,17 @@
 # Recorded by tooling/fixtures.py from the fixture factory; do not edit.
 model: NetBoxInventoryItemRole
 module: netbox_inventory_item_role
-netbox_version: 4.7.5
+netbox_version: 4.7.6
 steps:
   - name: Ensure the inventory item role exists
     module: netbox_inventory_item_role
     data:
-      name: zzconformance8826
-      slug: zzconformance8827
+      name: zzconformance8877
+      slug: zzconformance8878
     identity:
-      name: zzconformance8826
+      name: zzconformance8877
 update:
-  name: zzconformance8826
-  color: 002299
-  description: zzconformance8858
-  comments: zzconformance8863
+  name: zzconformance8877
+  color: 0022cc
+  description: zzconformance8909
+  comments: zzconformance8914

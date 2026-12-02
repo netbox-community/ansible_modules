@@ -1,29 +1,29 @@
 # Recorded by tooling/fixtures.py from the fixture factory; do not edit.
 model: NetBoxCoolingSource
 module: netbox_cooling_source
-netbox_version: 4.7.5
+netbox_version: 4.7.6
 steps:
   - name: Ensure the site it needs exists
     module: netbox_site
     data:
-      name: zzconformance2994
-      slug: zzconformance2995
+      name: zzconformance3045
+      slug: zzconformance3046
     identity:
-      name: zzconformance2994
+      name: zzconformance3045
   - name: Ensure the cooling source exists
     module: netbox_cooling_source
     data:
-      site: zzconformance2994
-      name: zzconformance2996
+      site: zzconformance3045
+      name: zzconformance3047
       type: chiller
     identity:
-      name: zzconformance2996
-      site: zzconformance2994
+      name: zzconformance3047
+      site: zzconformance3045
 update:
-  name: zzconformance2996
-  site: zzconformance2994
+  name: zzconformance3047
+  site: zzconformance3045
   status: offline
   fluid_type: water
   cooling_capacity: 1.0
-  description: zzconformance3064
-  comments: zzconformance3069
+  description: zzconformance3115
+  comments: zzconformance3120

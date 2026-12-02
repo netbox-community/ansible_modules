@@ -1,7 +1,7 @@
 # Recorded by tooling/fixtures.py from the fixture factory; do not edit.
 model: NetBoxASNRange
 module: netbox_asn_range
-netbox_version: 4.7.5
+netbox_version: 4.7.6
 steps:
   - name: Ensure the rir it needs exists
     module: netbox_rir

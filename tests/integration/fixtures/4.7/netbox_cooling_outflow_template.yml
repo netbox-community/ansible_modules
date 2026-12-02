@@ -1,43 +1,43 @@
 # Recorded by tooling/fixtures.py from the fixture factory; do not edit.
 model: NetBoxCoolingOutflowTemplate
 module: netbox_cooling_outflow_template
-netbox_version: 4.7.5
+netbox_version: 4.7.6
 steps:
   - name: Ensure the manufacturer it needs exists
     module: netbox_manufacturer
     data:
-      name: zzconformance2884
-      slug: zzconformance2885
+      name: zzconformance2935
+      slug: zzconformance2936
     identity:
-      name: zzconformance2884
+      name: zzconformance2935
   - name: Ensure the device type it needs exists
     module: netbox_device_type
     data:
-      manufacturer: zzconformance2884
-      model: zzconformance2886
-      slug: zzconformance2887
+      manufacturer: zzconformance2935
+      model: zzconformance2937
+      slug: zzconformance2938
     identity:
-      model: zzconformance2886
-      manufacturer: zzconformance2884
+      model: zzconformance2937
+      manufacturer: zzconformance2935
   - name: Ensure the cooling outflow template exists
     module: netbox_cooling_outflow_template
     data:
-      name: zzconformance2881
+      name: zzconformance2932
       device_type:
-        model: zzconformance2886
-        manufacturer: zzconformance2884
+        model: zzconformance2937
+        manufacturer: zzconformance2935
     identity:
-      name: zzconformance2881
+      name: zzconformance2932
       device_type:
-        model: zzconformance2886
-        manufacturer: zzconformance2884
+        model: zzconformance2937
+        manufacturer: zzconformance2935
 update:
-  name: zzconformance2881
+  name: zzconformance2932
   device_type:
-    model: zzconformance2886
-    manufacturer: zzconformance2884
-  label: zzconformance2980
+    model: zzconformance2937
+    manufacturer: zzconformance2935
+  label: zzconformance3031
   type: uqd
   diameter: 1.0
   diameter_unit: mm
-  description: zzconformance2992
+  description: zzconformance3043

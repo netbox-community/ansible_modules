@@ -110,8 +110,8 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance9065
-      slug: zzconformance9066
+      name: zzconformance9116
+      slug: zzconformance9117
       type: vpws
     state: present
 - name: Ensure the site it needs exists
@@ -119,18 +119,18 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance9070
-      slug: zzconformance9071
+      name: zzconformance9121
+      slug: zzconformance9122
     state: present
 - name: Ensure the l2vpn termination exists
   netbox.netbox.netbox_l2vpn_termination:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      l2vpn: zzconformance9065
+      l2vpn: zzconformance9116
       assigned_object:
         type: dcim.site
-        name: zzconformance9070
+        name: zzconformance9121
     state: present
 - name: Remove the l2vpn termination
   netbox.netbox.netbox_l2vpn_termination:
@@ -139,7 +139,7 @@ EXAMPLES = r"""
     data:
       assigned_object:
         type: dcim.site
-        name: zzconformance9070
+        name: zzconformance9121
     state: absent
 """
 RETURN = r"""

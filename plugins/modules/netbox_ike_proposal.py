@@ -143,7 +143,7 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance4986
+      name: zzconformance5037
       authentication_method: preshared-keys
       encryption_algorithm: aes-128-cbc
       group: 1
@@ -153,7 +153,7 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance4986
+      name: zzconformance5037
     state: absent
 """
 RETURN = r"""

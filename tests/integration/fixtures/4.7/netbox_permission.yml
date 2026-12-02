@@ -1,18 +1,18 @@
 # Recorded by tooling/fixtures.py from the fixture factory; do not edit.
 model: NetBoxObjectPermission
 module: netbox_permission
-netbox_version: 4.7.5
+netbox_version: 4.7.6
 steps:
   - name: Ensure the permission exists
     module: netbox_permission
     data:
-      name: zzconformance10078
+      name: zzconformance10129
       object_types: []
       actions:
-        - zzconformance10080
+        - zzconformance10131
     identity:
-      name: zzconformance10078
+      name: zzconformance10129
 update:
-  name: zzconformance10078
-  description: zzconformance10091
+  name: zzconformance10129
+  description: zzconformance10142
   enabled: false

@@ -121,15 +121,15 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance8826
-      slug: zzconformance8827
+      name: zzconformance8877
+      slug: zzconformance8878
     state: present
 - name: Remove the inventory item role
   netbox.netbox.netbox_inventory_item_role:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance8826
+      name: zzconformance8877
     state: absent
 """
 RETURN = r"""

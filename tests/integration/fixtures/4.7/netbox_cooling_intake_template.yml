@@ -1,45 +1,45 @@
 # Recorded by tooling/fixtures.py from the fixture factory; do not edit.
 model: NetBoxCoolingIntakeTemplate
 module: netbox_cooling_intake_template
-netbox_version: 4.7.5
+netbox_version: 4.7.6
 steps:
   - name: Ensure the manufacturer it needs exists
     module: netbox_manufacturer
     data:
-      name: zzconformance2522
-      slug: zzconformance2523
+      name: zzconformance2573
+      slug: zzconformance2574
     identity:
-      name: zzconformance2522
+      name: zzconformance2573
   - name: Ensure the device type it needs exists
     module: netbox_device_type
     data:
-      manufacturer: zzconformance2522
-      model: zzconformance2524
-      slug: zzconformance2525
+      manufacturer: zzconformance2573
+      model: zzconformance2575
+      slug: zzconformance2576
     identity:
-      model: zzconformance2524
-      manufacturer: zzconformance2522
+      model: zzconformance2575
+      manufacturer: zzconformance2573
   - name: Ensure the cooling intake template exists
     module: netbox_cooling_intake_template
     data:
-      name: zzconformance2519
+      name: zzconformance2570
       device_type:
-        model: zzconformance2524
-        manufacturer: zzconformance2522
+        model: zzconformance2575
+        manufacturer: zzconformance2573
     identity:
-      name: zzconformance2519
+      name: zzconformance2570
       device_type:
-        model: zzconformance2524
-        manufacturer: zzconformance2522
+        model: zzconformance2575
+        manufacturer: zzconformance2573
 update:
-  name: zzconformance2519
+  name: zzconformance2570
   device_type:
-    model: zzconformance2524
-    manufacturer: zzconformance2522
-  label: zzconformance2620
+    model: zzconformance2575
+    manufacturer: zzconformance2573
+  label: zzconformance2671
   type: uqd
   diameter: 1.0
   diameter_unit: mm
   max_flow: 1.0
   max_flow_unit: lpm
-  description: zzconformance2626
+  description: zzconformance2677

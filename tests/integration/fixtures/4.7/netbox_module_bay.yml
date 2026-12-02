@@ -1,63 +1,63 @@
 # Recorded by tooling/fixtures.py from the fixture factory; do not edit.
 model: NetBoxModuleBay
 module: netbox_module_bay
-netbox_version: 4.7.5
+netbox_version: 4.7.6
 steps:
   - name: Ensure the manufacturer it needs exists
     module: netbox_manufacturer
     data:
-      name: zzconformance9544
-      slug: zzconformance9545
+      name: zzconformance9595
+      slug: zzconformance9596
     identity:
-      name: zzconformance9544
+      name: zzconformance9595
   - name: Ensure the device type it needs exists
     module: netbox_device_type
     data:
-      manufacturer: zzconformance9544
-      model: zzconformance9546
-      slug: zzconformance9547
+      manufacturer: zzconformance9595
+      model: zzconformance9597
+      slug: zzconformance9598
     identity:
-      model: zzconformance9546
-      manufacturer: zzconformance9544
+      model: zzconformance9597
+      manufacturer: zzconformance9595
   - name: Ensure the device role it needs exists
     module: netbox_device_role
     data:
-      name: zzconformance9549
-      slug: zzconformance9550
+      name: zzconformance9600
+      slug: zzconformance9601
     identity:
-      name: zzconformance9549
+      name: zzconformance9600
   - name: Ensure the site it needs exists
     module: netbox_site
     data:
-      name: zzconformance9552
-      slug: zzconformance9553
+      name: zzconformance9603
+      slug: zzconformance9604
     identity:
-      name: zzconformance9552
+      name: zzconformance9603
   - name: Ensure the device it needs exists
     module: netbox_device
     data:
       device_type:
-        model: zzconformance9546
-        manufacturer: zzconformance9544
-      role: zzconformance9549
-      site: zzconformance9552
+        model: zzconformance9597
+        manufacturer: zzconformance9595
+      role: zzconformance9600
+      site: zzconformance9603
     identity:
-      site: zzconformance9552
+      site: zzconformance9603
   - name: Ensure the module bay exists
     module: netbox_module_bay
     data:
       device:
-        site: zzconformance9552
-      name: zzconformance9554
+        site: zzconformance9603
+      name: zzconformance9605
     identity:
-      name: zzconformance9554
+      name: zzconformance9605
       device:
-        site: zzconformance9552
+        site: zzconformance9603
 update:
-  name: zzconformance9554
+  name: zzconformance9605
   device:
-    site: zzconformance9552
-  label: zzconformance9742
-  position: zzconformance9743
+    site: zzconformance9603
+  label: zzconformance9793
+  position: zzconformance9794
   enabled: false
-  description: zzconformance9745
+  description: zzconformance9796

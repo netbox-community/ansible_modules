@@ -166,27 +166,27 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance13252
-      slug: zzconformance13253
+      name: zzconformance13364
+      slug: zzconformance13365
     state: present
 - name: Ensure the cluster it needs exists
   netbox.netbox.netbox_cluster:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance13250
-      type: zzconformance13252
+      name: zzconformance13362
+      type: zzconformance13364
     state: present
 - name: Ensure the vlan group exists
   netbox.netbox.netbox_vlan_group:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance13246
-      slug: zzconformance13247
+      name: zzconformance13358
+      slug: zzconformance13359
       scope:
         type: virtualization.cluster
-        name: zzconformance13250
+        name: zzconformance13362
     state: present
 - name: Remove the vlan group
   netbox.netbox.netbox_vlan_group:
@@ -195,8 +195,8 @@ EXAMPLES = r"""
     data:
       scope:
         type: virtualization.cluster
-        name: zzconformance13250
-      name: zzconformance13246
+        name: zzconformance13362
+      name: zzconformance13358
     state: absent
 """
 RETURN = r"""

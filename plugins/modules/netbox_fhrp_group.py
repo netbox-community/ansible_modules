@@ -139,7 +139,7 @@ EXAMPLES = r"""
     netbox_token: '{{ netbox_token }}'
     data:
       protocol: vrrp2
-      group_id: 4508
+      group_id: 4559
     state: present
 - name: Remove the fhrp group
   netbox.netbox.netbox_fhrp_group:
@@ -147,7 +147,7 @@ EXAMPLES = r"""
     netbox_token: '{{ netbox_token }}'
     data:
       protocol: vrrp2
-      group_id: 4508
+      group_id: 4559
     state: absent
 """
 RETURN = r"""

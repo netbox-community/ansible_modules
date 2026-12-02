@@ -128,8 +128,8 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance8950
-      slug: zzconformance8951
+      name: zzconformance9001
+      slug: zzconformance9002
     state: present
 - name: Ensure the journal entry exists
   netbox.netbox.netbox_journal_entry:
@@ -138,8 +138,8 @@ EXAMPLES = r"""
     data:
       assigned_object:
         type: dcim.site
-        name: zzconformance8950
-      comments: zzconformance8949
+        name: zzconformance9001
+      comments: zzconformance9000
     state: present
 - name: Remove the journal entry
   netbox.netbox.netbox_journal_entry:
@@ -148,8 +148,8 @@ EXAMPLES = r"""
     data:
       assigned_object:
         type: dcim.site
-        name: zzconformance8950
-      comments: zzconformance8949
+        name: zzconformance9001
+      comments: zzconformance9000
     state: absent
 """
 RETURN = r"""

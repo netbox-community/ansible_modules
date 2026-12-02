@@ -1,20 +1,20 @@
 # Recorded by tooling/fixtures.py from the fixture factory; do not edit.
 model: NetBoxExportTemplate
 module: netbox_export_template
-netbox_version: 4.7.5
+netbox_version: 4.7.6
 steps:
   - name: Ensure the export template exists
     module: netbox_export_template
     data:
       object_types: []
-      name: zzconformance4440
-      template_code: zzconformance4441
+      name: zzconformance4491
+      template_code: zzconformance4492
     identity:
-      name: zzconformance4440
+      name: zzconformance4491
 update:
-  name: zzconformance4440
-  description: zzconformance4496
-  mime_type: zzconformance4498
-  file_name: zzconformance4499
+  name: zzconformance4491
+  description: zzconformance4547
+  mime_type: zzconformance4549
+  file_name: zzconformance4550
   file_extension: zzconformance45
   as_attachment: false

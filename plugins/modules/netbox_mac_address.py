@@ -135,33 +135,33 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance9206
-      slug: zzconformance9207
+      name: zzconformance9257
+      slug: zzconformance9258
     state: present
 - name: Ensure the device type it needs exists
   netbox.netbox.netbox_device_type:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      manufacturer: zzconformance9206
-      model: zzconformance9208
-      slug: zzconformance9209
+      manufacturer: zzconformance9257
+      model: zzconformance9259
+      slug: zzconformance9260
     state: present
 - name: Ensure the device role it needs exists
   netbox.netbox.netbox_device_role:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance9211
-      slug: zzconformance9212
+      name: zzconformance9262
+      slug: zzconformance9263
     state: present
 - name: Ensure the site it needs exists
   netbox.netbox.netbox_site:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance9214
-      slug: zzconformance9215
+      name: zzconformance9265
+      slug: zzconformance9266
     state: present
 - name: Ensure the device it needs exists
   netbox.netbox.netbox_device:
@@ -169,10 +169,10 @@ EXAMPLES = r"""
     netbox_token: '{{ netbox_token }}'
     data:
       device_type:
-        model: zzconformance9208
-        manufacturer: zzconformance9206
-      role: zzconformance9211
-      site: zzconformance9214
+        model: zzconformance9259
+        manufacturer: zzconformance9257
+      role: zzconformance9262
+      site: zzconformance9265
     state: present
 - name: Ensure the interface it needs exists
   netbox.netbox.netbox_interface:
@@ -180,8 +180,8 @@ EXAMPLES = r"""
     netbox_token: '{{ netbox_token }}'
     data:
       device:
-        site: zzconformance9214
-      name: zzconformance9216
+        site: zzconformance9265
+      name: zzconformance9267
       type: virtual
     state: present
 - name: Ensure the mac address exists
@@ -189,24 +189,24 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      mac_address: aa:bb:00:23:f0:01
+      mac_address: aa:bb:00:24:23:01
       assigned_object:
         type: dcim.interface
-        name: zzconformance9216
+        name: zzconformance9267
         device:
-          site: zzconformance9214
+          site: zzconformance9265
     state: present
 - name: Remove the mac address
   netbox.netbox.netbox_mac_address:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      mac_address: aa:bb:00:23:f0:01
+      mac_address: aa:bb:00:24:23:01
       assigned_object:
         type: dcim.interface
-        name: zzconformance9216
+        name: zzconformance9267
         device:
-          site: zzconformance9214
+          site: zzconformance9265
     state: absent
 """
 RETURN = r"""

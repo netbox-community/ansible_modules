@@ -1,18 +1,18 @@
 # Recorded by tooling/fixtures.py from the fixture factory; do not edit.
 model: NetBoxConfigContext
 module: netbox_config_context
-netbox_version: 4.7.5
+netbox_version: 4.7.6
 steps:
   - name: Ensure the config context exists
     module: netbox_config_context
     data:
-      name: zzconformance0995
+      name: zzconformance1013
       data:
-        conformance: zzconformance0996
+        conformance: zzconformance1014
     identity:
-      name: zzconformance0995
+      name: zzconformance1013
 update:
-  name: zzconformance0995
-  weight: 1177
-  description: zzconformance1180
+  name: zzconformance1013
+  weight: 1195
+  description: zzconformance1198
   is_active: false

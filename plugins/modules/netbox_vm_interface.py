@@ -191,32 +191,32 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance13387
-      slug: zzconformance13388
+      name: zzconformance13499
+      slug: zzconformance13500
     state: present
 - name: Ensure the virtual machine it needs exists
   netbox.netbox.netbox_virtual_machine:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance13385
-      site: zzconformance13387
+      name: zzconformance13497
+      site: zzconformance13499
     state: present
 - name: Ensure the vm interface exists
   netbox.netbox.netbox_vm_interface:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      virtual_machine: zzconformance13385
-      name: zzconformance13389
+      virtual_machine: zzconformance13497
+      name: zzconformance13501
     state: present
 - name: Remove the vm interface
   netbox.netbox.netbox_vm_interface:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance13389
-      virtual_machine: zzconformance13385
+      name: zzconformance13501
+      virtual_machine: zzconformance13497
     state: absent
 """
 RETURN = r"""

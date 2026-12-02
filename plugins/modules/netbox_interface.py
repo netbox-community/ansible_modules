@@ -334,33 +334,33 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance5348
-      slug: zzconformance5349
+      name: zzconformance5399
+      slug: zzconformance5400
     state: present
 - name: Ensure the device type it needs exists
   netbox.netbox.netbox_device_type:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      manufacturer: zzconformance5348
-      model: zzconformance5350
-      slug: zzconformance5351
+      manufacturer: zzconformance5399
+      model: zzconformance5401
+      slug: zzconformance5402
     state: present
 - name: Ensure the device role it needs exists
   netbox.netbox.netbox_device_role:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance5353
-      slug: zzconformance5354
+      name: zzconformance5404
+      slug: zzconformance5405
     state: present
 - name: Ensure the site it needs exists
   netbox.netbox.netbox_site:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance5356
-      slug: zzconformance5357
+      name: zzconformance5407
+      slug: zzconformance5408
     state: present
 - name: Ensure the device it needs exists
   netbox.netbox.netbox_device:
@@ -368,10 +368,10 @@ EXAMPLES = r"""
     netbox_token: '{{ netbox_token }}'
     data:
       device_type:
-        model: zzconformance5350
-        manufacturer: zzconformance5348
-      role: zzconformance5353
-      site: zzconformance5356
+        model: zzconformance5401
+        manufacturer: zzconformance5399
+      role: zzconformance5404
+      site: zzconformance5407
     state: present
 - name: Ensure the interface exists
   netbox.netbox.netbox_interface:
@@ -379,8 +379,8 @@ EXAMPLES = r"""
     netbox_token: '{{ netbox_token }}'
     data:
       device:
-        site: zzconformance5356
-      name: zzconformance5358
+        site: zzconformance5407
+      name: zzconformance5409
       type: virtual
     state: present
 - name: Remove the interface
@@ -388,9 +388,9 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance5358
+      name: zzconformance5409
       device:
-        site: zzconformance5356
+        site: zzconformance5407
     state: absent
 """
 RETURN = r"""

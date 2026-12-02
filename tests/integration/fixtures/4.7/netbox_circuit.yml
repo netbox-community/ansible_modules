@@ -1,39 +1,39 @@
 # Recorded by tooling/fixtures.py from the fixture factory; do not edit.
 model: NetBoxCircuit
 module: netbox_circuit
-netbox_version: 4.7.5
+netbox_version: 4.7.6
 steps:
   - name: Ensure the provider it needs exists
     module: netbox_provider
     data:
-      name: zzconformance0457
-      slug: zzconformance0458
+      name: zzconformance0475
+      slug: zzconformance0476
     identity:
-      name: zzconformance0457
+      name: zzconformance0475
   - name: Ensure the circuit type it needs exists
     module: netbox_circuit_type
     data:
-      name: zzconformance0460
-      slug: zzconformance0461
+      name: zzconformance0478
+      slug: zzconformance0479
     identity:
-      name: zzconformance0460
+      name: zzconformance0478
   - name: Ensure the circuit exists
     module: netbox_circuit
     data:
-      cid: zzconformance0455
-      provider: zzconformance0457
-      type: zzconformance0460
+      cid: zzconformance0473
+      provider: zzconformance0475
+      type: zzconformance0478
     identity:
-      cid: zzconformance0455
-      provider: zzconformance0457
+      cid: zzconformance0473
+      provider: zzconformance0475
 update:
-  cid: zzconformance0455
-  provider: zzconformance0457
+  cid: zzconformance0473
+  provider: zzconformance0475
   status: planned
   install_date: '2020-01-01'
   termination_date: '2020-01-01'
-  commit_rate: 548
-  description: zzconformance0549
+  commit_rate: 566
+  description: zzconformance0567
   distance: 1.0
   distance_unit: km
-  comments: zzconformance0556
+  comments: zzconformance0574

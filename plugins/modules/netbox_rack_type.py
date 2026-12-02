@@ -229,17 +229,17 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance11846
-      slug: zzconformance11847
+      name: zzconformance11897
+      slug: zzconformance11898
     state: present
 - name: Ensure the rack type exists
   netbox.netbox.netbox_rack_type:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      manufacturer: zzconformance11846
-      model: zzconformance11848
-      slug: zzconformance11849
+      manufacturer: zzconformance11897
+      model: zzconformance11899
+      slug: zzconformance11900
       form_factor: 2-post-frame
     state: present
 - name: Remove the rack type
@@ -247,7 +247,7 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      slug: zzconformance11849
+      slug: zzconformance11900
     state: absent
 """
 RETURN = r"""

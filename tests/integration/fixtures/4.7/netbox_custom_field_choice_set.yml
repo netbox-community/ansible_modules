@@ -1,16 +1,16 @@
 # Recorded by tooling/fixtures.py from the fixture factory; do not edit.
 model: NetBoxCustomFieldChoiceSet
 module: netbox_custom_field_choice_set
-netbox_version: 4.7.5
+netbox_version: 4.7.6
 steps:
   - name: Ensure the custom field choice set exists
     module: netbox_custom_field_choice_set
     data:
-      name: zzconformance3341
+      name: zzconformance3392
       extra_choices: []
       base_choices: IATA
     identity:
-      name: zzconformance3341
+      name: zzconformance3392
 update:
-  name: zzconformance3341
-  description: zzconformance3367
+  name: zzconformance3392
+  description: zzconformance3418

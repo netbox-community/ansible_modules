@@ -1,7 +1,7 @@
 {
  "netbox_aggregate": {
   "model": "NetBoxAggregate",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 2,
   "update": true,
@@ -11,7 +11,7 @@
  },
  "netbox_asn": {
   "model": "NetBoxASN",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 2,
   "update": true,
@@ -22,7 +22,7 @@
  },
  "netbox_asn_range": {
   "model": "NetBoxASNRange",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 2,
   "update": true,
@@ -32,14 +32,14 @@
  },
  "netbox_bookmark": {
   "model": "NetBoxBookmark",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 4,
   "update": false
  },
  "netbox_cable": {
   "model": "NetBoxCable",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 13,
   "update": true,
@@ -49,7 +49,7 @@
  },
  "netbox_cable_bundle": {
   "model": "NetBoxCableBundle",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 1,
   "update": true,
@@ -59,7 +59,7 @@
  },
  "netbox_circuit": {
   "model": "NetBoxCircuit",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 3,
   "update": true,
@@ -69,7 +69,7 @@
  },
  "netbox_circuit_group": {
   "model": "NetBoxCircuitGroup",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 1,
   "update": true,
@@ -79,7 +79,7 @@
  },
  "netbox_circuit_group_assignment": {
   "model": "NetBoxCircuitGroupAssignment",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 5,
   "update": true,
@@ -89,7 +89,7 @@
  },
  "netbox_circuit_termination": {
   "model": "NetBoxCircuitTermination",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 6,
   "update": true,
@@ -99,7 +99,7 @@
  },
  "netbox_circuit_type": {
   "model": "NetBoxCircuitType",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 1,
   "update": true,
@@ -109,7 +109,7 @@
  },
  "netbox_cluster": {
   "model": "NetBoxCluster",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 2,
   "update": true,
@@ -119,7 +119,7 @@
  },
  "netbox_cluster_group": {
   "model": "NetBoxClusterGroup",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 1,
   "update": true,
@@ -129,7 +129,7 @@
  },
  "netbox_cluster_type": {
   "model": "NetBoxClusterType",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 1,
   "update": true,
@@ -139,19 +139,19 @@
  },
  "netbox_config_context": {
   "model": "NetBoxConfigContext",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 1,
   "update": true,
   "fullest_left_out": {
    "data_file": "the factory: NetBoxDataFile: no writable field metadata",
-   "tags": "NetBox: Object with slug=826 does not exist.",
+   "tags": "NetBox: Object with slug=40 does not exist.",
    "data_source": "NetBox, not kept: NetBox clears it without data_file"
   }
  },
  "netbox_config_context_profile": {
   "model": "NetBoxConfigContextProfile",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 1,
   "update": true,
@@ -162,7 +162,7 @@
  },
  "netbox_config_template": {
   "model": "NetBoxConfigTemplate",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 1,
   "update": true,
@@ -174,7 +174,7 @@
  },
  "netbox_console_port": {
   "model": "NetBoxConsolePort",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 6,
   "update": true,
@@ -184,7 +184,7 @@
  },
  "netbox_console_port_template": {
   "model": "NetBoxConsolePortTemplate",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 3,
   "update": true,
@@ -194,7 +194,7 @@
  },
  "netbox_console_server_port": {
   "model": "NetBoxConsoleServerPort",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 6,
   "update": true,
@@ -204,7 +204,7 @@
  },
  "netbox_console_server_port_template": {
   "model": "NetBoxConsoleServerPortTemplate",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 3,
   "update": true,
@@ -214,7 +214,7 @@
  },
  "netbox_contact": {
   "model": "NetBoxContact",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 1,
   "update": true,
@@ -225,14 +225,17 @@
  },
  "netbox_contact_assignment": {
   "model": "NetBoxContactAssignment",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 4,
-  "update": false
+  "update": true,
+  "fullest_left_out": {
+   "custom_fields": "NetBox: {\"conformance\": \"Custom field 'conformance' does not exist for this object type.\"}"
+  }
  },
  "netbox_contact_group": {
   "model": "NetBoxContactGroup",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 1,
   "update": true,
@@ -242,7 +245,7 @@
  },
  "netbox_contact_role": {
   "model": "NetBoxContactRole",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 1,
   "update": true,
@@ -252,18 +255,18 @@
  },
  "netbox_cooling_feed": {
   "model": "NetBoxCoolingFeed",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 3,
   "update": true,
   "fullest_left_out": {
    "custom_fields": "NetBox: {\"conformance\": \"Custom field 'conformance' does not exist for this object type.\"}",
-   "rack": "NetBox, beside the others: {\"__all__\": [\"Rack zzconformance2144 (zzconformance2146) and cooling source zzconformance2141 (zzconformance2139) are in different sites.\"]}"
+   "rack": "NetBox, beside the others: {\"__all__\": [\"Rack zzconformance2195 (zzconformance2197) and cooling source zzconformance2192 (zzconformance2190) are in different sites.\"]}"
   }
  },
  "netbox_cooling_intake": {
   "model": "NetBoxCoolingIntake",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 6,
   "update": true,
@@ -273,7 +276,7 @@
  },
  "netbox_cooling_intake_template": {
   "model": "NetBoxCoolingIntakeTemplate",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 3,
   "update": true,
@@ -283,7 +286,7 @@
  },
  "netbox_cooling_outflow": {
   "model": "NetBoxCoolingOutflow",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 6,
   "update": true,
@@ -293,7 +296,7 @@
  },
  "netbox_cooling_outflow_template": {
   "model": "NetBoxCoolingOutflowTemplate",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 3,
   "update": true,
@@ -303,7 +306,7 @@
  },
  "netbox_cooling_source": {
   "model": "NetBoxCoolingSource",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 2,
   "update": true,
@@ -313,12 +316,12 @@
  },
  "netbox_custom_field": {
   "model": "NetBoxCustomField",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 1,
   "update": true,
   "fullest_left_out": {
-   "default": "NetBox: Invalid default value \"{'conformance': 'zzconformance3094'}\": Value must match regex 'zzconformance3099'",
+   "default": "NetBox: Invalid default value \"{'conformance': 'zzconformance3145'}\": Value must match regex 'zzconformance3150'",
    "validation_minimum": "NetBox: A minimum value may be set only for numeric fields",
    "validation_maximum": "NetBox: A maximum value may be set only for numeric fields",
    "validation_schema": "NetBox: JSON schema validation is supported only for JSON fields",
@@ -329,24 +332,24 @@
  },
  "netbox_custom_field_choice_set": {
   "model": "NetBoxCustomFieldChoiceSet",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 1,
   "update": true,
   "fullest_left_out": {
-   "choice_colors": "NetBox: {\"conformance\": [\"\\\"zzconformance3351\\\" is not a valid choice.\"]}"
+   "choice_colors": "NetBox: {\"conformance\": [\"\\\"zzconformance3402\\\" is not a valid choice.\"]}"
   }
  },
  "netbox_custom_link": {
   "model": "NetBoxCustomLink",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 1,
   "update": true
  },
  "netbox_data_source": {
   "model": "NetBoxDataSource",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 1,
   "update": true,
@@ -356,23 +359,23 @@
  },
  "netbox_device": {
   "model": "NetBoxDevice",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 5,
   "update": true,
   "fullest_left_out": {
    "custom_fields": "NetBox: {\"conformance\": \"Custom field 'conformance' does not exist for this object type.\"}",
-   "rack": "NetBox: Rack zzconformance3585 does not belong to site zzconformance3582.",
+   "rack": "NetBox: Rack zzconformance3636 does not belong to site zzconformance3633.",
    "face": "NetBox: Cannot select a rack face without assigning a rack.",
    "position": "NetBox: Cannot select a rack position without assigning a rack.",
-   "primary_ip4": "NetBox: The specified IP address (10.14.196.1/24) is not assigned to this device.",
-   "primary_ip6": "NetBox: 10.15.0.1/24 is not an IPv6 address.",
-   "oob_ip": "NetBox: The specified IP address (10.15.58.1/24) is not assigned to this device."
+   "primary_ip4": "NetBox: The specified IP address (10.14.247.1/24) is not assigned to this device.",
+   "primary_ip6": "NetBox: 10.15.51.1/24 is not an IPv6 address.",
+   "oob_ip": "NetBox: The specified IP address (10.15.109.1/24) is not assigned to this device."
   }
  },
  "netbox_device_bay": {
   "model": "NetBoxDeviceBay",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 6,
   "update": true,
@@ -383,14 +386,14 @@
  },
  "netbox_device_bay_template": {
   "model": "NetBoxDeviceBayTemplate",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 3,
   "update": true
  },
  "netbox_device_role": {
   "model": "NetBoxDeviceRole",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 1,
   "update": true,
@@ -400,7 +403,7 @@
  },
  "netbox_device_type": {
   "model": "NetBoxDeviceType",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 2,
   "update": true,
@@ -412,7 +415,7 @@
  },
  "netbox_event_rule": {
   "model": "NetBoxEventRule",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 2,
   "update": true,
@@ -423,7 +426,7 @@
  },
  "netbox_export_template": {
   "model": "NetBoxExportTemplate",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 1,
   "update": true,
@@ -435,7 +438,7 @@
  },
  "netbox_fhrp_group": {
   "model": "NetBoxFHRPGroup",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 1,
   "update": true,
@@ -445,14 +448,14 @@
  },
  "netbox_fhrp_group_assignment": {
   "model": "NetBoxFHRPGroupAssignment",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 3,
   "update": false
  },
  "netbox_front_port": {
   "model": "NetBoxFrontPort",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 6,
   "update": true,
@@ -463,7 +466,7 @@
  },
  "netbox_front_port_template": {
   "model": "NetBoxFrontPortTemplate",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 3,
   "update": true,
@@ -474,7 +477,7 @@
  },
  "netbox_group": {
   "model": "NetBoxGroup",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 1,
   "update": true,
@@ -484,7 +487,7 @@
  },
  "netbox_ike_policy": {
   "model": "NetBoxIKEPolicy",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 1,
   "update": true,
@@ -495,7 +498,7 @@
  },
  "netbox_ike_proposal": {
   "model": "NetBoxIKEProposal",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 1,
   "update": true,
@@ -505,13 +508,13 @@
  },
  "netbox_image_attachment": {
   "model": "NetBoxImageAttachment",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "no_fixture",
   "reason": "NetBoxImageAttachment.image: a file upload, which a JSON body cannot carry"
  },
  "netbox_interface": {
   "model": "NetBoxInterface",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 6,
   "update": true,
@@ -525,8 +528,8 @@
    "poe_mode": "NetBox: Virtual interfaces cannot have a PoE mode.",
    "poe_type": "NetBox: Virtual interfaces cannot have a PoE type.",
    "rf_role": "NetBox: Wireless role may be set only on wireless interfaces.",
-   "parent": "NetBox: The selected parent interface (zzconformance6934) belongs to a different device (zzconformance6924 zzconformance6926 (995))",
-   "bridge": "NetBox: The selected bridge interface (zzconformance7079) belongs to a different device (zzconformance7069 zzconformance7071 (1002)).",
+   "parent": "NetBox: The selected parent interface (zzconformance6985) belongs to a different device (zzconformance6975 zzconformance6977 (163))",
+   "bridge": "NetBox: The selected bridge interface (zzconformance7130) belongs to a different device (zzconformance7120 zzconformance7122 (170)).",
    "lag": "NetBox: Virtual interfaces cannot have a parent LAG interface.",
    "rf_channel": "NetBox: Channel may be set only on wireless interfaces.",
    "rf_channel_frequency": "NetBox: Channel frequency may be set only on wireless interfaces.",
@@ -535,7 +538,7 @@
  },
  "netbox_interface_template": {
   "model": "NetBoxInterfaceTemplate",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 3,
   "update": true,
@@ -546,12 +549,12 @@
    "poe_mode": "NetBox: Virtual interfaces cannot have a PoE mode.",
    "poe_type": "NetBox: Virtual interfaces cannot have a PoE type.",
    "rf_role": "NetBox: Wireless role may be set only on wireless interfaces.",
-   "parent": "NetBox: Parent interface (zzconformance8044) must belong to the same device type"
+   "parent": "NetBox: Parent interface (zzconformance8095) must belong to the same device type"
   }
  },
  "netbox_inventory_item": {
   "model": "NetBoxInventoryItem",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 6,
   "update": true,
@@ -563,7 +566,7 @@
  },
  "netbox_inventory_item_role": {
   "model": "NetBoxInventoryItemRole",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 1,
   "update": true,
@@ -573,14 +576,14 @@
  },
  "netbox_inventory_item_template": {
   "model": "NetBoxInventoryItemTemplate",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 3,
   "update": true
  },
  "netbox_ip_address": {
   "model": "NetBoxIPAddress",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 1,
   "update": true,
@@ -590,7 +593,7 @@
  },
  "netbox_ip_range": {
   "model": "NetBoxIPRange",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 1,
   "update": true,
@@ -600,7 +603,7 @@
  },
  "netbox_ipsec_policy": {
   "model": "NetBoxIPSecPolicy",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 1,
   "update": true,
@@ -610,7 +613,7 @@
  },
  "netbox_ipsec_profile": {
   "model": "NetBoxIPSecProfile",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 3,
   "update": true,
@@ -620,7 +623,7 @@
  },
  "netbox_ipsec_proposal": {
   "model": "NetBoxIPSecProposal",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 1,
   "update": true,
@@ -630,7 +633,7 @@
  },
  "netbox_journal_entry": {
   "model": "NetBoxJournalEntry",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 2,
   "update": false,
@@ -640,7 +643,7 @@
  },
  "netbox_l2vpn": {
   "model": "NetBoxL2VPN",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 1,
   "update": true,
@@ -650,7 +653,7 @@
  },
  "netbox_l2vpn_termination": {
   "model": "NetBoxL2VPNTermination",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 3,
   "update": false,
@@ -660,7 +663,7 @@
  },
  "netbox_location": {
   "model": "NetBoxLocation",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 2,
   "update": true,
@@ -670,7 +673,7 @@
  },
  "netbox_mac_address": {
   "model": "NetBoxMACAddress",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 7,
   "update": true,
@@ -680,7 +683,7 @@
  },
  "netbox_manufacturer": {
   "model": "NetBoxManufacturer",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 1,
   "update": true,
@@ -690,7 +693,7 @@
  },
  "netbox_module": {
   "model": "NetBoxModule",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 14,
   "update": true,
@@ -702,7 +705,7 @@
  },
  "netbox_module_bay": {
   "model": "NetBoxModuleBay",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 6,
   "update": true,
@@ -712,7 +715,7 @@
  },
  "netbox_module_bay_template": {
   "model": "NetBoxModuleBayTemplate",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 3,
   "update": true,
@@ -722,7 +725,7 @@
  },
  "netbox_module_bay_type": {
   "model": "NetBoxModuleBayType",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 1,
   "update": true,
@@ -732,7 +735,7 @@
  },
  "netbox_module_type": {
   "model": "NetBoxModuleType",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 2,
   "update": true,
@@ -742,7 +745,7 @@
  },
  "netbox_module_type_profile": {
   "model": "NetBoxModuleTypeProfile",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 1,
   "update": true,
@@ -752,35 +755,35 @@
  },
  "netbox_notification": {
   "model": "NetBoxNotification",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 4,
   "update": true
  },
  "netbox_notification_group": {
   "model": "NetBoxNotificationGroup",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 1,
   "update": true
  },
  "netbox_owner": {
   "model": "NetBoxOwner",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 2,
   "update": true
  },
  "netbox_owner_group": {
   "model": "NetBoxOwnerGroup",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 1,
   "update": true
  },
  "netbox_permission": {
   "model": "NetBoxObjectPermission",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 1,
   "update": true,
@@ -791,7 +794,7 @@
  },
  "netbox_platform": {
   "model": "NetBoxPlatform",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 1,
   "update": true,
@@ -801,18 +804,18 @@
  },
  "netbox_power_feed": {
   "model": "NetBoxPowerFeed",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 3,
   "update": true,
   "fullest_left_out": {
    "custom_fields": "NetBox: {\"conformance\": \"Custom field 'conformance' does not exist for this object type.\"}",
-   "rack": "NetBox, beside the others: {\"__all__\": [\"Rack zzconformance10241 (zzconformance10243) and power panel zzconformance10239 (zzconformance10237) are in different sites.\"]}"
+   "rack": "NetBox, beside the others: {\"__all__\": [\"Rack zzconformance10292 (zzconformance10294) and power panel zzconformance10290 (zzconformance10288) are in different sites.\"]}"
   }
  },
  "netbox_power_outlet": {
   "model": "NetBoxPowerOutlet",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 6,
   "update": true,
@@ -822,7 +825,7 @@
  },
  "netbox_power_outlet_template": {
   "model": "NetBoxPowerOutletTemplate",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 3,
   "update": true,
@@ -832,7 +835,7 @@
  },
  "netbox_power_panel": {
   "model": "NetBoxPowerPanel",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 2,
   "update": true,
@@ -842,29 +845,29 @@
  },
  "netbox_power_port": {
   "model": "NetBoxPowerPort",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 6,
   "update": true,
   "fullest_left_out": {
    "custom_fields": "NetBox: {\"conformance\": \"Custom field 'conformance' does not exist for this object type.\"}",
-   "allocated_draw": "NetBox: Allocated draw cannot exceed the maximum draw (10943W)."
+   "allocated_draw": "NetBox: Allocated draw cannot exceed the maximum draw (10994W)."
   }
  },
  "netbox_power_port_template": {
   "model": "NetBoxPowerPortTemplate",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 3,
   "update": true,
   "fullest_left_out": {
    "module_type": "NetBox, beside the others: {\"__all__\": [\"A component template cannot be associated with both a device type and a module type.\"]}",
-   "allocated_draw": "NetBox: Allocated draw cannot exceed the maximum draw (11147W)."
+   "allocated_draw": "NetBox: Allocated draw cannot exceed the maximum draw (11198W)."
   }
  },
  "netbox_prefix": {
   "model": "NetBoxPrefix",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 1,
   "update": true,
@@ -874,7 +877,7 @@
  },
  "netbox_provider": {
   "model": "NetBoxProvider",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 1,
   "update": true,
@@ -885,7 +888,7 @@
  },
  "netbox_provider_account": {
   "model": "NetBoxProviderAccount",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 2,
   "update": true,
@@ -895,7 +898,7 @@
  },
  "netbox_provider_network": {
   "model": "NetBoxProviderNetwork",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 2,
   "update": true,
@@ -905,7 +908,7 @@
  },
  "netbox_rack": {
   "model": "NetBoxRack",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 2,
   "update": true,
@@ -916,7 +919,7 @@
  },
  "netbox_rack_group": {
   "model": "NetBoxRackGroup",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 1,
   "update": true,
@@ -926,7 +929,7 @@
  },
  "netbox_rack_reservation": {
   "model": "NetBoxRackReservation",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 4,
   "update": true,
@@ -936,7 +939,7 @@
  },
  "netbox_rack_role": {
   "model": "NetBoxRackRole",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 1,
   "update": true,
@@ -946,7 +949,7 @@
  },
  "netbox_rack_type": {
   "model": "NetBoxRackType",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 2,
   "update": true,
@@ -956,7 +959,7 @@
  },
  "netbox_rear_port": {
   "model": "NetBoxRearPort",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 6,
   "update": true,
@@ -967,7 +970,7 @@
  },
  "netbox_rear_port_template": {
   "model": "NetBoxRearPortTemplate",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 3,
   "update": true,
@@ -978,7 +981,7 @@
  },
  "netbox_region": {
   "model": "NetBoxRegion",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 1,
   "update": true,
@@ -988,7 +991,7 @@
  },
  "netbox_rir": {
   "model": "NetBoxRIR",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 1,
   "update": true,
@@ -998,7 +1001,7 @@
  },
  "netbox_role": {
   "model": "NetBoxRole",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 1,
   "update": true,
@@ -1008,7 +1011,7 @@
  },
  "netbox_route_target": {
   "model": "NetBoxRouteTarget",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 1,
   "update": true,
@@ -1018,14 +1021,14 @@
  },
  "netbox_saved_filter": {
   "model": "NetBoxSavedFilter",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 1,
   "update": true
  },
  "netbox_service": {
   "model": "NetBoxService",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 6,
   "update": true,
@@ -1037,7 +1040,7 @@
  },
  "netbox_service_template": {
   "model": "NetBoxServiceTemplate",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 1,
   "update": true,
@@ -1049,7 +1052,7 @@
  },
  "netbox_site": {
   "model": "NetBoxSite",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 1,
   "update": true,
@@ -1059,7 +1062,7 @@
  },
  "netbox_site_group": {
   "model": "NetBoxSiteGroup",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 1,
   "update": true,
@@ -1069,31 +1072,31 @@
  },
  "netbox_subscription": {
   "model": "NetBoxSubscription",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 4,
   "update": false
  },
  "netbox_table_config": {
   "model": "NetBoxTableConfig",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 1,
   "update": true,
   "fullest_left_out": {
-   "ordering": "NetBox: Unknown column: zzconformance12755"
+   "ordering": "NetBox: Unknown column: zzconformance12806"
   }
  },
  "netbox_tag": {
   "model": "NetBoxTag",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 1,
   "update": true
  },
  "netbox_tenant": {
   "model": "NetBoxTenant",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 1,
   "update": true,
@@ -1103,7 +1106,7 @@
  },
  "netbox_tenant_group": {
   "model": "NetBoxTenantGroup",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 1,
   "update": true,
@@ -1113,14 +1116,18 @@
  },
  "netbox_token": {
   "model": "NetBoxToken",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 2,
-  "update": false
+  "update": true,
+  "fullest_left_out": {
+   "expires": "NetBox, beside the others: {\"__all__\": [\"Invalid pepper ID: 12955. Check configured API_TOKEN_PEPPERS.\", \"Constraint \\u201cenforce_version_dependent_fields\\u201d is violated.\"]}",
+   "pepper_id": "NetBox, beside the others: {\"__all__\": [\"Invalid pepper ID: 12986. Check configured API_TOKEN_PEPPERS.\", \"Constraint \\u201cenforce_version_dependent_fields\\u201d is violated.\"]}"
+  }
  },
  "netbox_tunnel": {
   "model": "NetBoxTunnel",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 1,
   "update": true,
@@ -1130,7 +1137,7 @@
  },
  "netbox_tunnel_group": {
   "model": "NetBoxTunnelGroup",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 1,
   "update": true,
@@ -1140,7 +1147,7 @@
  },
  "netbox_tunnel_termination": {
   "model": "NetBoxTunnelTermination",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 3,
   "update": false,
@@ -1150,14 +1157,14 @@
  },
  "netbox_user": {
   "model": "NetBoxUser",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 1,
   "update": true
  },
  "netbox_virtual_chassis": {
   "model": "NetBoxVirtualChassis",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 1,
   "update": true,
@@ -1167,7 +1174,7 @@
  },
  "netbox_virtual_circuit": {
   "model": "NetBoxVirtualCircuit",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 4,
   "update": true,
@@ -1178,7 +1185,7 @@
  },
  "netbox_virtual_circuit_termination": {
   "model": "NetBoxVirtualCircuitTermination",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 11,
   "update": true,
@@ -1188,7 +1195,7 @@
  },
  "netbox_virtual_circuit_type": {
   "model": "NetBoxVirtualCircuitType",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 1,
   "update": true,
@@ -1198,19 +1205,19 @@
  },
  "netbox_virtual_device_context": {
   "model": "NetBoxVirtualDeviceContext",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 6,
   "update": true,
   "fullest_left_out": {
    "custom_fields": "NetBox: {\"conformance\": \"Custom field 'conformance' does not exist for this object type.\"}",
    "primary_ip4": "NetBox: Primary IP address must belong to an interface on the assigned device.",
-   "primary_ip6": "NetBox: 10.55.78.1/24 is not an IPv6 address."
+   "primary_ip6": "NetBox: 10.55.190.1/24 is not an IPv6 address."
   }
  },
  "netbox_virtual_disk": {
   "model": "NetBoxVirtualDisk",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 3,
   "update": true,
@@ -1220,20 +1227,20 @@
  },
  "netbox_virtual_machine": {
   "model": "NetBoxVirtualMachine",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 2,
   "update": true,
   "fullest_left_out": {
    "custom_fields": "NetBox: {\"conformance\": \"Custom field 'conformance' does not exist for this object type.\"}",
-   "device": "NetBox: The selected device (zzconformance14371 zzconformance14373 (1150)) is not assigned to this cluster (zzconformance14364).",
-   "primary_ip4": "NetBox: The specified IP address (10.56.93.1/24) is not assigned to this VM.",
-   "primary_ip6": "NetBox: Must be an IPv6 address. (10.56.137.1/24 is an IPv4 address.)"
+   "device": "NetBox: The selected device (zzconformance14483 zzconformance14485 (318)) is not assigned to this cluster (zzconformance14476).",
+   "primary_ip4": "NetBox: The specified IP address (10.56.205.1/24) is not assigned to this VM.",
+   "primary_ip6": "NetBox: Must be an IPv6 address. (10.56.249.1/24 is an IPv4 address.)"
   }
  },
  "netbox_virtual_machine_type": {
   "model": "NetBoxVirtualMachineType",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 1,
   "update": true,
@@ -1243,7 +1250,7 @@
  },
  "netbox_vlan": {
   "model": "NetBoxVLAN",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 1,
   "update": true,
@@ -1254,7 +1261,7 @@
  },
  "netbox_vlan_group": {
   "model": "NetBoxVLANGroup",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 3,
   "update": true,
@@ -1265,7 +1272,7 @@
  },
  "netbox_vlan_translation_policy": {
   "model": "NetBoxVLANTranslationPolicy",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 1,
   "update": true,
@@ -1275,7 +1282,7 @@
  },
  "netbox_vlan_translation_rule": {
   "model": "NetBoxVLANTranslationRule",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 2,
   "update": true,
@@ -1285,7 +1292,7 @@
  },
  "netbox_vm_interface": {
   "model": "NetBoxVMInterface",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 3,
   "update": true,
@@ -1293,12 +1300,12 @@
    "mac_address": "the factory: NetBoxVMInterface.mac_address: no way to synthesise a value for an API-only field of this shape",
    "custom_fields": "NetBox: {\"conformance\": \"Custom field 'conformance' does not exist for this object type.\"}",
    "qinq_svlan": "NetBox: Only Q-in-Q interfaces may specify a service VLAN.",
-   "parent": "NetBox: The selected parent interface (zzconformance13502) belongs to a different virtual machine (zzconformance13498)."
+   "parent": "NetBox: The selected parent interface (zzconformance13614) belongs to a different virtual machine (zzconformance13610)."
   }
  },
  "netbox_vrf": {
   "model": "NetBoxVRF",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 1,
   "update": true,
@@ -1308,7 +1315,7 @@
  },
  "netbox_webhook": {
   "model": "NetBoxWebhook",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 1,
   "update": true,
@@ -1319,7 +1326,7 @@
  },
  "netbox_wireless_lan": {
   "model": "NetBoxWirelessLAN",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 1,
   "update": true,
@@ -1329,7 +1336,7 @@
  },
  "netbox_wireless_lan_group": {
   "model": "NetBoxWirelessLANGroup",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 1,
   "update": true,
@@ -1339,7 +1346,7 @@
  },
  "netbox_wireless_link": {
   "model": "NetBoxWirelessLink",
-  "netbox_version": "4.7.5",
+  "netbox_version": "4.7.6",
   "status": "fixture",
   "objects": 13,
   "update": true,

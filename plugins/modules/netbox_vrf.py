@@ -142,14 +142,14 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance13604
+      name: zzconformance13716
     state: present
 - name: Remove the vrf
   netbox.netbox.netbox_vrf:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance13604
+      name: zzconformance13716
     state: absent
 """
 RETURN = r"""

@@ -135,7 +135,7 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance4893
+      name: zzconformance4944
       version: 2
     state: present
 - name: Remove the ike policy
@@ -143,7 +143,7 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance4893
+      name: zzconformance4944
     state: absent
 """
 RETURN = r"""

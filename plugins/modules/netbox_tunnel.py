@@ -151,7 +151,7 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance12920
+      name: zzconformance13032
       status: planned
       encapsulation: ipsec-transport
     state: present
@@ -160,7 +160,7 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance12920
+      name: zzconformance13032
     state: absent
 """
 RETURN = r"""

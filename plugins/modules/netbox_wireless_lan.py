@@ -185,14 +185,14 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      ssid: zzconformance14702
+      ssid: zzconformance14814
     state: present
 - name: Remove the wireless lan
   netbox.netbox.netbox_wireless_lan:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      ssid: zzconformance14702
+      ssid: zzconformance14814
     state: absent
 """
 RETURN = r"""

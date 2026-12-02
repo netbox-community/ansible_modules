@@ -1,31 +1,31 @@
 # Recorded by tooling/fixtures.py from the fixture factory; do not edit.
 model: NetBoxIPSecProfile
 module: netbox_ipsec_profile
-netbox_version: 4.7.5
+netbox_version: 4.7.6
 steps:
   - name: Ensure the ike policy it needs exists
     module: netbox_ike_policy
     data:
-      name: zzconformance5234
+      name: zzconformance5285
       version: 2
     identity:
-      name: zzconformance5234
+      name: zzconformance5285
   - name: Ensure the ipsec policy it needs exists
     module: netbox_ipsec_policy
     data:
-      name: zzconformance5237
+      name: zzconformance5288
     identity:
-      name: zzconformance5237
+      name: zzconformance5288
   - name: Ensure the ipsec profile exists
     module: netbox_ipsec_profile
     data:
-      name: zzconformance5231
+      name: zzconformance5282
       mode: esp
-      ike_policy: zzconformance5234
-      ipsec_policy: zzconformance5237
+      ike_policy: zzconformance5285
+      ipsec_policy: zzconformance5288
     identity:
-      name: zzconformance5231
+      name: zzconformance5282
 update:
-  name: zzconformance5231
-  description: zzconformance5279
-  comments: zzconformance5290
+  name: zzconformance5282
+  description: zzconformance5330
+  comments: zzconformance5341

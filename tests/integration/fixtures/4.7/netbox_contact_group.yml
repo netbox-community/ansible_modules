@@ -1,16 +1,16 @@
 # Recorded by tooling/fixtures.py from the fixture factory; do not edit.
 model: NetBoxContactGroup
 module: netbox_contact_group
-netbox_version: 4.7.5
+netbox_version: 4.7.6
 steps:
   - name: Ensure the contact group exists
     module: netbox_contact_group
     data:
-      name: zzconformance2009
-      slug: zzconformance2010
+      name: zzconformance2060
+      slug: zzconformance2061
     identity:
-      name: zzconformance2009
+      name: zzconformance2060
 update:
-  name: zzconformance2009
-  description: zzconformance2047
-  comments: zzconformance2055
+  name: zzconformance2060
+  description: zzconformance2098
+  comments: zzconformance2106

@@ -1,17 +1,17 @@
 # Recorded by tooling/fixtures.py from the fixture factory; do not edit.
 model: NetBoxServiceTemplate
 module: netbox_service_template
-netbox_version: 4.7.5
+netbox_version: 4.7.6
 steps:
   - name: Ensure the service template exists
     module: netbox_service_template
     data:
-      name: zzconformance12528
+      name: zzconformance12579
       port_mappings:
         - tcp/80
     identity:
-      name: zzconformance12528
+      name: zzconformance12579
 update:
-  name: zzconformance12528
-  description: zzconformance12552
-  comments: zzconformance12557
+  name: zzconformance12579
+  description: zzconformance12603
+  comments: zzconformance12608

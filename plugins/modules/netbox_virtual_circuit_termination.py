@@ -109,68 +109,68 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance13860
-      slug: zzconformance13861
+      name: zzconformance13972
+      slug: zzconformance13973
     state: present
 - name: Ensure the provider network it needs exists
   netbox.netbox.netbox_provider_network:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      provider: zzconformance13860
-      name: zzconformance13862
+      provider: zzconformance13972
+      name: zzconformance13974
     state: present
 - name: Ensure the virtual circuit type it needs exists
   netbox.netbox.netbox_virtual_circuit_type:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance13864
-      slug: zzconformance13865
+      name: zzconformance13976
+      slug: zzconformance13977
     state: present
 - name: Ensure the virtual circuit it needs exists
   netbox.netbox.netbox_virtual_circuit:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      cid: zzconformance13857
+      cid: zzconformance13969
       provider_network:
-        name: zzconformance13862
-        provider: zzconformance13860
-      type: zzconformance13864
+        name: zzconformance13974
+        provider: zzconformance13972
+      type: zzconformance13976
     state: present
 - name: Ensure the manufacturer it needs exists
   netbox.netbox.netbox_manufacturer:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance13870
-      slug: zzconformance13871
+      name: zzconformance13982
+      slug: zzconformance13983
     state: present
 - name: Ensure the device type it needs exists
   netbox.netbox.netbox_device_type:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      manufacturer: zzconformance13870
-      model: zzconformance13872
-      slug: zzconformance13873
+      manufacturer: zzconformance13982
+      model: zzconformance13984
+      slug: zzconformance13985
     state: present
 - name: Ensure the device role it needs exists
   netbox.netbox.netbox_device_role:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance13875
-      slug: zzconformance13876
+      name: zzconformance13987
+      slug: zzconformance13988
     state: present
 - name: Ensure the site it needs exists
   netbox.netbox.netbox_site:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance13878
-      slug: zzconformance13879
+      name: zzconformance13990
+      slug: zzconformance13991
     state: present
 - name: Ensure the device it needs exists
   netbox.netbox.netbox_device:
@@ -178,10 +178,10 @@ EXAMPLES = r"""
     netbox_token: '{{ netbox_token }}'
     data:
       device_type:
-        model: zzconformance13872
-        manufacturer: zzconformance13870
-      role: zzconformance13875
-      site: zzconformance13878
+        model: zzconformance13984
+        manufacturer: zzconformance13982
+      role: zzconformance13987
+      site: zzconformance13990
     state: present
 - name: Ensure the interface it needs exists
   netbox.netbox.netbox_interface:
@@ -189,8 +189,8 @@ EXAMPLES = r"""
     netbox_token: '{{ netbox_token }}'
     data:
       device:
-        site: zzconformance13878
-      name: zzconformance13880
+        site: zzconformance13990
+      name: zzconformance13992
       type: virtual
     state: present
 - name: Ensure the virtual circuit termination exists
@@ -199,14 +199,14 @@ EXAMPLES = r"""
     netbox_token: '{{ netbox_token }}'
     data:
       virtual_circuit:
-        cid: zzconformance13857
+        cid: zzconformance13969
         provider_network:
-          name: zzconformance13862
-          provider: zzconformance13860
+          name: zzconformance13974
+          provider: zzconformance13972
       interface:
-        name: zzconformance13880
+        name: zzconformance13992
         device:
-          site: zzconformance13878
+          site: zzconformance13990
     state: present
 - name: Remove the virtual circuit termination
   netbox.netbox.netbox_virtual_circuit_termination:
@@ -214,9 +214,9 @@ EXAMPLES = r"""
     netbox_token: '{{ netbox_token }}'
     data:
       interface:
-        name: zzconformance13880
+        name: zzconformance13992
         device:
-          site: zzconformance13878
+          site: zzconformance13990
     state: absent
 """
 RETURN = r"""

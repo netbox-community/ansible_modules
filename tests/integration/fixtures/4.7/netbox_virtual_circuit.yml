@@ -1,48 +1,48 @@
 # Recorded by tooling/fixtures.py from the fixture factory; do not edit.
 model: NetBoxVirtualCircuit
 module: netbox_virtual_circuit
-netbox_version: 4.7.5
+netbox_version: 4.7.6
 steps:
   - name: Ensure the provider it needs exists
     module: netbox_provider
     data:
-      name: zzconformance13742
-      slug: zzconformance13743
+      name: zzconformance13854
+      slug: zzconformance13855
     identity:
-      name: zzconformance13742
+      name: zzconformance13854
   - name: Ensure the provider network it needs exists
     module: netbox_provider_network
     data:
-      provider: zzconformance13742
-      name: zzconformance13744
+      provider: zzconformance13854
+      name: zzconformance13856
     identity:
-      name: zzconformance13744
-      provider: zzconformance13742
+      name: zzconformance13856
+      provider: zzconformance13854
   - name: Ensure the virtual circuit type it needs exists
     module: netbox_virtual_circuit_type
     data:
-      name: zzconformance13746
-      slug: zzconformance13747
+      name: zzconformance13858
+      slug: zzconformance13859
     identity:
-      name: zzconformance13746
+      name: zzconformance13858
   - name: Ensure the virtual circuit exists
     module: netbox_virtual_circuit
     data:
-      cid: zzconformance13739
+      cid: zzconformance13851
       provider_network:
-        name: zzconformance13744
-        provider: zzconformance13742
-      type: zzconformance13746
+        name: zzconformance13856
+        provider: zzconformance13854
+      type: zzconformance13858
     identity:
-      cid: zzconformance13739
+      cid: zzconformance13851
       provider_network:
-        name: zzconformance13744
-        provider: zzconformance13742
+        name: zzconformance13856
+        provider: zzconformance13854
 update:
-  cid: zzconformance13739
+  cid: zzconformance13851
   provider_network:
-    name: zzconformance13744
-    provider: zzconformance13742
+    name: zzconformance13856
+    provider: zzconformance13854
   status: planned
-  description: zzconformance13847
-  comments: zzconformance13852
+  description: zzconformance13959
+  comments: zzconformance13964

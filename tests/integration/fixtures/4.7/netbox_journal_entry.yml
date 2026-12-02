@@ -1,24 +1,24 @@
 # Recorded by tooling/fixtures.py from the fixture factory; do not edit.
 model: NetBoxJournalEntry
 module: netbox_journal_entry
-netbox_version: 4.7.5
+netbox_version: 4.7.6
 steps:
   - name: Ensure the site it needs exists
     module: netbox_site
     data:
-      name: zzconformance8950
-      slug: zzconformance8951
+      name: zzconformance9001
+      slug: zzconformance9002
     identity:
-      name: zzconformance8950
+      name: zzconformance9001
   - name: Ensure the journal entry exists
     module: netbox_journal_entry
     data:
       assigned_object:
         type: dcim.site
-        name: zzconformance8950
-      comments: zzconformance8949
+        name: zzconformance9001
+      comments: zzconformance9000
     identity:
       assigned_object:
         type: dcim.site
-        name: zzconformance8950
-      comments: zzconformance8949
+        name: zzconformance9001
+      comments: zzconformance9000

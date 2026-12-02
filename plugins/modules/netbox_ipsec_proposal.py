@@ -137,7 +137,7 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance5294
+      name: zzconformance5345
       encryption_algorithm: aes-128-cbc
     state: present
 - name: Remove the ipsec proposal
@@ -145,7 +145,7 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance5294
+      name: zzconformance5345
     state: absent
 """
 RETURN = r"""

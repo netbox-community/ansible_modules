@@ -167,15 +167,15 @@ EXAMPLES = r"""
     netbox_token: '{{ netbox_token }}'
     data:
       object_types: []
-      name: zzconformance4440
-      template_code: zzconformance4441
+      name: zzconformance4491
+      template_code: zzconformance4492
     state: present
 - name: Remove the export template
   netbox.netbox.netbox_export_template:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance4440
+      name: zzconformance4491
     state: absent
 """
 RETURN = r"""

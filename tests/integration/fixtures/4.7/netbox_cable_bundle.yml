@@ -1,15 +1,15 @@
 # Recorded by tooling/fixtures.py from the fixture factory; do not edit.
 model: NetBoxCableBundle
 module: netbox_cable_bundle
-netbox_version: 4.7.5
+netbox_version: 4.7.6
 steps:
   - name: Ensure the cable bundle exists
     module: netbox_cable_bundle
     data:
-      name: zzconformance0422
+      name: zzconformance0440
     identity:
-      name: zzconformance0422
+      name: zzconformance0440
 update:
-  name: zzconformance0422
-  description: zzconformance0446
-  comments: zzconformance0451
+  name: zzconformance0440
+  description: zzconformance0464
+  comments: zzconformance0469

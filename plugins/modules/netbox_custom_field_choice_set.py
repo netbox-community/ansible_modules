@@ -116,7 +116,7 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance3341
+      name: zzconformance3392
       extra_choices: []
       base_choices: IATA
     state: present
@@ -125,7 +125,7 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance3341
+      name: zzconformance3392
     state: absent
 """
 RETURN = r"""

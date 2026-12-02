@@ -1,65 +1,65 @@
 # Recorded by tooling/fixtures.py from the fixture factory; do not edit.
 model: NetBoxInventoryItem
 module: netbox_inventory_item
-netbox_version: 4.7.5
+netbox_version: 4.7.6
 steps:
   - name: Ensure the manufacturer it needs exists
     module: netbox_manufacturer
     data:
-      name: zzconformance8106
-      slug: zzconformance8107
+      name: zzconformance8157
+      slug: zzconformance8158
     identity:
-      name: zzconformance8106
+      name: zzconformance8157
   - name: Ensure the device type it needs exists
     module: netbox_device_type
     data:
-      manufacturer: zzconformance8106
-      model: zzconformance8108
-      slug: zzconformance8109
+      manufacturer: zzconformance8157
+      model: zzconformance8159
+      slug: zzconformance8160
     identity:
-      model: zzconformance8108
-      manufacturer: zzconformance8106
+      model: zzconformance8159
+      manufacturer: zzconformance8157
   - name: Ensure the device role it needs exists
     module: netbox_device_role
     data:
-      name: zzconformance8111
-      slug: zzconformance8112
+      name: zzconformance8162
+      slug: zzconformance8163
     identity:
-      name: zzconformance8111
+      name: zzconformance8162
   - name: Ensure the site it needs exists
     module: netbox_site
     data:
-      name: zzconformance8114
-      slug: zzconformance8115
+      name: zzconformance8165
+      slug: zzconformance8166
     identity:
-      name: zzconformance8114
+      name: zzconformance8165
   - name: Ensure the device it needs exists
     module: netbox_device
     data:
       device_type:
-        model: zzconformance8108
-        manufacturer: zzconformance8106
-      role: zzconformance8111
-      site: zzconformance8114
+        model: zzconformance8159
+        manufacturer: zzconformance8157
+      role: zzconformance8162
+      site: zzconformance8165
     identity:
-      site: zzconformance8114
+      site: zzconformance8165
   - name: Ensure the inventory item exists
     module: netbox_inventory_item
     data:
       device:
-        site: zzconformance8114
-      name: zzconformance8116
+        site: zzconformance8165
+      name: zzconformance8167
     identity:
-      name: zzconformance8116
+      name: zzconformance8167
       device:
-        site: zzconformance8114
+        site: zzconformance8165
 update:
-  name: zzconformance8116
+  name: zzconformance8167
   device:
-    site: zzconformance8114
-  label: zzconformance8806
+    site: zzconformance8165
+  label: zzconformance8857
   status: offline
-  part_id: zzconformance8814
-  serial: zzconformance8815
-  asset_tag: zzconformance8816
-  description: zzconformance8818
+  part_id: zzconformance8865
+  serial: zzconformance8866
+  asset_tag: zzconformance8867
+  description: zzconformance8869

@@ -1,64 +1,64 @@
 # Recorded by tooling/fixtures.py from the fixture factory; do not edit.
 model: NetBoxPowerOutlet
 module: netbox_power_outlet
-netbox_version: 4.7.5
+netbox_version: 4.7.6
 steps:
   - name: Ensure the manufacturer it needs exists
     module: netbox_manufacturer
     data:
-      name: zzconformance10368
-      slug: zzconformance10369
+      name: zzconformance10419
+      slug: zzconformance10420
     identity:
-      name: zzconformance10368
+      name: zzconformance10419
   - name: Ensure the device type it needs exists
     module: netbox_device_type
     data:
-      manufacturer: zzconformance10368
-      model: zzconformance10370
-      slug: zzconformance10371
+      manufacturer: zzconformance10419
+      model: zzconformance10421
+      slug: zzconformance10422
     identity:
-      model: zzconformance10370
-      manufacturer: zzconformance10368
+      model: zzconformance10421
+      manufacturer: zzconformance10419
   - name: Ensure the device role it needs exists
     module: netbox_device_role
     data:
-      name: zzconformance10373
-      slug: zzconformance10374
+      name: zzconformance10424
+      slug: zzconformance10425
     identity:
-      name: zzconformance10373
+      name: zzconformance10424
   - name: Ensure the site it needs exists
     module: netbox_site
     data:
-      name: zzconformance10376
-      slug: zzconformance10377
+      name: zzconformance10427
+      slug: zzconformance10428
     identity:
-      name: zzconformance10376
+      name: zzconformance10427
   - name: Ensure the device it needs exists
     module: netbox_device
     data:
       device_type:
-        model: zzconformance10370
-        manufacturer: zzconformance10368
-      role: zzconformance10373
-      site: zzconformance10376
+        model: zzconformance10421
+        manufacturer: zzconformance10419
+      role: zzconformance10424
+      site: zzconformance10427
     identity:
-      site: zzconformance10376
+      site: zzconformance10427
   - name: Ensure the power outlet exists
     module: netbox_power_outlet
     data:
       device:
-        site: zzconformance10376
-      name: zzconformance10378
+        site: zzconformance10427
+      name: zzconformance10429
     identity:
-      name: zzconformance10378
+      name: zzconformance10429
       device:
-        site: zzconformance10376
+        site: zzconformance10427
 update:
-  name: zzconformance10378
+  name: zzconformance10429
   device:
-    site: zzconformance10376
-  label: zzconformance10596
+    site: zzconformance10427
+  label: zzconformance10647
   type: iec-60320-c5
-  color: 002967
+  color: 00299a
   feed_leg: A
-  description: zzconformance10616
+  description: zzconformance10667

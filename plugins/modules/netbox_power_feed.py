@@ -186,16 +186,16 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance10193
-      slug: zzconformance10194
+      name: zzconformance10244
+      slug: zzconformance10245
     state: present
 - name: Ensure the power panel it needs exists
   netbox.netbox.netbox_power_panel:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      site: zzconformance10193
-      name: zzconformance10195
+      site: zzconformance10244
+      name: zzconformance10246
     state: present
 - name: Ensure the power feed exists
   netbox.netbox.netbox_power_feed:
@@ -203,19 +203,19 @@ EXAMPLES = r"""
     netbox_token: '{{ netbox_token }}'
     data:
       power_panel:
-        name: zzconformance10195
-        site: zzconformance10193
-      name: zzconformance10196
+        name: zzconformance10246
+        site: zzconformance10244
+      name: zzconformance10247
     state: present
 - name: Remove the power feed
   netbox.netbox.netbox_power_feed:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance10196
+      name: zzconformance10247
       power_panel:
-        name: zzconformance10195
-        site: zzconformance10193
+        name: zzconformance10246
+        site: zzconformance10244
     state: absent
 """
 RETURN = r"""

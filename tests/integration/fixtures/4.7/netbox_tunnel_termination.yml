@@ -1,32 +1,32 @@
 # Recorded by tooling/fixtures.py from the fixture factory; do not edit.
 model: NetBoxTunnelTermination
 module: netbox_tunnel_termination
-netbox_version: 4.7.5
+netbox_version: 4.7.6
 steps:
   - name: Ensure the tunnel it needs exists
     module: netbox_tunnel
     data:
-      name: zzconformance13047
+      name: zzconformance13159
       status: planned
       encapsulation: ipsec-transport
     identity:
-      name: zzconformance13047
+      name: zzconformance13159
   - name: Ensure the site it needs exists
     module: netbox_site
     data:
-      name: zzconformance13053
-      slug: zzconformance13054
+      name: zzconformance13165
+      slug: zzconformance13166
     identity:
-      name: zzconformance13053
+      name: zzconformance13165
   - name: Ensure the tunnel termination exists
     module: netbox_tunnel_termination
     data:
-      tunnel: zzconformance13047
+      tunnel: zzconformance13159
       role: peer
       termination:
         type: dcim.site
-        name: zzconformance13053
+        name: zzconformance13165
     identity:
       termination:
         type: dcim.site
-        name: zzconformance13053
+        name: zzconformance13165

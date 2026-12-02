@@ -135,7 +135,7 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance12528
+      name: zzconformance12579
       port_mappings:
         - tcp/80
     state: present
@@ -144,7 +144,7 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance12528
+      name: zzconformance12579
     state: absent
 """
 RETURN = r"""

@@ -1,56 +1,56 @@
 # Recorded by tooling/fixtures.py from the fixture factory; do not edit.
 model: NetBoxCircuitGroupAssignment
 module: netbox_circuit_group_assignment
-netbox_version: 4.7.5
+netbox_version: 4.7.6
 steps:
   - name: Ensure the circuit group it needs exists
     module: netbox_circuit_group
     data:
-      name: zzconformance0608
-      slug: zzconformance0609
+      name: zzconformance0626
+      slug: zzconformance0627
     identity:
-      name: zzconformance0608
+      name: zzconformance0626
   - name: Ensure the provider it needs exists
     module: netbox_provider
     data:
-      name: zzconformance0614
-      slug: zzconformance0615
+      name: zzconformance0632
+      slug: zzconformance0633
     identity:
-      name: zzconformance0614
+      name: zzconformance0632
   - name: Ensure the circuit type it needs exists
     module: netbox_circuit_type
     data:
-      name: zzconformance0617
-      slug: zzconformance0618
+      name: zzconformance0635
+      slug: zzconformance0636
     identity:
-      name: zzconformance0617
+      name: zzconformance0635
   - name: Ensure the circuit it needs exists
     module: netbox_circuit
     data:
-      cid: zzconformance0612
-      provider: zzconformance0614
-      type: zzconformance0617
+      cid: zzconformance0630
+      provider: zzconformance0632
+      type: zzconformance0635
     identity:
-      cid: zzconformance0612
-      provider: zzconformance0614
+      cid: zzconformance0630
+      provider: zzconformance0632
   - name: Ensure the circuit group assignment exists
     module: netbox_circuit_group_assignment
     data:
-      group: zzconformance0608
+      group: zzconformance0626
       member:
         type: circuits.circuit
-        cid: zzconformance0612
-        provider: zzconformance0614
+        cid: zzconformance0630
+        provider: zzconformance0632
     identity:
       member:
         type: circuits.circuit
-        cid: zzconformance0612
-        provider: zzconformance0614
-      group: zzconformance0608
+        cid: zzconformance0630
+        provider: zzconformance0632
+      group: zzconformance0626
 update:
   member:
     type: circuits.circuit
-    cid: zzconformance0612
-    provider: zzconformance0614
-  group: zzconformance0608
+    cid: zzconformance0630
+    provider: zzconformance0632
+  group: zzconformance0626
   priority: primary

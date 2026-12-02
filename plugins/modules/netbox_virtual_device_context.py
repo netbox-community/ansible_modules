@@ -145,33 +145,33 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance14047
-      slug: zzconformance14048
+      name: zzconformance14159
+      slug: zzconformance14160
     state: present
 - name: Ensure the device type it needs exists
   netbox.netbox.netbox_device_type:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      manufacturer: zzconformance14047
-      model: zzconformance14049
-      slug: zzconformance14050
+      manufacturer: zzconformance14159
+      model: zzconformance14161
+      slug: zzconformance14162
     state: present
 - name: Ensure the device role it needs exists
   netbox.netbox.netbox_device_role:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance14052
-      slug: zzconformance14053
+      name: zzconformance14164
+      slug: zzconformance14165
     state: present
 - name: Ensure the site it needs exists
   netbox.netbox.netbox_site:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance14055
-      slug: zzconformance14056
+      name: zzconformance14167
+      slug: zzconformance14168
     state: present
 - name: Ensure the device it needs exists
   netbox.netbox.netbox_device:
@@ -179,20 +179,20 @@ EXAMPLES = r"""
     netbox_token: '{{ netbox_token }}'
     data:
       device_type:
-        model: zzconformance14049
-        manufacturer: zzconformance14047
-      role: zzconformance14052
-      site: zzconformance14055
+        model: zzconformance14161
+        manufacturer: zzconformance14159
+      role: zzconformance14164
+      site: zzconformance14167
     state: present
 - name: Ensure the virtual device context exists
   netbox.netbox.netbox_virtual_device_context:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance14043
+      name: zzconformance14155
       device:
-        site: zzconformance14055
-      identifier: 14057
+        site: zzconformance14167
+      identifier: 14169
       status: active
     state: present
 - name: Remove the virtual device context
@@ -200,9 +200,9 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      identifier: 14057
+      identifier: 14169
       device:
-        site: zzconformance14055
+        site: zzconformance14167
     state: absent
 """
 RETURN = r"""

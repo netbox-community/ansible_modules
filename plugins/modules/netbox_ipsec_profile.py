@@ -125,7 +125,7 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance5234
+      name: zzconformance5285
       version: 2
     state: present
 - name: Ensure the ipsec policy it needs exists
@@ -133,24 +133,24 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance5237
+      name: zzconformance5288
     state: present
 - name: Ensure the ipsec profile exists
   netbox.netbox.netbox_ipsec_profile:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance5231
+      name: zzconformance5282
       mode: esp
-      ike_policy: zzconformance5234
-      ipsec_policy: zzconformance5237
+      ike_policy: zzconformance5285
+      ipsec_policy: zzconformance5288
     state: present
 - name: Remove the ipsec profile
   netbox.netbox.netbox_ipsec_profile:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance5231
+      name: zzconformance5282
     state: absent
 """
 RETURN = r"""

@@ -121,14 +121,14 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance5186
+      name: zzconformance5237
     state: present
 - name: Remove the ipsec policy
   netbox.netbox.netbox_ipsec_policy:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance5186
+      name: zzconformance5237
     state: absent
 """
 RETURN = r"""

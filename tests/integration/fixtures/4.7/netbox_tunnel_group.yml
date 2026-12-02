@@ -1,16 +1,16 @@
 # Recorded by tooling/fixtures.py from the fixture factory; do not edit.
 model: NetBoxTunnelGroup
 module: netbox_tunnel_group
-netbox_version: 4.7.5
+netbox_version: 4.7.6
 steps:
   - name: Ensure the tunnel group exists
     module: netbox_tunnel_group
     data:
-      name: zzconformance13008
-      slug: zzconformance13009
+      name: zzconformance13120
+      slug: zzconformance13121
     identity:
-      name: zzconformance13008
+      name: zzconformance13120
 update:
-  name: zzconformance13008
-  description: zzconformance13037
-  comments: zzconformance13042
+  name: zzconformance13120
+  description: zzconformance13149
+  comments: zzconformance13154

@@ -1,17 +1,17 @@
 # Recorded by tooling/fixtures.py from the fixture factory; do not edit.
 model: NetBoxTag
 module: netbox_tag
-netbox_version: 4.7.5
+netbox_version: 4.7.6
 steps:
   - name: Ensure the tag exists
     module: netbox_tag
     data:
-      name: zzconformance12778
-      slug: zzconformance12779
+      name: zzconformance12829
+      slug: zzconformance12830
     identity:
-      name: zzconformance12778
+      name: zzconformance12829
 update:
-  name: zzconformance12778
-  color: 0031f6
-  description: zzconformance12791
-  weight: 12792
+  name: zzconformance12829
+  color: 003229
+  description: zzconformance12842
+  weight: 12843

@@ -1,14 +1,14 @@
 # Recorded by tooling/fixtures.py from the fixture factory; do not edit.
 model: NetBoxNotificationGroup
 module: netbox_notification_group
-netbox_version: 4.7.5
+netbox_version: 4.7.6
 steps:
   - name: Ensure the notification group exists
     module: netbox_notification_group
     data:
-      name: zzconformance10062
+      name: zzconformance10113
     identity:
-      name: zzconformance10062
+      name: zzconformance10113
 update:
-  name: zzconformance10062
-  description: zzconformance10072
+  name: zzconformance10113
+  description: zzconformance10123

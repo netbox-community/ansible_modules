@@ -1,17 +1,17 @@
 # Recorded by tooling/fixtures.py from the fixture factory; do not edit.
 model: NetBoxIKEPolicy
 module: netbox_ike_policy
-netbox_version: 4.7.5
+netbox_version: 4.7.6
 steps:
   - name: Ensure the ike policy exists
     module: netbox_ike_policy
     data:
-      name: zzconformance4893
+      name: zzconformance4944
       version: 2
     identity:
-      name: zzconformance4893
+      name: zzconformance4944
 update:
-  name: zzconformance4893
-  description: zzconformance4970
-  preshared_key: zzconformance4977
-  comments: zzconformance4982
+  name: zzconformance4944
+  description: zzconformance5021
+  preshared_key: zzconformance5028
+  comments: zzconformance5033

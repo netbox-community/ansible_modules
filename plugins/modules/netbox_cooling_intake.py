@@ -181,33 +181,33 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance2262
-      slug: zzconformance2263
+      name: zzconformance2313
+      slug: zzconformance2314
     state: present
 - name: Ensure the device type it needs exists
   netbox.netbox.netbox_device_type:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      manufacturer: zzconformance2262
-      model: zzconformance2264
-      slug: zzconformance2265
+      manufacturer: zzconformance2313
+      model: zzconformance2315
+      slug: zzconformance2316
     state: present
 - name: Ensure the device role it needs exists
   netbox.netbox.netbox_device_role:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance2267
-      slug: zzconformance2268
+      name: zzconformance2318
+      slug: zzconformance2319
     state: present
 - name: Ensure the site it needs exists
   netbox.netbox.netbox_site:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance2270
-      slug: zzconformance2271
+      name: zzconformance2321
+      slug: zzconformance2322
     state: present
 - name: Ensure the device it needs exists
   netbox.netbox.netbox_device:
@@ -215,10 +215,10 @@ EXAMPLES = r"""
     netbox_token: '{{ netbox_token }}'
     data:
       device_type:
-        model: zzconformance2264
-        manufacturer: zzconformance2262
-      role: zzconformance2267
-      site: zzconformance2270
+        model: zzconformance2315
+        manufacturer: zzconformance2313
+      role: zzconformance2318
+      site: zzconformance2321
     state: present
 - name: Ensure the cooling intake exists
   netbox.netbox.netbox_cooling_intake:
@@ -226,17 +226,17 @@ EXAMPLES = r"""
     netbox_token: '{{ netbox_token }}'
     data:
       device:
-        site: zzconformance2270
-      name: zzconformance2272
+        site: zzconformance2321
+      name: zzconformance2323
     state: present
 - name: Remove the cooling intake
   netbox.netbox.netbox_cooling_intake:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance2272
+      name: zzconformance2323
       device:
-        site: zzconformance2270
+        site: zzconformance2321
     state: absent
 """
 RETURN = r"""

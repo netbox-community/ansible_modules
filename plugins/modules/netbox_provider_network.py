@@ -120,24 +120,24 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance11373
-      slug: zzconformance11374
+      name: zzconformance11424
+      slug: zzconformance11425
     state: present
 - name: Ensure the provider network exists
   netbox.netbox.netbox_provider_network:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      provider: zzconformance11373
-      name: zzconformance11375
+      provider: zzconformance11424
+      name: zzconformance11426
     state: present
 - name: Remove the provider network
   netbox.netbox.netbox_provider_network:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance11375
-      provider: zzconformance11373
+      name: zzconformance11426
+      provider: zzconformance11424
     state: absent
 """
 RETURN = r"""

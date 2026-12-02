@@ -1,70 +1,70 @@
 # Recorded by tooling/fixtures.py from the fixture factory; do not edit.
 model: NetBoxCircuitTermination
 module: netbox_circuit_termination
-netbox_version: 4.7.5
+netbox_version: 4.7.6
 steps:
   - name: Ensure the provider it needs exists
     module: netbox_provider
     data:
-      name: zzconformance0683
-      slug: zzconformance0684
+      name: zzconformance0701
+      slug: zzconformance0702
     identity:
-      name: zzconformance0683
+      name: zzconformance0701
   - name: Ensure the circuit type it needs exists
     module: netbox_circuit_type
     data:
-      name: zzconformance0686
-      slug: zzconformance0687
+      name: zzconformance0704
+      slug: zzconformance0705
     identity:
-      name: zzconformance0686
+      name: zzconformance0704
   - name: Ensure the circuit it needs exists
     module: netbox_circuit
     data:
-      cid: zzconformance0681
-      provider: zzconformance0683
-      type: zzconformance0686
+      cid: zzconformance0699
+      provider: zzconformance0701
+      type: zzconformance0704
     identity:
-      cid: zzconformance0681
-      provider: zzconformance0683
+      cid: zzconformance0699
+      provider: zzconformance0701
   - name: Ensure the site it needs exists
     module: netbox_site
     data:
-      name: zzconformance0694
-      slug: zzconformance0695
+      name: zzconformance0712
+      slug: zzconformance0713
     identity:
-      name: zzconformance0694
+      name: zzconformance0712
   - name: Ensure the location it needs exists
     module: netbox_location
     data:
-      name: zzconformance0691
-      slug: zzconformance0692
-      site: zzconformance0694
+      name: zzconformance0709
+      slug: zzconformance0710
+      site: zzconformance0712
     identity:
-      name: zzconformance0691
-      site: zzconformance0694
+      name: zzconformance0709
+      site: zzconformance0712
   - name: Ensure the circuit termination exists
     module: netbox_circuit_termination
     data:
       circuit:
-        cid: zzconformance0681
-        provider: zzconformance0683
+        cid: zzconformance0699
+        provider: zzconformance0701
       term_side: A
       termination:
         type: dcim.location
-        name: zzconformance0691
-        site: zzconformance0694
+        name: zzconformance0709
+        site: zzconformance0712
     identity:
       term_side: A
       circuit:
-        cid: zzconformance0681
-        provider: zzconformance0683
+        cid: zzconformance0699
+        provider: zzconformance0701
 update:
   term_side: A
   circuit:
-    cid: zzconformance0681
-    provider: zzconformance0683
-  port_speed: 774
-  upstream_speed: 775
-  xconnect_id: zzconformance0776
-  pp_info: zzconformance0777
-  description: zzconformance0778
+    cid: zzconformance0699
+    provider: zzconformance0701
+  port_speed: 792
+  upstream_speed: 793
+  xconnect_id: zzconformance0794
+  pp_info: zzconformance0795
+  description: zzconformance0796

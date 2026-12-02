@@ -115,14 +115,14 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance12339
+      name: zzconformance12390
     state: present
 - name: Remove the route target
   netbox.netbox.netbox_route_target:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance12339
+      name: zzconformance12390
     state: absent
 """
 RETURN = r"""

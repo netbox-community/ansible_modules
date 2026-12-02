@@ -161,15 +161,15 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance1271
-      template_code: zzconformance1272
+      name: zzconformance1289
+      template_code: zzconformance1290
     state: present
 - name: Remove the config template
   netbox.netbox.netbox_config_template:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance1271
+      name: zzconformance1289
     state: absent
 """
 RETURN = r"""

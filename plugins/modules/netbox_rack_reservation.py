@@ -135,42 +135,42 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance11720
-      slug: zzconformance11721
+      name: zzconformance11771
+      slug: zzconformance11772
     state: present
 - name: Ensure the rack it needs exists
   netbox.netbox.netbox_rack:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance11718
-      site: zzconformance11720
+      name: zzconformance11769
+      site: zzconformance11771
     state: present
 - name: Ensure the user it needs exists
   netbox.netbox.netbox_user:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      username: zzconformance11724
-      password: Zzconformance11725
+      username: zzconformance11775
+      password: Zzconformance11776
     state: present
 - name: Ensure the rack reservation exists
   netbox.netbox.netbox_rack_reservation:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      rack: zzconformance11718
+      rack: zzconformance11769
       units:
         - 1
-      user: zzconformance11724
-      description: zzconformance11726
+      user: zzconformance11775
+      description: zzconformance11777
     state: present
 - name: Remove the rack reservation
   netbox.netbox.netbox_rack_reservation:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      rack: zzconformance11718
+      rack: zzconformance11769
       units:
         - 1
     state: absent

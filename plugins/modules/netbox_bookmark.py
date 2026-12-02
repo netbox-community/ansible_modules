@@ -119,24 +119,24 @@ EXAMPLES = r"""
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      username: zzconformance0004
-      password: Zzconformance0005
+      username: zzconformance0202
+      password: Zzconformance0203
     state: present
 - name: Ensure the rir it needs exists
   netbox.netbox.netbox_rir:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      name: zzconformance0008
-      slug: zzconformance0009
+      name: zzconformance0206
+      slug: zzconformance0207
     state: present
 - name: Ensure the asn it needs exists
   netbox.netbox.netbox_asn:
     netbox_url: https://netbox.example.com
     netbox_token: '{{ netbox_token }}'
     data:
-      asn: 6
-      rir: zzconformance0008
+      asn: 204
+      rir: zzconformance0206
     state: present
 - name: Ensure the bookmark exists
   netbox.netbox.netbox_bookmark:
@@ -145,8 +145,8 @@ EXAMPLES = r"""
     data:
       object:
         type: ipam.asn
-        asn: 6
-      user: zzconformance0004
+        asn: 204
+      user: zzconformance0202
     state: present
 - name: Remove the bookmark
   netbox.netbox.netbox_bookmark:
@@ -155,8 +155,8 @@ EXAMPLES = r"""
     data:
       object:
         type: ipam.asn
-        asn: 6
-      user: zzconformance0004
+        asn: 204
+      user: zzconformance0202
     state: absent
 """
 RETURN = r"""
