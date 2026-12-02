@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """
 Provider surface extraction, change classification, and version masking.
 
@@ -400,7 +399,7 @@ def build_mask(versions, root=DEFAULT_MODELS_ROOT):
         present = {v for v, s in surfaces.items() if model_name in s}
         model_entry = intervals(present)
 
-        latest = max(present, key=lambda v: parse_version(v))
+        latest = max(present, key=parse_version)
         model_entry['api_managed'] = surfaces[latest][model_name]['api_managed']
         model_entry['endpoint'] = surfaces[latest][model_name]['endpoint']
 
@@ -434,7 +433,7 @@ def build_mask(versions, root=DEFAULT_MODELS_ROOT):
             field_entry = intervals(field_present)
 
             latest_field = surfaces[
-                max(field_present, key=lambda v: parse_version(v))
+                max(field_present, key=parse_version)
             ][model_name]['fields'][field_name]
             field_entry['type'] = latest_field['type']
             field_entry['read_only'] = latest_field['read_only']

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """
 Summarises a 3.x compatibility run from the JSON lines compat_record wrote:
 how many module tasks ran as 3.x wrote them, how many assertions about the

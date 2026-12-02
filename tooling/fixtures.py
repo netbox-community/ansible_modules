@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """
 Record a fixture factory building every model, and render each recording as
 the tasks of an Ansible playbook.
@@ -81,7 +80,7 @@ def load_env():
     env = {}
     for line in (ROOT / 'testing' / '.env').read_text().splitlines():
         if '=' in line:
-            key, _, value = line.partition('=')
+            key, _sep, value = line.partition('=')
             env[key.strip()] = value.strip()
     return env
 
@@ -179,7 +178,7 @@ class Renderer:
                 else:
                     data[api] = value
 
-            identity_fields = [n for n in model['identity']['fields']]
+            identity_fields = list(model['identity']['fields'])
             identity = {}
             for name in identity_fields:
                 api = model['fields'][name]['api']
@@ -314,7 +313,7 @@ def main(argv=None):
                 include, left_out = [], {}
             update = None
             if include:
-                full_steps, _ = record(factory, name, include)
+                full_steps, _reason = record(factory, name, include)
                 update = update_from(model, rendered[-1], full_steps, renderer)
             fixture = {
                 'model': name,

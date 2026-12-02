@@ -83,6 +83,8 @@ rm -f "$COMPAT_RECORD"
 
 if [[ "$WHAT" == "modules" || "$WHAT" == "all" ]]; then
   echo "--- running the module tasks ---"
+  # COMPAT_ARGS may hold several arguments, so it is left unquoted to be split into them.
+  # shellcheck disable=SC2086
   "$VENV/bin/ansible-playbook" -i localhost, "$OUT/suite/run.yml" ${COMPAT_ARGS:-} > "$OUT/modules.log" 2>&1 || true
   "$VENV/bin/python" "$HERE/report.py" "$COMPAT_RECORD" --markdown "$OUT/report.md"
 fi

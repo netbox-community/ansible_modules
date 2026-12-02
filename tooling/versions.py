@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """
 The NetBox releases the collection covers, for scripts and CI, so nothing
 else has to repeat the list:

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """
 Compile NetBox's data models into the collection's IR.
 
@@ -171,7 +170,7 @@ def endpoint_name(endpoint):
     """'ipam.ip_addresses' -> 'ip_address'. None for sub-path endpoints."""
     if not endpoint or '/' in endpoint:
         return None
-    _, _, resource = endpoint.partition('.')
+    resource = endpoint.partition('.')[2]
     words = resource.split('_')
     words[-1] = singularise(words[-1])
     return '_'.join(words)
@@ -179,7 +178,7 @@ def endpoint_name(endpoint):
 
 def endpoint_path(endpoint):
     """'dcim.device_types' -> 'dcim/device-types', as NetBox routes it."""
-    app, _, resource = endpoint.partition('.')
+    app, _sep, resource = endpoint.partition('.')
     return f'{app}/{resource.replace("_", "-")}'
 
 
@@ -547,7 +546,7 @@ def supplied_notes(field, type_names):
         return f'C({name})'
 
     def source_of(path):
-        root, _, rest = path.partition('.')
+        root, _sep, rest = path.partition('.')
         return f"the {humanise(root)}'s C({rest})" if rest else named(root)
 
     out = []
@@ -748,7 +747,7 @@ def compile_ir(versions, root=DEFAULT_MODELS_ROOT):
 
     overlay = yaml.safe_load(OVERRIDES.read_text()) or {} if OVERRIDES.exists() else {}
     for path, override in (overlay.get('fields') or {}).items():
-        model_name, _, field_name = path.partition('.')
+        model_name, _sep, field_name = path.partition('.')
         by_version = (model_views.get(model_name) or {}).get('fields', {}).get(field_name)
         if not by_version:
             raise SystemExit(f'schema/overrides.yaml: {path} is not a field the API exposes')
@@ -785,7 +784,7 @@ def compile_ir(versions, root=DEFAULT_MODELS_ROOT):
         managed_any = any(managed.values())
         managed_in = [v for v in present if managed[v]] if managed_any and not all(managed.values()) else None
         content_type = latest.get('content_type') or ''
-        app, _, short = content_type.partition('.')
+        app, _sep, short = content_type.partition('.')
 
         fixed_at_create = set(latest.get('immutable_references') or []) | {
             name for name, by_version in view['fields'].items()
@@ -1244,7 +1243,7 @@ def apply_legacy(ir_models, legacy, legacy_options):
 
 def apply_secrets(ir_models, secrets, not_secrets):
     def lookup(path, where):
-        model_name, _, field_name = path.partition('.')
+        model_name, _sep, field_name = path.partition('.')
         field = ((ir_models.get(model_name) or {}).get('fields') or {}).get(field_name)
         if not field:
             raise SystemExit(f'schema/operations.yaml {where}: {path} is not a field the API exposes')

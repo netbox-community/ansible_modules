@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """
 Prepares the previous collection's (netbox.netbox 3.x) integration suite to
 run against this collection: copies the module task files, points them at

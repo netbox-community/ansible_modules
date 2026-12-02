@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """
 What each NetBox release changed in the API as a playbook sees it, read from
 the IR's per-version data (`since`, `until`, `required_in`, `writable_in`,
@@ -123,7 +122,7 @@ def markdown(ir):
         lines.append(f'## NetBox {version}')
         lines.append('')
         if version == versions[0]:
-            lines.append(f'The oldest release covered; everything not listed under a later release is available here.')
+            lines.append('The oldest release covered; everything not listed under a later release is available here.')
             lines.append('')
             continue
         if not any(changes.values()):

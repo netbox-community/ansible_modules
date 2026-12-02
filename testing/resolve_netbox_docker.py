@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """
 Pair a NetBox version with the netbox-docker release that built its image.
 
@@ -88,7 +87,7 @@ def select_pairing(tags, netbox_version):
             f'release.'
         )
 
-    _, image_tag, docker_ref = max(candidates)
+    _version, image_tag, docker_ref = max(candidates)
     return image_tag, docker_ref
 
 
@@ -97,7 +96,7 @@ def _curl(url, *args):
     the same here as in the rest of the prototype tooling."""
     result = subprocess.run(
         ['curl', '-sSf', '-m', '30', *args, url],
-        capture_output=True, text=True,
+        capture_output=True, text=True, check=False,
     )
     if result.returncode != 0:
         raise RuntimeError(result.stderr.strip() or f'curl exited {result.returncode}')
