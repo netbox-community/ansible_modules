@@ -15,7 +15,7 @@ the report.
 
 ## Result
 
-NetBox 4.7.5, suite `v4.5`, collection at the commit this file was last
+NetBox 4.7.6, suite `v4.5`, collection at the commit this file was last
 updated in:
 
 | | Passed | Of |
