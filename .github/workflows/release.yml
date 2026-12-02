@@ -4,14 +4,15 @@ name: Release
 # A tag vX.Y.Z builds the collection, checks the tag matches galaxy.yml and
 # the changelog, publishes to Ansible Galaxy, and then to Red Hat Automation
 # Hub (the certified repository's staging area; Red Hat approves from there).
-# A pre-release tag (v4.0.0-rc.2) is published to Galaxy only.
+# A pre-release tag (v4.0.0-rc.2) is published to Galaxy only. Once Galaxy
+# has the collection, the tarball is attached to a GitHub release.
 #
 # Secrets:
 #   GALAXY_API_KEY        from https://galaxy.ansible.com/ui/token/
 #   AUTOMATION_HUB_TOKEN  an offline token from https://console.redhat.com/ansible/automation-hub/token
 
 permissions:
-  contents: write
+  contents: read
 
 on:  # yamllint disable-line rule:truthy
   push:
@@ -45,15 +46,6 @@ jobs:
         with:
           name: collection
           path: build/*.tar.gz
-      - name: GitHub release
-        uses: softprops/action-gh-release@v2
-        with:
-          files: build/*.tar.gz
-          # A pre-release tag makes a GitHub pre-release, which is never shown
-          # as the repository's latest release.
-          prerelease: ${{ contains(github.ref_name, '-') }}
-          generate_release_notes: false
-          body: "See CHANGELOG.rst for what changed in ${{ github.ref_name }}."
 
   galaxy:
     needs: build
@@ -102,3 +94,25 @@ jobs:
           token=${AUTOMATION_HUB_TOKEN}
           EOF
           ansible-galaxy collection publish build/*.tar.gz
+
+  github-release:
+    # After Galaxy, so a release on GitHub means the collection can be
+    # installed. A failure here does not undo the publication.
+    needs: [build, galaxy]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: collection
+          path: build
+      - name: GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: build/*.tar.gz
+          # A pre-release tag makes a GitHub pre-release, which is never shown
+          # as the repository's latest release.
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          generate_release_notes: false
+          body: "See CHANGELOG.rst for what changed in ${{ github.ref_name }}."
