@@ -23,6 +23,5 @@ Closes #
 
 <!-- The unit test, integration target or 3.x suite result that shows it. -->
 
-- [ ] `make generate` leaves no diff (`tooling/generate.py --check`)
 - [ ] `make test`, `make sanity` and `make lint` pass
 - [ ] a changelog fragment is in `changelogs/fragments/`

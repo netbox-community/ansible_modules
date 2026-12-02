@@ -6,7 +6,7 @@ netbox.netbox Release Notes
 
 This changelog describes changes after version 3.24.0.
 
-v4.0.0-rc.1
+v4.0.0-rc.2
 ===========
 
 Release Summary

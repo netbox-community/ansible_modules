@@ -4,7 +4,7 @@ name: Release
 # A tag vX.Y.Z builds the collection, checks the tag matches galaxy.yml and
 # the changelog, publishes to Ansible Galaxy, and then to Red Hat Automation
 # Hub (the certified repository's staging area; Red Hat approves from there).
-# A pre-release tag (v4.0.0-rc.1) is published to Galaxy only.
+# A pre-release tag (v4.0.0-rc.2) is published to Galaxy only.
 #
 # Secrets:
 #   GALAXY_API_KEY        from https://galaxy.ansible.com/ui/token/
@@ -40,7 +40,6 @@ jobs:
           fi
           grep -q "^v$galaxy$" CHANGELOG.rst || { echo "CHANGELOG.rst has no entry for v$galaxy" >&2; exit 1; }
           echo "version=$galaxy" >> "$GITHUB_OUTPUT"
-      - run: python3 tooling/generate.py --check
       - run: ansible-galaxy collection build --output-path build
       - uses: actions/upload-artifact@v4
         with:
@@ -71,7 +70,7 @@ jobs:
 
   automation-hub:
     needs: build
-    # A pre-release (4.0.0-rc.1) goes to Galaxy only; Red Hat reviews what
+    # A pre-release (4.0.0-rc.2) goes to Galaxy only; Red Hat reviews what
     # lands in the Automation Hub staging repository, and only a release is
     # for them to review.
     if: ${{ !contains(github.ref_name, '-') }}

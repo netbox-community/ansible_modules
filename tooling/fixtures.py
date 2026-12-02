@@ -45,7 +45,7 @@ try:
 except ImportError as missing:
     raise SystemExit(f'set NETBOX_FIXTURE_FACTORY to the directory holding the fixture factory ({missing})')
 
-IR_PATH = ROOT / 'ir' / 'ir.json'
+IR_PATH = ROOT / 'build' / 'ir.json'
 OUT = ROOT / 'tests' / 'integration' / 'fixtures'
 JOURNAL = ROOT / 'build' / 'fixtures-journal'
 

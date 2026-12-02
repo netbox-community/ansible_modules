@@ -1,6 +1,6 @@
 ancestor: 3.24.0
 releases:
-  4.0.0-rc.1:
+  4.0.0-rc.2:
     changes:
       breaking_changes:
       - NetBox 4.6 or later is required. For NetBox 4.0 to 4.5, stay on netbox.netbox 3.x (pin ``netbox.netbox:<4.0.0``) until
@@ -192,4 +192,4 @@ releases:
     - description: Create, update or delete a vlan translation rule in NetBox
       name: netbox_vlan_translation_rule
       namespace: ''
-    release_date: '2026-12-01'
+    release_date: '2026-12-02'

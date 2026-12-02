@@ -7,7 +7,7 @@ module file per model from this IR, and one generic runtime in
 plugins/module_utils interprets each module's entry: how to find the object a
 task refers to, how to resolve a name to an ID, what to send, how to compare,
 how to clear. That makes the IR the collection's contract with NetBox, which
-is why it is committed and diffed between releases.
+is why it is diffed between releases.
 
 The IR is the union of every NetBox version in the supported range, with
 per-version facts wherever they differ, so a module can refuse a field the
@@ -21,7 +21,7 @@ The data models are read from --root, or from the directory in
 NETBOX_DATA_MODELS.
 
 Usage:
-    python3 tooling/compile_ir.py --series 4.6,4.7 --out ir/ir.json
+    python3 tooling/compile_ir.py --series 4.6,4.7 --out build/ir.json
 """
 
 import argparse

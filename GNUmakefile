@@ -3,7 +3,7 @@ PYTHON ?= .venv/bin/python
 VENV := $(abspath .venv)
 PY := $(abspath $(PYTHON))
 NETBOX_PORT ?= 8071
-NETBOX_VERSION ?= 4.7.5
+NETBOX_VERSION ?= 4.7.6
 # A second NetBox beside the first: make netbox-up NETBOX_STACK=46 NETBOX_VERSION=4.6.0 NETBOX_PORT=8072
 NETBOX_STACK ?=
 NETBOX_ENV := testing/.env$(if $(NETBOX_STACK),.$(NETBOX_STACK))
@@ -21,18 +21,19 @@ TREE := build/ansible_collections/$(NAMESPACE)/$(NAME)
 default: generate
 
 # Recompile the IR from NetBox's data models, read from the directory in
-# NETBOX_DATA_MODELS. The IR is committed; CI does not run this.
+# NETBOX_DATA_MODELS. The IR is a build product (build/ir.json), not committed;
+# CI does not run this.
 ir:
-	$(PYTHON) tooling/compile_ir.py --series $(SERIES) --out ir/ir.json
+	$(PYTHON) tooling/compile_ir.py --series $(SERIES) --out build/ir.json
 
 # Onboard the NetBox releases the data models have that the committed IR does
 # not: recompile the IR, write a changelog fragment for what they change, and
 # regenerate. Then record fixtures against the newest release and run the
 # integration targets (docs/onboarding-a-netbox-release.md).
 onboard:
-	mkdir -p build && git show HEAD:ir/ir.json > build/ir-committed.json
+	mkdir -p build && { [ -f build/ir.json ] && cp build/ir.json build/ir-previous.json || echo 'no previous build/ir.json: run make ir from the last release first' >&2; }
 	$(MAKE) ir
-	$(PYTHON) tooling/release_notes.py build/ir-committed.json ir/ir.json --fragment-dir changelogs/fragments
+	$(PYTHON) tooling/release_notes.py build/ir-previous.json build/ir.json --fragment-dir changelogs/fragments
 	$(MAKE) generate
 
 # Regenerate every generated file from the IR: modules, the registry, the

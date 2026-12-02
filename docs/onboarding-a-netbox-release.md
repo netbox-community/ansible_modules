@@ -20,8 +20,8 @@ make onboard            # a patch release: the series is already in SERIES
 make onboard SERIES=4.6,4.7,4.8   # a new minor series; then put it in GNUmakefile too
 ```
 
-`make onboard` recompiles `ir/ir.json` from every release in the series,
-compares it with the committed IR, writes a changelog fragment for the
+`make onboard` recompiles `build/ir.json` from every release in the series,
+compares it with the previous build, writes a changelog fragment for the
 releases added (`changelogs/fragments/netbox-<version>.yml`) and regenerates
 the modules, the registry, `meta/runtime.yml`, the integration targets and
 `docs/netbox-versions.md`.

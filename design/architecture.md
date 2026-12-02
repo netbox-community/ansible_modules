@@ -20,13 +20,13 @@ environment, and which Red Hat's certification process would rather not see.
 Everything that varies by model is data. NetBox Labs' data model of NetBox
 records, for every NetBox release, each model's fields, types, choices,
 constraints, filters and quirks. `tooling/compile_ir.py` merges the releases
-in scope into one intermediate representation (`ir/ir.json`), and
+in scope into one intermediate representation (`build/ir.json`, not committed), and
 `tooling/generate.py` renders that into the collection's generated files.
 One runtime interprets the IR at task time.
 
 ```
 netbox_data_models/4.6.0/4.6.0.yaml ─┐
-netbox_data_models/4.7.5/4.7.5.yaml ─┤ compile_ir.py ─► ir/ir.json ─► generate.py ─► plugins/modules/netbox_*.py
+netbox_data_models/4.7.5/4.7.5.yaml ─┤ compile_ir.py ─► build/ir.json ─► generate.py ─► plugins/modules/netbox_*.py
 schema/operations.yaml ──────────────┘                                            ├► plugins/module_utils/netbox_registry.py
                                                                                    ├► meta/runtime.yml
 tests/integration/fixtures/4.7/*.yml (recorded from the factory) ─────────────────┴► tests/integration/targets/netbox_*/

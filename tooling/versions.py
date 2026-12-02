@@ -14,7 +14,7 @@ import json
 import sys
 from pathlib import Path
 
-IR_PATH = Path(__file__).resolve().parent.parent / 'ir' / 'ir.json'
+IR_PATH = Path(__file__).resolve().parent.parent / 'build' / 'ir.json'
 
 
 def versions(ir_path=IR_PATH):

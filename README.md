@@ -12,7 +12,7 @@ NetBox is the source of truth for networks and infrastructure. This collection l
 
 The modules are generated from NetBox's own data model, so they match the fields, choices, filters and constraints of the NetBox versions they are built for (currently 4.6 and 4.7), and tell you when a field does not exist on the version you are connected to. A new NetBox release is covered by a collection release days after it ships; [docs/netbox-versions.md](https://github.com/netbox-community/ansible_modules/blob/v4/docs/netbox-versions.md) lists what each NetBox release changed in the API.
 
-**Public preview.** Version 4.0.0 is in preview as `4.0.0-rc.1` until it is released in January 2027: install it with `ansible-galaxy collection install netbox.netbox:==4.0.0-rc.1` (a pre-release is never installed unless asked for by version), run your playbooks and inventories against it, and report anything that behaves differently from 3.x as an [issue](https://github.com/netbox-community/ansible_modules/issues). Until the release, `netbox.netbox` without a version still installs 3.x.
+**Public preview.** Version 4.0.0 is in preview as `4.0.0-rc.2` until it is released in January 2027: install it with `ansible-galaxy collection install netbox.netbox:==4.0.0-rc.2` (a pre-release is never installed unless asked for by version), run your playbooks and inventories against it, and report anything that behaves differently from 3.x as an [issue](https://github.com/netbox-community/ansible_modules/issues). Until the release, `netbox.netbox` without a version still installs 3.x.
 
 Version 4.0.0 of the collection is a rewrite. Playbooks and inventories written for 3.x run unchanged: every name 3.x accepted still works, with a deprecation warning saying what to write instead, and the 3.x collection's own test suite runs against this one to prove it ([docs/compatibility-with-3.x.md](https://github.com/netbox-community/ansible_modules/blob/v4/docs/compatibility-with-3.x.md)). See [the migration guide](https://github.com/netbox-community/ansible_modules/blob/v4/docs/migrating-from-3.x.md) for what changed in behaviour.
 
@@ -168,7 +168,7 @@ A field set to `null` is cleared, where NetBox allows it; a field left out is un
 
 ## Testing
 
-The collection is tested against NetBox 4.6.0 and 4.7.5 on every change, with ansible-core 2.16, 2.18, 2.20 and 2.22 for sanity and unit tests:
+The collection is tested against NetBox 4.6.0 and 4.7.6 on every change, with ansible-core 2.16, 2.18, 2.20 and 2.22 for sanity and unit tests:
 
 - Unit tests run every module and both plugins against an in-memory NetBox that answers as the real API does.
 - Integration tests create, re-run (expecting no change), update, and delete an object of every module against a real NetBox started with `testing/netbox.sh`. Each test is recorded from NetBox's own fixture factory, so it covers every object a model depends on.
