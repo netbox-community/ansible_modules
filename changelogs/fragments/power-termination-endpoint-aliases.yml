@@ -1,0 +1,9 @@
+---
+bugfixes:
+  - >-
+    netbox_cable - add ``power-outlets`` and ``power-ports`` as aliases of the
+    underscore endpoint names. pynetbox exposes cable terminations with kebab-case
+    endpoint names (derived from the API URL); without the aliases, reconciling
+    cables that terminate on power outlets or power ports fails with
+    ``power-outlets not found in API_APPS_ENDPOINTS``
+    (mirrors the existing ``rear-ports`` alias).
