@@ -1,0 +1,4 @@
+---
+minor_changes:
+  - nb_inventory - Add ``console_ports``, ``console_server_ports``, and ``power_ports`` options to add the
+    corresponding device port information to host vars, disabled by default (https://github.com/netbox-community/ansible_modules/issues/932).

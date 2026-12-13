@@ -1,10 +1,12 @@
 [
     {
         "plurals": false,
+        "services": false,
         "virtual_disks": false,
         "interfaces": false,
-        "virtual_disks": false,
-        "services": false,
+        "console_ports": false,
+        "console_server_ports": false,
+        "power_ports": false,
         "dns_name": false,
         "ansible_host_dns_name": false,
         "racks": false,
@@ -40,16 +42,21 @@
             "services",
             "virtual_disks",
             "interfaces",
+            "console_ports",
+            "console_server_ports",
+            "power_ports",
             "dns_name",
             "ansible_host_dns_name"
         ]
     },
     {
         "plurals": true,
+        "services": true,
         "virtual_disks": true,
         "interfaces": true,
-        "virtual_disks": true,
-        "services": true,
+        "console_ports": true,
+        "console_server_ports": true,
+        "power_ports": true,
         "dns_name": true,
         "ansible_host_dns_name": true,
         "racks": true,
@@ -75,6 +82,9 @@
             "services",
             "virtual_disks",
             "interfaces",
+            "console_ports",
+            "console_server_ports",
+            "power_ports",
             "dns_name"
         ],
         "not_expected": [
@@ -90,10 +100,12 @@
     },
     {
         "plurals": true,
+        "services": true,
         "virtual_disks": true,
         "interfaces": true,
-        "virtual_disks": true,
-        "services": true,
+        "console_ports": true,
+        "console_server_ports": true,
+        "power_ports": true,
         "dns_name": false,
         "ansible_host_dns_name": true,
         "racks": true,
@@ -119,6 +131,9 @@
             "services",
             "virtual_disks",
             "interfaces",
+            "console_ports",
+            "console_server_ports",
+            "power_ports",
             "dns_name"
         ],
         "not_expected": [
@@ -130,6 +145,28 @@
             "platform",
             "device_type",
             "manufacturer"
+        ]
+    },
+    {
+        "plurals": false,
+        "services": false,
+        "virtual_disks": false,
+        "interfaces": false,
+        "console_ports": true,
+        "console_server_ports": false,
+        "power_ports": true,
+        "dns_name": false,
+        "ansible_host_dns_name": false,
+        "racks": false,
+        "expected": [
+            "console_ports",
+            "power_ports"
+        ],
+        "not_expected": [
+            "console_server_ports",
+            "interfaces",
+            "virtual_disks",
+            "services"
         ]
     }
 ]

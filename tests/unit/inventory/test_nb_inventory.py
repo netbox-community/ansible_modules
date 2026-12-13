@@ -163,7 +163,8 @@ def test_refresh_lookups(inventory_fixture):
 
 
 @pytest.mark.parametrize(
-    "plurals, services, virtual_disks, interfaces, dns_name, ansible_host_dns_name, racks, expected, not_expected",
+    "plurals, services, virtual_disks, interfaces, console_ports, console_server_ports,"
+    " power_ports, dns_name, ansible_host_dns_name, racks, expected, not_expected",
     load_relative_test_data("group_extractors"),
 )
 def test_group_extractors(
@@ -172,6 +173,9 @@ def test_group_extractors(
     services,
     virtual_disks,
     interfaces,
+    console_ports,
+    console_server_ports,
+    power_ports,
     dns_name,
     ansible_host_dns_name,
     racks,
@@ -182,6 +186,9 @@ def test_group_extractors(
     inventory_fixture.services = services
     inventory_fixture.virtual_disks = virtual_disks
     inventory_fixture.interfaces = interfaces
+    inventory_fixture.console_ports = console_ports
+    inventory_fixture.console_server_ports = console_server_ports
+    inventory_fixture.power_ports = power_ports
     inventory_fixture.dns_name = dns_name
     inventory_fixture.ansible_host_dns_name = ansible_host_dns_name
     inventory_fixture.racks = racks

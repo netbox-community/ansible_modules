@@ -112,6 +112,27 @@ DOCUMENTATION = """
             default: false
             type: boolean
             version_added: "0.1.7"
+        console_ports:
+            description:
+                - If True, it adds the device console port information in host vars.
+                - Not applicable to virtual machines, as they do not have console ports in NetBox.
+            default: false
+            type: boolean
+            version_added: "3.25.0"
+        console_server_ports:
+            description:
+                - If True, it adds the device console server port information in host vars.
+                - Not applicable to virtual machines, as they do not have console server ports in NetBox.
+            default: false
+            type: boolean
+            version_added: "3.25.0"
+        power_ports:
+            description:
+                - If True, it adds the device power port information in host vars.
+                - Not applicable to virtual machines, as they do not have power ports in NetBox.
+            default: false
+            type: boolean
+            version_added: "3.25.0"
         site_data:
             description:
                 - If True, sites' full data structures returned from Netbox API are included in host vars.
@@ -133,8 +154,8 @@ DOCUMENTATION = """
             version_added: "0.2.0"
         fetch_all:
             description:
-                - By default, fetching interfaces and services will get all of the contents of NetBox regardless of query_filters applied to devices and VMs.
-                - When set to False, separate requests will be made fetching interfaces, services, and IP addresses for each device_id and virtual_machine_id.
+                - By default, fetching interfaces, console_ports, console_server_ports, power_ports, and services will get all of the contents of NetBox regardless of query_filters applied to devices and VMs.  # noqa: E501
+                - When set to False, separate requests will be made fetching interfaces, console_ports, console_server_ports, power_ports, services, and IP addresses for each device_id and virtual_machine_id.  # noqa: E501
                 - If you are using the various query_filters options to reduce the number of devices, you may find querying NetBox faster with fetch_all set to False.  # noqa: E501
                 - For efficiency, when False, these requests will be batched, for example /api/dcim/interfaces?limit=0&device_id=1&device_id=2&device_id=3
                 - These GET request URIs can become quite large for a large number of devices. If you run into HTTP 414 errors, you can adjust the max_uri_length option to suit your web server.  # noqa: E501
@@ -634,6 +655,24 @@ class InventoryModule(BaseInventoryPlugin, Constructable, Cacheable):
                     "interfaces": self.extract_interfaces,
                 }
             )
+        if self.console_ports:
+            extractors.update(
+                {
+                    "console_ports": self.extract_console_ports,
+                }
+            )
+        if self.console_server_ports:
+            extractors.update(
+                {
+                    "console_server_ports": self.extract_console_server_ports,
+                }
+            )
+        if self.power_ports:
+            extractors.update(
+                {
+                    "power_ports": self.extract_power_ports,
+                }
+            )
 
         if self.interfaces or self.dns_name or self.ansible_host_dns_name:
             extractors.update(
@@ -919,6 +958,30 @@ class InventoryModule(BaseInventoryPlugin, Constructable, Cacheable):
             return interfaces
         except Exception:
             return
+
+    def _extract_device_ports(self, host, ports_lookup):
+        # Console ports, console server ports, and power ports only exist on devices, not VMs
+        if host["is_virtual"]:
+            return
+
+        try:
+            ports = deepcopy(list(ports_lookup[host["id"]].values()))
+
+            for port in ports:
+                port["tags"] = list(sub["slug"] for sub in port["tags"])
+
+            return ports
+        except Exception:
+            return
+
+    def extract_console_ports(self, host):
+        return self._extract_device_ports(host, self.device_console_ports_lookup)
+
+    def extract_console_server_ports(self, host):
+        return self._extract_device_ports(host, self.device_console_server_ports_lookup)
+
+    def extract_power_ports(self, host):
+        return self._extract_device_ports(host, self.device_power_ports_lookup)
 
     def extract_custom_fields(self, host):
         try:
@@ -1461,6 +1524,52 @@ class InventoryModule(BaseInventoryPlugin, Constructable, Cacheable):
 
             self.vm_interfaces_lookup[vm_id][interface_id] = interface
 
+    def _refresh_device_ports_lookup(self, url):
+        # Console ports, console server ports, and power ports only exist on devices, not VMs
+        if self.fetch_all:
+            ports = self.get_resource_list(url)
+        else:
+            ports = self.get_resource_list_chunked(
+                api_url=url,
+                query_key="device_id",
+                query_values=self.devices_lookup.keys(),
+            )
+
+        # For a given device id, get a lookup of port id to port
+        # This is because ports may be returned multiple times when querying for virtual chassis parent and child in separate queries
+        ports_lookup = defaultdict(dict)
+
+        for port in ports:
+            port_id = port["id"]
+            device_id = port["device"]["id"]
+
+            # Check if device_id is actually a device we've fetched, and was not filtered out by query_filters
+            if device_id not in self.devices_lookup:
+                continue
+
+            # Check if device_id is part of a virtual chassis
+            # If so, treat its ports as actually part of the master
+            device = self.devices_lookup[device_id]
+            virtual_chassis_master = self._get_host_virtual_chassis_master(device)
+            if virtual_chassis_master is not None:
+                device_id = virtual_chassis_master
+
+            ports_lookup[device_id][port_id] = port
+
+        return ports_lookup
+
+    def refresh_console_ports(self):
+        url = self.api_endpoint + "/api/dcim/console-ports/?limit=0"
+        self.device_console_ports_lookup = self._refresh_device_ports_lookup(url)
+
+    def refresh_console_server_ports(self):
+        url = self.api_endpoint + "/api/dcim/console-server-ports/?limit=0"
+        self.device_console_server_ports_lookup = self._refresh_device_ports_lookup(url)
+
+    def refresh_power_ports(self):
+        url = self.api_endpoint + "/api/dcim/power-ports/?limit=0"
+        self.device_power_ports_lookup = self._refresh_device_ports_lookup(url)
+
     # Note: depends on the result of refresh_interfaces for self.devices_with_ips
     def refresh_ipaddresses(self):
         url = (
@@ -1552,6 +1661,15 @@ class InventoryModule(BaseInventoryPlugin, Constructable, Cacheable):
 
         if self.interfaces:
             lookups.append(self.refresh_interfaces)
+
+        if self.console_ports:
+            lookups.append(self.refresh_console_ports)
+
+        if self.console_server_ports:
+            lookups.append(self.refresh_console_server_ports)
+
+        if self.power_ports:
+            lookups.append(self.refresh_power_ports)
 
         if self.services:
             lookups.append(self.refresh_services)
@@ -2172,6 +2290,9 @@ class InventoryModule(BaseInventoryPlugin, Constructable, Cacheable):
         self.plurals = self.get_option("plurals")
         self.virtual_disks = self.get_option("virtual_disks")
         self.interfaces = self.get_option("interfaces")
+        self.console_ports = self.get_option("console_ports")
+        self.console_server_ports = self.get_option("console_server_ports")
+        self.power_ports = self.get_option("power_ports")
         self.services = self.get_option("services")
         self.site_data = self.get_option("site_data")
         self.prefixes = self.get_option("prefixes")
