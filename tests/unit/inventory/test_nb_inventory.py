@@ -302,17 +302,13 @@ def test_rename_variables(inventory_fixture):
 @pytest.mark.parametrize(
     "host, lookup, expected",
     [
-        # Device with primary IP assigned to an interface
         (
             {"primary_ip": {"id": 1}, "is_virtual": False},
             {1: "Management1"},
             "Management1",
         ),
-        # Virtual machine with primary IP assigned to an interface
         ({"primary_ip": {"id": 2}, "is_virtual": True}, {2: "eth0"}, "eth0"),
-        # No primary IP
         ({"primary_ip": None, "is_virtual": False}, {1: "Management1"}, None),
-        # Primary IP not assigned to an interface
         ({"primary_ip": {"id": 3}, "is_virtual": False}, {1: "Management1"}, None),
     ],
 )
@@ -327,7 +323,6 @@ def test_refresh_primary_ip_addresses(inventory_fixture):
     inventory_fixture.devices_list = [
         {"id": 10, "primary_ip": {"id": 1}},
         {"id": 11, "primary_ip": None},
-        # Two hosts sharing a primary IP must only request it once
         {"id": 12, "primary_ip": {"id": 1}},
         {"id": 13, "primary_ip": {"id": 4}},
     ]
@@ -335,7 +330,6 @@ def test_refresh_primary_ip_addresses(inventory_fixture):
     ipaddresses = [
         {"id": 1, "assigned_object": {"name": "Management1"}},
         {"id": 2, "assigned_object": {"name": "eth0"}},
-        # NetBox returns null for an IP address which is not assigned to an interface
         {"id": 4, "assigned_object": None},
     ]
     inventory_fixture.get_resource_list_chunked = Mock(return_value=ipaddresses)
@@ -357,7 +351,6 @@ def test_refresh_primary_ip_addresses_no_primary_ips(inventory_fixture):
 
     inventory_fixture.refresh_primary_ip_addresses()
 
-    # No request should be made when there is nothing to look up
     inventory_fixture.get_resource_list_chunked.assert_not_called()
     assert inventory_fixture.ip_interface_name_lookup == {}
 
@@ -386,7 +379,6 @@ def test_refresh_ipaddresses_interface_name_lookup(inventory_fixture):
     inventory_fixture.refresh_ipaddresses()
 
     assert inventory_fixture.ip_interface_name_lookup == {1: "Management1", 2: "eth0"}
-    # The IP address records exposed in the interfaces host var must not gain new keys
     assert inventory_fixture.device_ipaddresses_lookup[1] == {
         "id": 1,
         "address": "192.0.2.10/24",
@@ -402,7 +394,6 @@ def test_refresh_ipaddresses_interface_name_lookup(inventory_fixture):
     [
         (False, False, False, False, []),
         (False, False, False, True, ["refresh_primary_ip_addresses"]),
-        # The full IP address fetch is reused instead of making a second request
         (True, False, False, True, ["refresh_ipaddresses"]),
         (False, True, False, True, ["refresh_ipaddresses"]),
         (False, False, True, True, ["refresh_ipaddresses"]),
