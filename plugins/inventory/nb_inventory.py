@@ -229,6 +229,15 @@ DOCUMENTATION = """
                 - Setting interfaces will also fetch IP addresses and the dns_name host_var will be set.
             type: boolean
             default: false
+        primary_ip_interface:
+            description:
+                - If True, adds the name of the interface the primary IP is assigned to as a host var named C(primary_ip_interface).
+                - Hosts without a primary IP, or whose primary IP is not assigned to an interface, do not get the host var.
+                - Reuses the IP addresses fetched by I(interfaces), I(dns_name), or I(ansible_host_dns_name) when set;
+                  otherwise fetches only the primary IP addresses of the discovered devices and virtual machines.
+            type: boolean
+            default: false
+            version_added: "3.25.0"
         ansible_host_dns_name:
             description:
                 - If True, sets DNS Name (fetched from primary_ip) to be used in ansible_host variable, instead of IP Address.
@@ -642,6 +651,13 @@ class InventoryModule(BaseInventoryPlugin, Constructable, Cacheable):
                 }
             )
 
+        if self.primary_ip_interface:
+            extractors.update(
+                {
+                    "primary_ip_interface": self.extract_primary_ip_interface,
+                }
+            )
+
         return extractors
 
     def _pluralize_group_by(self, group_by):
@@ -1042,6 +1058,12 @@ class InventoryModule(BaseInventoryPlugin, Constructable, Cacheable):
 
         return ip_address.get("dns_name")
 
+    def extract_primary_ip_interface(self, host):
+        if not host.get("primary_ip"):
+            return None
+
+        return self.ip_interface_name_lookup.get(host["primary_ip"]["id"])
+
     def extract_serial(self, host):
         return host.get("serial", None)
 
@@ -1401,6 +1423,39 @@ class InventoryModule(BaseInventoryPlugin, Constructable, Cacheable):
 
             self.vm_virtual_disks_lookup[vm_id][virtual_disk_id] = virtual_disk
 
+    @staticmethod
+    def _ipaddress_interface_name(ipaddress):
+        assigned_object = ipaddress.get("assigned_object") or ipaddress.get("interface")
+        if not assigned_object:
+            return None
+        return assigned_object.get("name")
+
+    def refresh_primary_ip_addresses(self):
+        self.ip_interface_name_lookup = {}
+
+        primary_ip_ids = sorted(
+            {
+                host["primary_ip"]["id"]
+                for host in chain(self.devices_list, self.vms_list)
+                if host.get("primary_ip") and host["primary_ip"].get("id")
+            }
+        )
+
+        if not primary_ip_ids:
+            return
+
+        url = self.api_endpoint + "/api/ipam/ip-addresses/?limit=0"
+        ipaddresses = self.get_resource_list_chunked(
+            api_url=url,
+            query_key="id",
+            query_values=primary_ip_ids,
+        )
+
+        for ipaddress in ipaddresses:
+            interface_name = self._ipaddress_interface_name(ipaddress)
+            if interface_name:
+                self.ip_interface_name_lookup[ipaddress["id"]] = interface_name
+
     def refresh_interfaces(self):
         url_device_interfaces = self.api_endpoint + "/api/dcim/interfaces/?limit=0"
         url_vm_interfaces = (
@@ -1495,8 +1550,13 @@ class InventoryModule(BaseInventoryPlugin, Constructable, Cacheable):
         self.vm_ipaddresses_lookup = defaultdict(dict)
         self.device_ipaddresses_intf_lookup = defaultdict(dict)
         self.device_ipaddresses_lookup = defaultdict(dict)
+        self.ip_interface_name_lookup = {}
 
         for ipaddress in ipaddresses:
+            interface_name = self._ipaddress_interface_name(ipaddress)
+            if interface_name:
+                self.ip_interface_name_lookup[ipaddress["id"]] = interface_name
+
             # As of NetBox v2.9 "assigned_object_x" replaces "interface"
             if ipaddress.get("assigned_object_id"):
                 interface_id = ipaddress["assigned_object_id"]
@@ -1570,9 +1630,11 @@ class InventoryModule(BaseInventoryPlugin, Constructable, Cacheable):
     def lookup_processes_secondary(self):
         lookups = []
 
-        # IP addresses are needed for either interfaces or dns_name options
+        # IP addresses are needed for interfaces, dns_name, or ansible_host_dns_name options
         if self.interfaces or self.dns_name or self.ansible_host_dns_name:
             lookups.append(self.refresh_ipaddresses)
+        elif self.primary_ip_interface:
+            lookups.append(self.refresh_primary_ip_addresses)
 
         if self.prefixes:
             lookups.append(self.refresh_prefixes)
@@ -2206,6 +2268,7 @@ class InventoryModule(BaseInventoryPlugin, Constructable, Cacheable):
             )
         self.virtual_chassis_name = self.get_option("virtual_chassis_name")
         self.dns_name = self.get_option("dns_name")
+        self.primary_ip_interface = self.get_option("primary_ip_interface")
         self.ansible_host_dns_name = self.get_option("ansible_host_dns_name")
         self.racks = self.get_option("racks")
 
