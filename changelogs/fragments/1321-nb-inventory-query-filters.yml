@@ -1,0 +1,5 @@
+---
+bugfixes:
+  - >-
+    nb_inventory - correct the ``query_filters`` example to show that NetBox
+    requires all listed tags but accepts either of the specified statuses.

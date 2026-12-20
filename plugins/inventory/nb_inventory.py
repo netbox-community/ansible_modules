@@ -293,17 +293,19 @@ headers:
 # Adding '__n' to a field searches for the negation of the value.
 # The above searches for devices that are NOT "tenant = internal"
 
-# Query filters are passed directly as an argument to the fetching queries.
-# You can repeat tags in the query string.
+# NetBox combines filters on different fields with AND. Repeating a
+# single-valued field such as status matches any of the values (OR).
+# Repeating tag requires all the listed tags (AND).
+# See https://netbox.readthedocs.io/en/stable/reference/filtering/
 
+# Select active or planned servers that have both the web and production tags.
 query_filters:
   - role: server
   - tag: web
   - tag: production
+  - status: active
+  - status: planned
 
-# See the NetBox documentation at https://netbox.readthedocs.io/en/stable/rest-api/overview/
-# the query_filters work as a logical **OR**
-#
 # Prefix any custom fields with cf_ and pass the field value with the regular NetBox query string
 
 query_filters:
