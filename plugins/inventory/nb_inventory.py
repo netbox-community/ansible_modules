@@ -487,7 +487,8 @@ class InventoryModule(BaseInventoryPlugin, Constructable, Cacheable):
                 )
 
             try:
-                results = self.loader.load(raw_data, json_only=True)
+                # Plain JSON: loader.load tags every value on ansible-core 2.19+, which bloats the cache and slows reads
+                results = json.loads(raw_data)
             except ValueError:
                 raise AnsibleError("Incorrect JSON payload: %s" % raw_data)
 
@@ -495,7 +496,18 @@ class InventoryModule(BaseInventoryPlugin, Constructable, Cacheable):
             if user_cache_setting:
                 self._cache[cache_key] = results
 
-        return results
+        # Decoded after the cache, which holds plain JSON, so that a cached value decrypts too
+        return self._decode_vault(results)
+
+    def _decode_vault(self, value):
+        """Turn each {"__ansible_vault": ciphertext} in a response into a vaulted value"""
+        if isinstance(value, dict):
+            if "__ansible_vault" in value:
+                return self.loader.load(json.dumps(value), json_only=True)
+            return dict((k, self._decode_vault(v)) for k, v in value.items())
+        if isinstance(value, list):
+            return [self._decode_vault(v) for v in value]
+        return value
 
     def get_resource_list(self, api_url):
         """Retrieves resource list from netbox API.
