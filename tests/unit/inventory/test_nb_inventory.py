@@ -6,6 +6,7 @@ from __future__ import absolute_import, division, print_function
 
 __metaclass__ = type
 
+import json
 from functools import partial
 from pathlib import Path
 from unittest.mock import Mock, call, mock_open, patch
@@ -297,27 +298,33 @@ def test_rename_variables(inventory_fixture):
     }
 
 
-def test_set_variable_decodes_vault(inventory_fixture):
-    """{"__ansible_vault": ciphertext} in NetBox data becomes a vaulted value when set, not when cached."""
+@pytest.mark.parametrize("cached", [False, True])
+def test_fetch_information_decodes_vault(inventory_fixture, cached):
+    """{"__ansible_vault": ciphertext} becomes a vaulted value, and the cache keeps plain JSON."""
     from ansible.parsing.dataloader import DataLoader
 
-    ciphertext = "$ANSIBLE_VAULT;1.1;AES256\n6162"
+    secret = {"__ansible_vault": "$ANSIBLE_VAULT;1.1;AES256\n6162"}
+    body = {"results": [{"name": "sw1", "config_context": {"users": [secret]}}]}
     inventory_fixture.loader = DataLoader()
-    inventory_fixture.rename_variables = []
-    inventory_fixture._set_variable(
-        "sw1",
-        "config_context",
-        {
-            "plain": "x",
-            "secret": {"__ansible_vault": ciphertext},
-            "nested": [{"secret": {"__ansible_vault": ciphertext}}],
-        },
-    )
+    inventory_fixture.use_cache = True
+    inventory_fixture.get_option = Mock(return_value=True)
+    inventory_fixture.get_cache_key = Mock(return_value="key")
+    inventory_fixture._cache = {"key": body} if cached else {}
+    for option in (
+        "headers timeout validate_certs follow_redirects cert key ca_path display"
+    ).split():
+        setattr(inventory_fixture, option, Mock())
 
-    value = inventory_fixture.inventory.variables["sw1"]["config_context"]
-    assert value["plain"] == "x"
-    for secret in (value["secret"], value["nested"][0]["secret"]):
-        assert type(secret).__name__ in (
-            "AnsibleVaultEncryptedUnicode",
-            "EncryptedString",
-        )
+    with patch(
+        InventoryModule.__module__ + ".open_url",
+        return_value=Mock(read=Mock(return_value=json.dumps(body).encode())),
+    ) as open_url:
+        host = inventory_fixture._fetch_information("https://netbox/")["results"][0]
+
+    assert open_url.called is not cached
+    assert host["name"] == "sw1"
+    assert type(host["config_context"]["users"][0]).__name__ in (
+        "AnsibleVaultEncryptedUnicode",
+        "EncryptedString",
+    )
+    assert inventory_fixture._cache["key"] == body
