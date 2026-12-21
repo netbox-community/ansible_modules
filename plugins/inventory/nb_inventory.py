@@ -1963,7 +1963,17 @@ class InventoryModule(BaseInventoryPlugin, Constructable, Cacheable):
                 key = item["pattern"].sub(item["repl"], key)
                 break
 
-        self.inventory.set_variable(hostname, key, value)
+        self.inventory.set_variable(hostname, key, self._decode_vault(value))
+
+    def _decode_vault(self, value):
+        # Decode {"__ansible_vault": ciphertext} here, after the cache, so the cache holds plain JSON
+        if isinstance(value, dict):
+            if "__ansible_vault" in value:
+                return self.loader.load(json.dumps(value), json_only=True)
+            return dict((k, self._decode_vault(v)) for k, v in value.items())
+        if isinstance(value, list):
+            return [self._decode_vault(v) for v in value]
+        return value
 
     def _fill_host_variables(self, host, hostname):
         extracted_primary_ip = self.extract_primary_ip(host=host)

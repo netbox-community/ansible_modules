@@ -1,7 +1,9 @@
 ---
 bugfixes:
   - >-
-    nb_inventory - parse NetBox API responses with ``json.loads`` instead of
-    ``loader.load``. On ansible-core 2.19+ ``loader.load`` tags every value,
-    and the tags are saved in the inventory cache, which made it about 4x
-    bigger and slower to read than fetching from NetBox again.
+    nb_inventory - parse NetBox API responses with ``json.loads`` so the inventory cache holds plain JSON.
+    On ansible-core 2.19+ the cache was several times bigger and slower to read than fetching from NetBox again
+    (https://github.com/netbox-community/ansible_modules/pull/1602, https://github.com/netbox-community/ansible_modules/pull/1621).
+  - >-
+    nb_inventory - decrypt ``__ansible_vault`` values in NetBox data when setting host variables, after the cache.
+    Vaulted values now also decrypt when read from the inventory cache on ansible-core 2.19+.

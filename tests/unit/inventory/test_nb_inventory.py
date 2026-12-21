@@ -295,3 +295,29 @@ def test_rename_variables(inventory_fixture):
         "netbox_cluster": "staging",
         "netbox_cluster_id": "0xdeadbeef",
     }
+
+
+def test_set_variable_decodes_vault(inventory_fixture):
+    """{"__ansible_vault": ciphertext} in NetBox data becomes a vaulted value when set, not when cached."""
+    from ansible.parsing.dataloader import DataLoader
+
+    ciphertext = "$ANSIBLE_VAULT;1.1;AES256\n6162"
+    inventory_fixture.loader = DataLoader()
+    inventory_fixture.rename_variables = []
+    inventory_fixture._set_variable(
+        "sw1",
+        "config_context",
+        {
+            "plain": "x",
+            "secret": {"__ansible_vault": ciphertext},
+            "nested": [{"secret": {"__ansible_vault": ciphertext}}],
+        },
+    )
+
+    value = inventory_fixture.inventory.variables["sw1"]["config_context"]
+    assert value["plain"] == "x"
+    for secret in (value["secret"], value["nested"][0]["secret"]):
+        assert type(secret).__name__ in (
+            "AnsibleVaultEncryptedUnicode",
+            "EncryptedString",
+        )
