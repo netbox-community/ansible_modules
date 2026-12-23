@@ -1,0 +1,3 @@
+---
+bugfixes:
+  - netbox_module - Look up ``module_bay`` by its exact name on the device of the module, so bays with the same or a similar name no longer cause "More than one result returned"

@@ -39,6 +39,9 @@ except ImportError:
 
     MOCKER_PATCH_PATH = "netbox_utils.NetboxModule"
 
+# The mock_netbox_module fixture replaces this method
+FIND_IDS = NetboxModule._find_ids
+
 load_relative_test_data = partial(load_test_data, Path(__file__).resolve().parent)
 
 
@@ -307,6 +310,46 @@ def test_build_query_params_user_query_params(
         parent, module_data, user_query_params
     )
     assert query_params == expected
+
+
+@pytest.mark.parametrize(
+    "module_bay", ["Slot 1", {"name": "Slot 1"}], ids=["string", "dict"]
+)
+@pytest.mark.parametrize("device", ["leaf1", {"name": "leaf1"}], ids=["string", "dict"])
+@pytest.mark.parametrize("device_first", [True, False])
+def test_find_ids_scopes_module_bay_to_device(
+    mocker, mock_netbox_module, module_bay, device, device_first
+):
+    """Bay names repeat on other devices, and "Slot 1" is a part of "Slot 10"."""
+    ids = {"device": 7, "module_bay": 42}
+    lookup = mocker.patch(
+        "%s%s" % (MOCKER_PATCH_PATH, "._nb_endpoint_get"),
+        side_effect=lambda endpoint, query_params, search: mocker.Mock(id=ids[search]),
+    )
+    items = [("device", device), ("module_bay", module_bay)]
+    data = dict(items if device_first else reversed(items))
+
+    result = FIND_IDS(mock_netbox_module, data, None)
+
+    assert result == ids
+    queries = {call.args[2]: call.args[1] for call in lookup.call_args_list}
+    assert queries["module_bay"] == {"name": "Slot 1", "device_id": 7}
+
+
+def test_find_ids_keeps_device_of_module_bay(mocker, mock_netbox_module):
+    ids = {"device": 7, "module_bay": 42}
+    lookup = mocker.patch(
+        "%s%s" % (MOCKER_PATCH_PATH, "._nb_endpoint_get"),
+        side_effect=lambda endpoint, query_params, search: mocker.Mock(id=ids[search]),
+    )
+
+    FIND_IDS(
+        mock_netbox_module,
+        {"device": 8, "module_bay": {"name": "Slot 1", "device": "leaf1"}},
+        None,
+    )
+
+    assert lookup.call_args.args[1] == {"name": "Slot 1", "device_id": 7}
 
 
 def test_build_diff_returns_valid_diff(mock_netbox_module):

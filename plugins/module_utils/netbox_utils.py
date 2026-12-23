@@ -180,6 +180,7 @@ QUERY_TYPES = dict(
     location="slug",
     manufacturer="slug",
     modules="id",
+    module_bay="name",
     module_bays="name",
     module_type="model",
     nat_inside="address",
@@ -1270,6 +1271,11 @@ class NetboxModule(object):
                 }
                 query_dict.update(power_port)
 
+        elif parent == "module_bay" and child:
+            # Bay names are only unique per device
+            if query_dict and "device" not in child and module_data.get("device"):
+                query_dict["device_id"] = module_data["device"]
+
         elif (
             parent == "power_port_template"
             and self.endpoint == "power_outlet_templates"
@@ -1420,7 +1426,9 @@ class NetboxModule(object):
         :returns data (dict): Returns the updated dict with the IDs of user specified data
         :params data (dict): User defined data passed into the module
         """
-        for k, v in data.items():
+        # Resolve these first, because other lookups are scoped to their IDs
+        parents = ("device", "virtual_machine")
+        for k, v in sorted(data.items(), key=lambda item: item[0] not in parents):
             if k in CONVERT_TO_ID:
                 if (
                     not self._version_check_greater(
